@@ -313,8 +313,8 @@ function buildTable(t){const g=new T3.Group();g.position.set(t.cx/PX,0,t.cy/PX);
  g.traverse(o=>{if(o.isMesh&&o.position.y>.85)o.castShadow=false});
  const sign=makeSign(t.name,t.cx/PX,3.2,t.cy/PX-1.4);sign.userData.table=t;signs.push(sign)}
 function updateSign(s,label,mine){if(s.userData.label===label+mine)return;s.userData.label=label+mine;const{c,g}=s.userData;g.clearRect(0,0,512,128);
- g.fillStyle=mine?"#ffd34d":"#fff7e6";g.strokeStyle="#8a5a35";g.lineWidth=10;g.beginPath();g.roundRect(8,8,496,112,56);g.fill();g.stroke();
- g.fillStyle="#7a3a1a";g.font="48px 'Fredoka','PingFang SC',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(label,256,68);s.material.map.needsUpdate=true}
+ if(mine){const gr=g.createLinearGradient(0,8,0,120);gr.addColorStop(0,"#fff1b8");gr.addColorStop(1,"#e9b949");g.fillStyle=gr}else g.fillStyle="rgba(58,14,28,.92)";g.strokeStyle="#e9c15a";g.lineWidth=7;g.beginPath();g.roundRect(8,8,496,112,56);g.fill();g.stroke();
+ g.fillStyle=mine?"#4a1408":"#ffe9b0";g.font="48px 'Fredoka','PingFang SC',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(label,256,68);s.material.map.needsUpdate=true}
 
 // ---------- per frame ----------
 const tmpV=new T3.Vector3();let orbit=0,camPos=new T3.Vector3(20,14,30);
@@ -346,7 +346,7 @@ function frame(t,dt,st){
  for(const[uid,c]of chars)if(!seen.has(uid)){scene.remove(c);chars.delete(uid)}
  arenaTick(dt,t);entranceTick(t);
  // signs
- for(const s of signs){const tb=s.userData.table;const n=st.counts[tb.id]||0;updateSign(s,tb.name+(n?` · ${n}`:""),st.myCh===tb.id)}
+ const meP=st.list.find(q=>q.me);for(const s of signs){const tb=s.userData.table;const n=st.counts[tb.id]||0;updateSign(s,tb.name+(n?` · ${n}`:""),st.myCh===tb.id);let near=false;if(meP){const mx=meP.x/PX,mz=meP.y/PX;near=Math.abs(mx-s.position.x)<3.4&&mz<s.position.z+.6&&mz>s.position.z-3.2}const to=near?.28:1;s.material.opacity+=(to-s.material.opacity)*Math.min(1,dt*6)}
  // sparks
  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.life-=dt;if(s.life<=0){scene.remove(s.m);s.m.material.dispose();sparks.splice(i,1);continue}s.v.y-=6*dt;s.m.position.addScaledVector(s.v,dt);s.m.rotation.x+=dt*5;s.m.scale.setScalar(Math.min(1,s.life))}
  for(const[id,m]of pickups){const age=(t-m.userData.born)/1000;m.rotation.y=t/700+id;m.position.y=.15+Math.abs(Math.sin(t/300+id))*.25;m.scale.setScalar(Math.min(1,age*3))}
@@ -362,7 +362,7 @@ function frame(t,dt,st){
  // overlay labels
  const W=overlay.width,H=overlay.height,d=devicePixelRatio||1;og.clearRect(0,0,W,H);if(!st.follow)return;
  const fs=Math.round(11.5*d);og.textAlign="center";og.textBaseline="middle";og.font=`700 ${fs}px "Nunito",system-ui,"PingFang SC",sans-serif`;
- const items=[];for(const p of st.list){const c=chars.get(p.uid);if(!c)continue;tmpV.set(c.position.x,c.userData.av?AV_H+.42+c.userData.body.position.y:2.35,c.position.z).project(camera);if(tmpV.z>1)continue;items.push({p,x:(tmpV.x+1)/2*W,y:(1-tmpV.y)/2*H,z:tmpV.z})}
+ const items=[];for(const p of st.list){const c=chars.get(p.uid);if(!c)continue;if(c.userData.av){const u=c.userData;u.tilt.updateWorldMatrix(true,false);tmpV.set(u.body.position.x,AV_H*u.body.scale.y+.04+u.body.position.y,u.body.position.z);u.tilt.localToWorld(tmpV)}else tmpV.set(c.position.x,2.35,c.position.z);tmpV.project(camera);if(tmpV.z>1)continue;items.push({p,x:(tmpV.x+1)/2*W,y:(1-tmpV.y)/2*H-(c.userData.av?fs*.95:0),z:tmpV.z})}
  items.sort((a,b)=>b.z-a.z);
  for(const{p,x,y}of items){const nm=p.me?p.name+" (me)":p.name;const w=og.measureText(nm).width+fs*1.1;
   if(p.me){const gg=og.createLinearGradient(0,y-fs*.75,0,y+fs*.75);gg.addColorStop(0,"#fff1b8");gg.addColorStop(1,"#e9b949");og.fillStyle=gg}else og.fillStyle="rgba(34,12,20,.74)";og.beginPath();og.roundRect(x-w/2,y-fs*.75,w,fs*1.5,fs*.75);og.fill();og.strokeStyle=p.team||(p.me?"rgba(120,70,10,.6)":"rgba(243,201,90,.55)");og.lineWidth=(p.team?3:1.2)*d;og.stroke();og.fillStyle=p.me?"#4a1408":"#fff3dc";og.fillText(nm,x,y+1);
