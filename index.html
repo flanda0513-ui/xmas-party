@@ -80,6 +80,11 @@ img.av{width:40px;height:40px;border-radius:50%;background:#f3e3c3;flex:none;obj
 #hud{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 .chip{background:rgba(255,250,240,.92);border-radius:999px;padding:4px 12px;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 #net.bad{background:#ffd8d0}
+#nowp{pointer-events:auto;min-height:0;font:inherit;font-size:14px;color:var(--cocoa);cursor:pointer}
+.track{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:8px;background:#fff;box-shadow:0 2px 0 var(--cream2);text-align:left;justify-content:flex-start}
+.track span{width:28px;height:28px;border-radius:50%;background:var(--cream2);display:grid;place-items:center;font-size:14px;flex:none}
+.track.on{background:var(--coral);color:#fff;box-shadow:0 3px 0 var(--coral2)}.track.on span{background:#fff;color:var(--coral)}
+input[type=range]{padding:0;border:0;accent-color:var(--coral)}
 #hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font-size:13px}
 #acts{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;background:rgba(255,250,240,.94);padding:6px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:calc(100% - 20px)}
 body.login #acts{display:none}
@@ -121,7 +126,7 @@ label{display:block;font-size:15px;color:var(--soft);margin:12px 0 6px;font-fami
 <div id="app">
  <div id="stage">
   <canvas id="cv" aria-label="Party hall, click the floor to walk"></canvas><canvas id="ov"></canvas>
-  <div id="hud"><span class="chip" id="net">Connecting…</span><span class="chip" id="cnt">1 here now</span><span class="chip" id="where">Lobby</span></div>
+  <div id="hud"><span class="chip" id="net">Connecting…</span><span class="chip" id="cnt">1 here now</span><span class="chip" id="where">Lobby</span><button class="chip" id="nowp" type="button">🎵 Music off</button></div>
   <div id="hint" class="chip">Click the floor or use arrow keys / WASD to walk · Walk up to a table to chat</div>
   <div id="acts"></div>
  </div>
@@ -187,9 +192,16 @@ label{display:block;font-size:15px;color:var(--soft);margin:12px 0 6px;font-fami
  <div class="row"><img id="pcSp" alt="" style="width:96px;height:96px;border-radius:24px;background:#f3e3c3"><div><h2 id="pcName"></h2><div id="pcWhere" style="color:var(--soft)"></div></div></div>
  <div class="row" style="margin-top:16px"><button class="gold" id="pcGift">Send a gift</button><button id="pcGo">Walk over</button><button id="pcClose">Close</button></div>
 </div></div>
+<div class="modal" id="music" role="dialog" aria-modal="true"><div class="card panel">
+ <h2>Jukebox</h2><p style="color:var(--soft);margin:4px 0 14px">Pick a song for the whole party. Everyone hears the same one.</p>
+ <div id="trackList"></div><p id="mBy" style="color:var(--soft);font-size:14px;min-height:20px"></p>
+ <label for="vol">My volume</label><input id="vol" type="range" min="0" max="1" step="0.05">
+ <button id="mClose" style="margin-top:14px;width:100%">Close</button>
+</div></div>
 <div id="toasts"></div>
 <script src="three.min.js"></script>
 <script src="mqtt.min.js"></script>
+<script src="music.js"></script>
 <script src="world3d.js"></script>
 <script src="game.js"></script>
 </body>

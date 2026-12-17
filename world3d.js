@@ -14,7 +14,7 @@ const TABLES=[
 TABLES.forEach(t=>{t.w=6*PX;t.h=2*PX;t.cx=t.x+t.w/2;t.cy=t.y+t.h/2});
 const SOLID=[{x:0,y:0,w:WW,h:4.6*PX}];
 TABLES.forEach(t=>SOLID.push({x:t.x-4,y:t.y-6,w:t.w+8,h:t.h+12}));
-SOLID.push({x:17.6*PX,y:3*PX,w:4.8*PX,h:4.6*PX},{x:33*PX,y:3*PX,w:6*PX,h:3.2*PX},{x:0,y:0,w:10,h:WH},{x:WW-10,y:0,w:10,h:WH},{x:0,y:WH-8,w:WW,h:8});
+SOLID.push({x:23.4*PX,y:5.5*PX,w:1.8*PX,h:1.6*PX},{x:17.6*PX,y:3*PX,w:4.8*PX,h:4.6*PX},{x:33*PX,y:3*PX,w:6*PX,h:3.2*PX},{x:0,y:0,w:10,h:WH},{x:WW-10,y:0,w:10,h:WH},{x:0,y:WH-8,w:WW,h:8});
 for(const[px,py]of[[1.2,6.2],[38.8,6.2],[1.2,24.6],[38.8,24.6]])SOLID.push({x:(px-.7)*PX,y:(py-.7)*PX,w:1.4*PX,h:1.4*PX});
 
 // ---------- helpers ----------
@@ -126,7 +126,7 @@ function drawWin(dt){const g=winCanvas.getContext("2d");const gr=g.createLinearG
  g.fillStyle="#fff";for(const f of flakes){f.y+=f.v*dt;if(f.y>128){f.y=-3;f.x=Math.random()*128}g.beginPath();g.arc(f.x,f.y,f.s,0,7);g.fill()}winTex.needsUpdate=true}
 
 // ---------- scene ----------
-const allSigns=[];let renderer,scene,camera,overlay,og,fireLight,twinkles=[],flames=[],chars=new Map(),floor,sparks=[],signs=[];
+const N3=7,allSigns=[],treeBulbs=[];let treeGroup,treeLights=[],recordPlayer,rpDisc,musicOn=false;let renderer,scene,camera,overlay,og,fireLight,twinkles=[],flames=[],chars=new Map(),floor,sparks=[],signs=[];
 const camTarget=new T3.Vector3(20,0,15);
 function init(canvas,ov){overlay=ov;og=ov.getContext("2d");
  renderer=new T3.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
@@ -175,6 +175,25 @@ function buildRoom(){
  const star=mesh(G("star",()=>new T3.OctahedronGeometry(.45)),new T3.MeshStandardMaterial({color:"#ffd34d",emissive:"#ffc020",emissiveIntensity:1.2,metalness:.3,roughness:.3}),0,5.6,0,tr);tr.userData.star=star;
  for(let i=0;i<42;i++){const lv=i%4,[r,h,y]=tg[lv];const f=.25+((i*.37)%1)*.6,a=i*2.4;const rr=r*(1-f)*.95+.05,yy=y-h/2+f*h*.95;const c=bulbCols[i%5];
   const o=mesh(sph(i%3?.1:.16,10,8),new T3.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i%3?1:.25,roughness:.3,metalness:.2}),Math.cos(a)*rr,yy,Math.sin(a)*rr,tr);if(i%3)twinkles.push(o)}
+ // spiral light string with glow halos
+ const glowTex=canvasTex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.25,"rgba(255,255,255,.6)");gr.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gr;g.fillRect(0,0,w,h)});
+ const N=70;for(let i=0;i<N;i++){const f=i/N,yy=.9+f*4.4,rr=2.25*(1-f)+.18,a=f*Math.PI*2*5.5;const c=bulbCols[i%5];
+  const bm=new T3.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1});const b=mesh(sph(.075,8,6),bm,Math.cos(a)*rr,yy,Math.sin(a)*rr,tr);b.castShadow=false;
+  const sp=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:c,transparent:true,depthWrite:false,blending:T3.AdditiveBlending,opacity:.8}));sp.scale.set(.55,.55,1);sp.position.copy(b.position);tr.add(sp);treeBulbs.push({b,sp,i,f})}
+ const starGlow=new T3.Sprite(new T3.SpriteMaterial({map:glowTex,color:"#ffd34d",transparent:true,depthWrite:false,blending:T3.AdditiveBlending,opacity:.9}));starGlow.scale.set(2.2,2.2,1);starGlow.position.set(0,5.6,0);tr.add(starGlow);tr.userData.starGlow=starGlow;treeGroup=tr;
+ treeLights=[new T3.PointLight("#ff6a6a",0,7,2),new T3.PointLight("#6ab8ff",0,7,2)];treeLights[0].position.set(-1.5,2.5,1.8);treeLights[1].position.set(1.5,3.2,1.8);treeLights.forEach(l=>tr.add(l));
+ // record player (gramophone) beside the tree
+ const rp=new T3.Group();rp.position.set(24.3,0,6.3);rp.rotation.y=-.5;scene.add(rp);recordPlayer=rp;
+ mesh(rbox(1.5,.9,1.1,.08),M("#8a4f2c",{r:.6}),0,.45,0,rp);mesh(rbox(1.6,.12,1.2,.06),M("#6b3a1e",{r:.5}),0,.95,0,rp);
+ for(const x of[-.6,.6])for(const z of[-.4,.4])mesh(cyl(.06,.05,.12,8),M("#3a2418"),x,.04,z,rp);
+ mesh(box(1.2,.5,.04),M("#a8683a"),0,.48,.56,rp);mesh(cyl(.09,.09,.04,12),M("#f2c94c",{m:.6,r:.3}),-.4,.48,.58,rp).rotation.x=Math.PI/2;mesh(cyl(.09,.09,.04,12),M("#f2c94c",{m:.6,r:.3}),.4,.48,.58,rp).rotation.x=Math.PI/2;
+ const disc=new T3.Group();disc.position.set(-.1,1.04,.05);rp.add(disc);rpDisc=disc;mesh(cyl(.5,.5,.03,32),M("#1e1a1a",{r:.35}),0,0,0,disc);mesh(cyl(.17,.17,.035,20),M("#d8333a"),0,.002,0,disc);mesh(box(.06,.04,.3),M("#f6ecd8"),0,.004,.08,disc);
+ mesh(cyl(.04,.04,.12,8),M("#c9a24a",{m:.6,r:.3}),.55,1.08,-.35,rp);const arm=mesh(box(.05,.04,.65),M("#c9a24a",{m:.6,r:.3}),.4,1.14,-.05,rp);arm.rotation.y=.5;
+ const horn=new T3.Group();horn.position.set(.45,1.1,-.35);rp.add(horn);mesh(cyl(.06,.06,.7,10),M("#c9a24a",{m:.7,r:.3}),0,.35,0,horn);
+ const bell=mesh(G("horn",()=>new T3.CylinderGeometry(.75,.05,1.1,28,1,true)),new T3.MeshStandardMaterial({color:"#e0b050",metalness:.7,roughness:.3,side:T3.DoubleSide}),0,.95,.45,horn);bell.rotation.x=-1.0;
+ const notes=[];for(let i=0;i<3;i++){const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d");g.fillStyle="#7a3a1a";g.font="52px serif";g.textAlign="center";g.textBaseline="middle";g.fillText(i%2?"♪":"♫",32,34);
+  const tx=new T3.CanvasTexture(c);const sp=new T3.Sprite(new T3.SpriteMaterial({map:tx,transparent:true,depthWrite:false}));sp.scale.set(.5,.5,1);sp.visible=false;rp.add(sp);notes.push(sp)}rp.userData.notes=notes;
+ makeSign("Jukebox · click me",24.3,3.1,6.3);
  // presents
  const pc=["#d8333a","#3b7dc4","#f2c94c","#3fae66","#a06ae0","#ff8fb0"];
  for(let i=0;i<9;i++){const a=i/9*Math.PI*2+.3,r=1.9+(i%2)*.5;const s=.45+(i%3)*.15;const gb=new T3.Group();gb.position.set(Math.cos(a)*r,s/2,Math.sin(a)*r);gb.rotation.y=a;tr.add(gb);
@@ -244,6 +263,12 @@ function frame(t,dt,st){
  drawWin(dt);
  for(let i=0;i<twinkles.length;i++){const m=twinkles[i];m.material.emissiveIntensity=.35+.9*(.5+.5*Math.sin(t/380+i*1.7))}
  for(let i=0;i<flames.length;i++){const f=flames[i];f.scale.y=(i===flames.length-1?1.6:1)*(.85+.3*Math.sin(t/70+i*2.1));}
+ {const mode=Math.floor(t/5000)%4;for(const o of treeBulbs){let k;if(mode===0)k=.5+.5*Math.sin(t/120-o.i*.6);else if(mode===1)k=Math.floor(t/350)%2===o.i%2?1:.08;else if(mode===2)k=(Math.floor(t/90)%N3===o.i%N3)?1:.15+.2*Math.sin(t/300+o.i);else k=.35+.65*Math.abs(Math.sin(t/500+o.i*1.3));
+  o.b.material.emissiveIntensity=.2+k*1.8;o.sp.material.opacity=k*.95;o.sp.scale.setScalar(.35+k*.4)}
+  const st=treeGroup.userData.star,sg=treeGroup.userData.starGlow;const pul=.5+.5*Math.sin(t/260);st.material.emissiveIntensity=1+pul*1.5;sg.scale.setScalar(1.8+pul*1.4);st.rotation.y=t/1200;
+  treeLights[0].intensity=.6+.6*Math.max(0,Math.sin(t/300));treeLights[1].intensity=.6+.6*Math.max(0,Math.sin(t/300+Math.PI));
+  if(musicOn){rpDisc.rotation.y-=dt*3.5;recordPlayer.userData.notes.forEach((n,i)=>{const ph=((t/1400)+i/3)%1;n.visible=true;n.position.set(.5+Math.sin(ph*6+i)*.3,1.9+ph*1.6,.2);n.material.opacity=1-ph})}
+  else recordPlayer.userData.notes.forEach(n=>n.visible=false)}
  fireLight.intensity=1.25+.25*Math.sin(t/90)+.15*Math.sin(t/37);
  // characters
  const seen=new Set();
@@ -280,7 +305,7 @@ function burst(x,y){const cols=["#ffd34d","#ff5a6a","#7ad0ff","#8dff9a","#ffffff
  sparks.push({m,life:1+Math.random()*.8,v:new T3.Vector3((Math.random()-.5)*4,2+Math.random()*3,(Math.random()-.5)*4)})}}
 const ray=new T3.Raycaster(),ndc=new T3.Vector2();
 function pick(cx,cy,list){const r=renderer.domElement.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);
- let best=null,bd=1e9;for(const[uid,c]of chars){const hits=ray.intersectObject(c,true);if(hits.length&&hits[0].distance<bd){bd=hits[0].distance;best=uid}}
+ if(recordPlayer&&ray.intersectObject(recordPlayer,true).length)return{kind:"music"};let best=null,bd=1e9;for(const[uid,c]of chars){const hits=ray.intersectObject(c,true);if(hits.length&&hits[0].distance<bd){bd=hits[0].distance;best=uid}}
  if(best)return{kind:"char",uid:best};const h=ray.intersectObject(floor);if(h.length){return{kind:"floor",x:h[0].point.x*PX,y:h[0].point.z*PX}}return null}
 
 // ---------- thumbnails / preview ----------
@@ -302,5 +327,5 @@ function preview(canvas){const r=new T3.WebGLRenderer({canvas,antialias:true,alp
  return{set(look){const k=JSON.stringify(look);if(k===key)return;key=k;if(ch)s.remove(ch);ch=makeChar(look);s.add(ch)}}}
 
 const CHAIRS=[];TABLES.forEach(t=>{for(const side of[-1,1])for(let i=0;i<3;i++)CHAIRS.push({x:t.cx+(-2+i*2)*PX,y:t.cy+side*1.75*PX,yaw:side<0?0:Math.PI,side})});
-window.W3={CHAIRS,ROLES,SKIN,HAIRC,HAIRS,TABLES,SOLID,WW,WH,PX,init,frame,pick,burst,thumb,preview};
+window.W3={setMusic(on){musicOn=on},CHAIRS,ROLES,SKIN,HAIRC,HAIRS,TABLES,SOLID,WW,WH,PX,init,frame,pick,burst,thumb,preview};
 })();

@@ -44,6 +44,7 @@ function onNet(t,d){const k=t.split("/")[0];
  if(k==="pos"){const uid=str(t.split("/")[1],40);if(!uid||uid===S.uid||!d)return;const p=S.pos[uid]||(S.pos[uid]={x:num(d.x),y:num(d.y),dx:num(d.x),dy:num(d.y)});
   p.tx=Math.max(0,Math.min(WW,num(d.x)));p.ty=Math.max(0,Math.min(WH,num(d.y)));p.dir=num(d.d)|0;p.mv=!!d.m;p.ch=str(d.ch,10);p.ts=num(d.ts);p.seen=Date.now();p.off=!!d.off;p.r=typeof d.r==="number"?d.r:null;p.c=num(d.c,-1)|0;
   const a=str(d.a,12),at=num(d.at);if(a!==p.a||at!==p.at){p.a=a;p.at=at;p.actStart=performance.now()-Math.max(0,Math.min(3000,Date.now()-at))}return}
+ if(k==="music"){if(!d||typeof d!=="object")return;const ts=num(d.ts);if(ts<=musicState.ts)return;musicState={tr:num(d.tr,-1)|0,ts,by:str(d.by,40)};applyMusic();return}
  if(k==="msg"){const m=cleanM(d);if(!m||S.msgs[m.id])return;S.msgs[m.id]=m;if(!m.sys&&Date.now()-m.ts<15000)bubbles[m.from]={text:m.text,until:Date.now()+6000};
   if(m.ch===S.ch){dirty.chat=1;if(S.tab!=="chat"&&m.from!==S.uid&&!m.sys)$("dChat").hidden=false}return}
  if(k==="gift"){const g=cleanG(d);if(!g)return;const o=S.gifts[g.id];if(o){if(g.opened&&!o.opened){o.opened=true;o.openedAt=g.openedAt;dirty.gifts=1;const w=where(g.to);if(w)burst(w.x,w.y-20)}return}
@@ -100,7 +101,7 @@ addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select"))retu
 addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
 addEventListener("blur",()=>{for(const k in keys)keys[k]=0});
 cv.addEventListener("pointerdown",e=>{if(!me()||$("screen").style.display!=="none")return;const h=A.pick(e.clientX,e.clientY);if(!h)return;
- if(h.kind==="char"&&h.uid!==S.uid){openCard(h.uid);return}if(h.kind==="floor"){S.tx=h.x;S.ty=h.y;tapFx=1}});
+ if(h.kind==="music"){openMusic();return}if(h.kind==="char"&&h.uid!==S.uid){openCard(h.uid);return}if(h.kind==="floor"){S.tx=h.x;S.ty=h.y;tapFx=1}});
 let tapFx=0;
 const ACTS={sit:{e:"🪑",l:"Sit"},cheers:{e:"🥂",l:"Cheers",d:2.8},handshake:{e:"🤝",l:"Shake",d:2.8},wave:{e:"👋",l:"Wave",d:2.4},happy:{e:"😄",l:"Happy",d:3},dance:{e:"🎵",l:"Dance",d:4.5},gift:{e:"🎁",l:"Gift",d:2.8}};
 function actState(a,start){const def=ACTS[a];if(!def||!def.d)return{};const tt=(performance.now()-start)/1000;if(tt>def.d)return{};return{act:a,actT:tt,emo:def.e}}
@@ -213,6 +214,21 @@ function toast(t,ms=3500,fn){const d=document.createElement("div");d.className="
 $("acts").innerHTML=Object.entries(ACTS).filter(([k])=>k!=="gift").map(([k,v])=>`<button type="button" data-a="${k}" title="${v.l}"><span>${v.e}</span><em>${v.l}</em></button>`).join("");
 $("acts").onclick=e=>{const b=e.target.closest("[data-a]");if(b)doAct(b.dataset.a)};
 addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select")||$("screen").style.display!=="none")return;const m={"1":"sit","2":"cheers","3":"handshake","4":"wave","5":"happy","6":"dance"}[e.key];if(m)doAct(m)});
+// ---------- music ----------
+let musicState={tr:-1,ts:0,by:""};let myVol=.6;try{myVol=+(localStorage.getItem("xp-vol")??.6)}catch(e){}
+function applyMusic(){const T=MUSIC.TRACKS;if(musicState.tr>=0&&musicState.tr<T.length){if(audioOK)MUSIC.play(musicState.tr,musicState.ts);A.setMusic(true);$("nowp").textContent="🎵 "+T[musicState.tr].name}else{MUSIC.stop();A.setMusic(false);$("nowp").textContent="🎵 Music off"}
+ renderMusic()}
+let audioOK=false;function unlockAudio(){if(audioOK)return;if(MUSIC.unlock()){audioOK=true;MUSIC.setVol(myVol);if(musicState.tr>=0)MUSIC.play(musicState.tr,musicState.ts)}}
+addEventListener("pointerdown",unlockAudio,true);addEventListener("keydown",unlockAudio,true);
+function pickTrack(i){unlockAudio();musicState={tr:i,ts:Date.now(),by:S.uid||""};pub("music",musicState,true);applyMusic();
+ if(me())sysMsg("lobby",i>=0?`${me().name} put on “${MUSIC.TRACKS[i].name}” 🎵`:`${me().name} turned the music off`)}
+function renderMusic(){$("trackList").innerHTML=MUSIC.TRACKS.map((t,i)=>`<button type="button" class="track${musicState.tr===i?" on":""}" data-t="${i}"><span>${musicState.tr===i?"♫":"▶"}</span>${esc(t.name)}</button>`).join("")+`<button type="button" class="track${musicState.tr<0?" on":""}" data-t="-1"><span>■</span>Music off</button>`;
+ $("mBy").textContent=musicState.tr>=0&&musicState.by?`Picked by ${pname(musicState.by)}`:""}
+function openMusic(){renderMusic();$("music").classList.add("on")}
+$("trackList").onclick=e=>{const b=e.target.closest("[data-t]");if(b)pickTrack(+b.dataset.t)};
+$("vol").value=myVol;$("vol").oninput=()=>{myVol=+$("vol").value;MUSIC.setVol(myVol);try{localStorage.setItem("xp-vol",myVol)}catch(e){}};
+$("mClose").onclick=()=>$("music").classList.remove("on");$("nowp").onclick=openMusic;
+applyMusic();
 startNet();
 // returning visitor on this device: still ask for password (shared computers), but prefill nothing sensitive
 })();
