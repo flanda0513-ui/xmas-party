@@ -93,7 +93,7 @@ function showCreator(){const p=me();if(p){look={...p.look};$("nm").value=p.name}
 $("createForm").onsubmit=e=>{e.preventDefault();const n=$("nm").value.trim();if(!n){$("createErr").textContent="Give yourself a name";return}
  const first=!me();const p={uid:S.uid,name:n.slice(0,12),look:cleanLook(look),ts:Date.now()};S.players[S.uid]=p;pub("player/"+S.uid,p,true);enterGame(first)};
 $("editMe").onclick=showCreator;
-function enterGame(first){if(matchMedia("(max-width:820px)").matches&&first!=="keep")document.body.classList.add("mini");$("screen").style.display="none";document.body.classList.remove("login");sendPos(true);dirty.chat=dirty.gifts=dirty.people=1;
+function enterGame(first){if(matchMedia("(max-width:820px),(max-height:520px) and (orientation:landscape)").matches)document.body.classList.add("mini");$("screen").style.display="none";document.body.classList.remove("login");sendPos(true);dirty.chat=dirty.gifts=dirty.people=1;
  if(first){toast("Welcome to the party! Walk up to a table to chat with people there 🎄");sysMsg("lobby",`${me().name} (${roleName(me().look.role)}) joined the party`)}}
 const roleName=r=>(A.ROLES.find(x=>x.id===r)||{}).name||"";
 
@@ -287,6 +287,7 @@ function cfResultsHTML(){const{sc,top,T}=cfScores();const mem=i=>Object.keys(T.m
  let mvp=null,mv=0;for(const u in top)if(top[u]>mv){mv=top[u];mvp=u}
  return`<div style="font-size:56px;line-height:1.1">🏆</div><h2 style="color:var(--red)">${win.length>1?"It's a tie!":esc(TEAMS[win[0].i].n)+" win!"}</h2>`+(win.length===1?`<p style="margin:4px 0 8px">🎁 Winning team: <b>${mem(win[0].i)}</b></p>`:"")+order.map(o=>`<div class="cfrow" style="background:${TEAMS[o.i].c}">${TEAMS[o.i].e} ${TEAMS[o.i].n}<b>${o.v}</b></div><div style="font-size:13px;color:var(--soft);text-align:left;margin:-2px 6px 6px">${mem(o.i)}</div>`).join("")+(mvp?`<p style="margin-top:8px">⭐ MVP: <b>${esc(pname(mvp))}</b> with ${mv} splats</p>`:"")+(T.map[S.uid]!=null?`<p style="color:var(--soft)">You landed ${cfMy} splat${cfMy===1?"":"s"}</p>`:"")}
 $("cfB").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="cfGo"){cfStart();renderCfModal()}if(b.id==="cfJn"){cfJoin();renderCfModal()}};
+$("rotX").onclick=()=>document.body.classList.add("rotX");
 $("cfX").onclick=()=>$("cfM").classList.remove("on");$("cfBtn").onclick=cfOpen;
 function setParts(el,i,a){if(!el.firstChild||el.dataset.p!=="1"){el.dataset.p="1";el.innerHTML='<span class="cfI"></span><span class="cfA"></span>'}const I=el.querySelector(".cfI"),Aa=el.querySelector(".cfA");if(I.dataset.h!==i){I.dataset.h=i;I.innerHTML=i}if(Aa.dataset.h!==a){Aa.dataset.h=a;Aa.innerHTML=a}}
 function setBar(i,a=""){setParts($("cfBar"),i,a)}

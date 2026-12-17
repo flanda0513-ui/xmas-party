@@ -81,7 +81,7 @@ img.av{width:40px;height:40px;border-radius:50%;background:#f3e3c3;flex:none;obj
 .chip{background:rgba(255,250,240,.92);border-radius:999px;padding:4px 12px;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 #net.bad{background:#ffd8d0}
 #cfBtn{pointer-events:auto;min-height:0;font:inherit;font-size:14px;color:#fff;background:#e8505a;cursor:pointer}
-#cfBar{position:absolute;left:50%;top:52px;transform:translateX(-50%);background:rgba(255,250,240,.95);border-radius:18px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center;max-width:calc(100% - 20px);font-size:14px;z-index:5}
+#cfBar{position:absolute;left:50%;top:52px;width:max-content;transform:translateX(-50%);background:rgba(255,250,240,.95);border-radius:18px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center;max-width:calc(100% - 20px);font-size:14px;z-index:5}
 #cfBar[hidden]{display:none}
 #cfBar .cfI,#cfBar .cfA{display:inline-flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center}
 #cfB .cfI,#cfB .cfA{display:block}
@@ -177,6 +177,59 @@ body.mini #fold{transform:rotate(180deg)}
  .modal .card{max-height:calc(100dvh - 28px);overflow-y:auto}
  .cfrow{font-size:16px;padding:7px 12px}
 }
+
+@media(max-height:520px) and (orientation:landscape){
+ body{--sw:min(310px,40vw);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px)}
+ body.mini{--sw:0px}
+ #app,body.login #app{display:block;position:relative;height:100%}
+ #stage{position:absolute;inset:0}
+ #stage::after{box-shadow:inset 0 0 70px rgba(40,15,5,.35)}
+ #hint{display:none}
+ #side{position:absolute;left:auto;height:auto;transition:none;top:8px;right:calc(8px + var(--sr));bottom:calc(8px + var(--sb));width:min(310px,40vw);padding:6px;gap:6px;background:rgba(52,34,26,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:22px;box-shadow:-4px 0 28px rgba(0,0,0,.35);z-index:6}
+ body.mini #side{bottom:auto;width:auto}
+ body.mini #tabs button{flex:none;padding:0 12px}
+ #side .pane.panel{border-radius:16px;box-shadow:none}
+ #tabs{padding:3px}
+ #tabs button{min-height:34px;font-size:14px}
+ #fold{display:block!important;flex:0 0 38px!important}
+ #fold{transform:rotate(-90deg)}body.mini #fold{transform:rotate(90deg)}
+ #hud{right:auto;left:calc(8px + var(--sl));top:8px;gap:5px!important;max-width:calc(100% - var(--sw) - 40px)}
+ body.mini #hud{max-width:calc(100% - 330px)}
+ #hud .chip{font-size:12.5px;padding:3px 10px;background:rgba(255,250,240,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+ #hud #cfBtn{background:#e8505a;color:#fff;margin-left:0}
+ #where{display:none}
+ #acts{left:calc((100% - var(--sw)) / 2);bottom:calc(8px + var(--sb));gap:2px;padding:4px;background:rgba(255,250,240,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+ #acts button{min-height:40px;padding:0 8px}#acts span{font-size:20px}#acts em{display:none}
+ #cfBar{width:max-content;left:calc((100% - var(--sw)) / 2);top:44px;max-width:calc(100% - var(--sw) - 40px);font-size:13px;padding:5px 10px;border-radius:14px}
+ #toasts{top:auto;bottom:calc(62px + var(--sb));left:calc((100vw - var(--sw)) / 2);width:min(380px,calc(100vw - var(--sw) - 40px));gap:6px}
+ .toast{font-size:14px;line-height:1.35;padding:8px 14px;border-radius:16px;background:rgba(255,250,240,.95);text-align:center}
+ #chatHead{padding:8px 12px 4px}#chatHead b{font-size:17px}#chatWho{font-size:12.5px}
+ #log{padding:4px 8px 6px;gap:6px}
+ img.av{width:28px;height:28px}
+ .msg .bd{padding:5px 10px;font-size:14.5px}
+ #chatForm{padding:5px 6px 6px}#chatForm input{padding:7px 12px}#chatForm button{min-height:38px;padding:0 14px}
+ .scroll{padding:10px}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .card{padding:16px 18px;max-height:calc(100dvh - 16px)}
+ .card h2{font-size:22px}
+ #screen{padding:8px;place-items:start center}
+ #screen .card{width:min(100%,720px);margin:auto 0}
+ #creator{grid-template-columns:150px minmax(0,1fr)}
+ #pv{width:150px;height:180px}
+ .modal{padding:8px}.modal .card{max-height:calc(100dvh - 16px);overflow-y:auto}
+ #reveal .big{font-size:56px}
+ #loginForm h1{font-size:30px;line-height:1.1}
+ #loginForm p{margin:4px 0 8px}
+ #loginForm input{padding:7px 12px}
+ #loginForm label{margin-top:4px}
+ #createForm .pick{min-height:54px}
+ .cfrow{font-size:15px;padding:6px 12px;margin:4px 0}
+}
+#rotHint{display:none}
+@media(max-width:600px) and (orientation:portrait){body:not(.login) #rotHint{display:flex}}
+#rotHint{position:absolute;left:50%;top:calc(42px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:5;align-items:center;gap:8px;background:rgba(255,250,240,.93);border-radius:999px;padding:5px 6px 5px 12px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.2);white-space:nowrap}
+#rotHint button{min-height:28px;padding:0 10px;font-size:13px}
+body.rotX #rotHint{display:none!important}
 </style>
 </head>
 <body class="login">
@@ -184,7 +237,7 @@ body.mini #fold{transform:rotate(180deg)}
  <div id="stage">
   <canvas id="cv" aria-label="Party hall, click the floor to walk"></canvas><canvas id="ov"></canvas>
   <div id="hud"><span class="chip" id="net">Connecting…</span><span class="chip" id="cnt">1 here now</span><span class="chip" id="where">Lobby</span><button class="chip" id="nowp" type="button">🎵 Music off</button><button class="chip" id="cfBtn" type="button">🎂 Cake Fight</button></div>
-  <div id="cfBar" hidden></div><div id="splat" aria-hidden="true"></div>
+  <div id="cfBar" hidden></div><div id="rotHint"><span>📱↻ Turn your phone sideways for the best view</span><button type="button" id="rotX" aria-label="Dismiss">OK</button></div><div id="splat" aria-hidden="true"></div>
   <div id="hint" class="chip">Click the floor or use arrow keys / WASD to walk · Walk up to a table to chat</div>
   <div id="acts"></div>
  </div>
@@ -270,6 +323,6 @@ body.mini #fold{transform:rotate(180deg)}
 <script src="mqtt.min.js"></script>
 <script src="music.js?v=5"></script>
 <script src="world3d.js?v=9"></script>
-<script src="game.js?v=11"></script>
+<script src="game.js?v=12"></script>
 </body>
 </html>
