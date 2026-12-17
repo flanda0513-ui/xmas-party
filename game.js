@@ -9,7 +9,7 @@ const GIFTS=[["🧣","Cozy scarf"],["🧸","Teddy bear"],["🍫","Chocolates"],[
 const WRAP=[["#c8323a","red"],["#2f7d46","green"],["#f2c94c","gold"],["#3b7dc4","blue"]];
 const CH={lobby:"Lobby"};TABLES.forEach(t=>CH[t.id]=t.name);
 const ROLE_IDS=A.ROLES.map(r=>r.id);
-const NS="xmasparty26-q7k3m9z";
+const NS="xmasparty26-q7k3m9z"+((/[?&]room=([a-z0-9]{1,20})/.exec(location.search)||[])[1]?"-"+/[?&]room=([a-z0-9]{1,20})/.exec(location.search)[1]:"");
 const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 
 // ---------- state ----------
@@ -78,11 +78,11 @@ $("roleGrid").innerHTML=A.ROLES.map(r=>`<button type="button" class="pick" data-
 $("skinRow").innerHTML=A.SKIN.map((c,i)=>`<button type="button" class="sw" data-i="${i}" style="background:${c}" aria-label="Skin tone ${i+1}"></button>`).join("");
 $("hairRow").innerHTML=A.HAIRS.map(h=>`<button type="button" class="chipbtn" data-i="${h.id}">${h.name}</button>`).join("");
 $("haircRow").innerHTML=A.HAIRC.map((c,i)=>`<button type="button" class="sw" data-i="${i}" style="background:${c}" aria-label="Hair colour ${i+1}"></button>`).join("");
-function syncCreator(){for(const b of $("roleGrid").children){b.setAttribute("aria-pressed",b.dataset.r===look.role);b.querySelector("img").src=A.thumb({...look,role:b.dataset.r})}
+function syncCreator(){for(const b of $("roleGrid").children){b.setAttribute("aria-pressed",b.dataset.r===look.role);if(has3d)try{b.querySelector("img").src=A.thumb({...look,role:b.dataset.r})}catch(e){}}
  for(const b of $("skinRow").children)b.setAttribute("aria-pressed",+b.dataset.i===look.skin);
  for(const b of $("hairRow").children)b.setAttribute("aria-pressed",+b.dataset.i===look.hair);
  for(const b of $("haircRow").children)b.setAttribute("aria-pressed",+b.dataset.i===look.hairc);
- if(!pvr)pvr=A.preview($("pv"));pvr.set(look)}
+ if(has3d){try{if(!pvr)pvr=A.preview($("pv"));pvr.set(look)}catch(e){}}}
 $("roleGrid").onclick=e=>{const b=e.target.closest("[data-r]");if(b){look.role=b.dataset.r;syncCreator()}};
 $("skinRow").onclick=e=>{const b=e.target.closest("[data-i]");if(b){look.skin=+b.dataset.i;syncCreator()}};
 $("hairRow").onclick=e=>{const b=e.target.closest("[data-i]");if(b){look.hair=+b.dataset.i;syncCreator()}};
@@ -96,12 +96,12 @@ function enterGame(first){$("screen").style.display="none";document.body.classLi
 const roleName=r=>(A.ROLES.find(x=>x.id===r)||{}).name||"";
 
 // ---------- game world ----------
-const cv=$("cv");A.init(cv,$("ov"));
+const cv=$("cv");let has3d=true;try{A.init(cv,$("ov"))}catch(e){has3d=false;console.error(e)}
 const keys={};
 addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select"))return;const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"].includes(k)){keys[k]=1;S.tx=null;e.preventDefault()}});
 addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
 addEventListener("blur",()=>{for(const k in keys)keys[k]=0});
-cv.addEventListener("pointerdown",e=>{if(!me()||$("screen").style.display!=="none")return;const h=A.pick(e.clientX,e.clientY);if(!h)return;
+cv.addEventListener("pointerdown",e=>{if(!has3d||!me()||$("screen").style.display!=="none")return;const h=A.pick(e.clientX,e.clientY);if(!h)return;
  if(h.kind==="music"){openMusic();return}if(h.kind==="char"&&h.uid==="npc-waiter"){if(nearBar())openOrder();else{S.tx=36*T;S.ty=7.3*T;toast("Walking to the bar… 🛎️")}return}if(h.kind==="char"&&h.uid!==S.uid){openCard(h.uid);return}if(h.kind==="floor"){S.tx=h.x;S.ty=h.y;tapFx=1}});
 let tapFx=0;
 const ACTS={sit:{e:"🪑",l:"Sit"},cheers:{e:"🥂",l:"Cheers",d:2.8},handshake:{e:"🤝",l:"Shake",d:2.8},wave:{e:"👋",l:"Wave",d:2.4},happy:{e:"😄",l:"Happy",d:3},dance:{e:"🎵",l:"Dance",d:4.5},gift:{e:"🎁",l:"Gift",d:2.8},eat:{e:"😋",l:"Eat",d:4.2},serve:{e:"🛎️",l:"Serve",d:2.6}};
@@ -147,10 +147,10 @@ function step(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
  list.push({uid:"npc-waiter",x:36*T,y:3.75*T,mv:false,name:"Noel · Waiter",lift:.6,look:{role:"waiter",skin:1,hair:0,hairc:1},yaw:waiterYaw(),...actState(waiter.act,waiter.start)});
  const counts={};for(const p of list){const c=tableAt(p.x,p.y);counts[c]=(counts[c]||0)+1}
  const unopened={};for(const gg of Object.values(S.gifts))if(!gg.opened)unopened[gg.to]=(unopened[gg.to]||0)+1;
- A.frame(t,dt,{list,follow:playing?{x:S.x,y:S.y}:null,counts,myCh:S.ch,bubbles,unopened});
+ if(has3d)A.frame(t,dt,{list,follow:playing?{x:S.x,y:S.y}:null,counts,myCh:S.ch,bubbles,unopened});
  $("cnt").textContent=`${list.length-1} here now`;
  requestAnimationFrame(step)}
-function burst(x,y){if(!matchMedia("(prefers-reduced-motion:reduce)").matches)A.burst(x,y)}
+function burst(x,y){if(has3d&&!matchMedia("(prefers-reduced-motion:reduce)").matches)A.burst(x,y)}
 function where(uid){if(uid===S.uid)return{x:S.x,y:S.y};const p=S.pos[uid];return p&&!p.off?{x:p.x,y:p.y}:null}
 requestAnimationFrame(step);
 
@@ -160,7 +160,7 @@ function sysMsg(ch,text){const m={id:rid(),ch,from:S.uid,text,ts:Date.now(),sys:
 $("chatForm").onsubmit=e=>{e.preventDefault();const v=$("chatIn").value.trim();if(!v||!me())return;$("chatIn").value="";
  const m={id:rid(),ch:S.ch,from:S.uid,text:v.slice(0,200),ts:Date.now()};S.msgs[m.id]=m;bubbles[S.uid]={text:m.text,until:Date.now()+6000};pub("msg/"+m.id,m,true);renderChat()};
 const spriteURL={};
-function avatarImg(uid){const p=S.players[uid];if(!p)return"";return A.thumb(p.look)}
+function avatarImg(uid){const p=S.players[uid];if(!p||!has3d)return"";try{return A.thumb(p.look)}catch(e){return""}}
 function renderChat(){$("chatTitle").textContent=S.ch==="lobby"?"Lobby · everyone":CH[S.ch]+" · table chat";
  const list=Object.values(S.msgs).filter(m=>m.ch===S.ch).sort((a,b)=>a.ts-b.ts).slice(-150);const log=$("log");
  log.innerHTML=list.length?list.map(m=>{if(m.sys)return`<div class="sys">${esc(m.text)}</div>`;const mine=m.from===S.uid;const src=avatarImg(m.from);
@@ -205,7 +205,7 @@ function renderPeople(){const on=online();const onIds=new Set(on.map(o=>o.uid));
 $("ppl").onclick=e=>{const a=e.target.closest("[data-g]"),w=e.target.closest("[data-w]");if(a)giftTo(a.dataset.g);if(w)walkTo(w.dataset.w)};
 function walkTo(uid){const p=S.pos[uid];if(!p)return;S.tx=p.x+(p.x>S.x?-16:16);S.ty=p.y+4}
 let cardUid=null;
-function openCard(uid){const p=S.players[uid];if(!p)return;cardUid=uid;$("pcSp").src=A.thumb(p.look,true);$("pcName").textContent=p.name;$("pcWhere").textContent=roleName(p.look.role)+" · at the "+CH[tableAt(S.pos[uid].x,S.pos[uid].y)];$("pcard").classList.add("on");$("pcGift").focus()}
+function openCard(uid){const p=S.players[uid];if(!p)return;cardUid=uid;if(has3d)try{$("pcSp").src=A.thumb(p.look,true)}catch(e){}$("pcName").textContent=p.name;$("pcWhere").textContent=roleName(p.look.role)+" · at the "+CH[tableAt(S.pos[uid].x,S.pos[uid].y)];$("pcard").classList.add("on");$("pcGift").focus()}
 $("pcGift").onclick=()=>{$("pcard").classList.remove("on");giftTo(cardUid)};
 $("pcGo").onclick=()=>{$("pcard").classList.remove("on");walkTo(cardUid)};
 $("pcClose").onclick=()=>$("pcard").classList.remove("on");
