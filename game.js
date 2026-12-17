@@ -426,7 +426,7 @@ async function groupPhoto(){$("photoM").classList.add("on");$("photoImg").hidden
  // floor
  g=x.createLinearGradient(0,photoH-120,0,photoH);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.35)");x.fillStyle=g;x.fillRect(0,photoH-120,W,120);
  // people, back row first
- const imgs=await Promise.all(ids.map(u=>{const l=S.players[u].look;let src="";if(l.av)src="avatars/"+l.av+".webp";else if(has3d)try{src=A.thumb(l,true)}catch(e){}return loadImg(src)}));
+ const imgs=await Promise.all(ids.map(u=>{const l=S.players[u].look;let src="";if(l.av)src="avatars/"+l.av+".webp?v=2";else if(has3d)try{src=A.thumb(l,true)}catch(e){}return loadImg(src)}));
  const order=ids.map((u,i)=>i),labels=[];
  for(const sx of[90,W-90]){for(let k=0;k<4;k++){x.fillStyle=k%2?"#17603a":"#0f4a2e";const ty=photoH-120-k*95,tw=150-k*30;x.beginPath();x.moveTo(sx,ty-120);x.lineTo(sx-tw,ty);x.lineTo(sx+tw,ty);x.fill()}x.fillStyle="#ffd45e";x.font="60px serif";x.fillText("⭐",sx,photoH-520);for(let k=0;k<14;k++){x.fillStyle=["#ff4b5c","#ffd45e","#5ed1ff","#ff8de0"][k%4];x.beginPath();x.arc(sx+(Math.sin(k*2.3)*(30+k*7)),photoH-470+k*28,6,0,7);x.fill()}}
  for(let r=rows-1;r>=0;r--){const inRow=order.slice(r*perRow,(r+1)*perRow),sc=1-r*.12,fh=figH*sc,base=photoH-70-r*rowGap,span=Math.min(W-160,inRow.length*fh*.42+60),step=inRow.length>1?span/(inRow.length-1):0;

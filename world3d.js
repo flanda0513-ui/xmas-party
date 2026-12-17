@@ -35,9 +35,9 @@ const OUT={santa:{top:"#d8333a",pants:"#d8333a",shoe:"#3a2a22"},teacher:{top:"#5
  manager:{top:"#34426a",pants:"#34426a",shoe:"#26262a"},chef:{top:"#fbfbf8",pants:"#45454f",shoe:"#26262a"},
  engineer:{top:"#ee9a3c",pants:"#4b5d78",shoe:"#e8e8e8"},waiter:{top:"#fbfbf8",pants:"#26262a",shoe:"#1d1d1d"},elf:{top:"#3fae66",pants:"#d8333a",shoe:"#8a4a22"}};
 // ---------- AI avatar characters (billboard cut-outs) ----------
-const AVR={"M01":0.3,"M02":0.307,"M03":0.314,"M04":0.335,"M05":0.311,"M06":0.312,"M07":0.326,"M08":0.312,"M09":0.319,"M10":0.292,"F01":0.447,"F02":0.26,"F03":0.407,"F04":0.263,"F05":0.444,"F06":0.339,"F07":0.267,"F08":0.297,"F09":0.275,"F10":0.446,"F11":0.267,"F12":0.415,"F13":0.26,"F14":0.562,"F15":0.338,"F16":0.282,"F17":0.325,"F18":0.418,"F19":0.428,"F20":0.436};
+const AVR={"M01":0.297,"M02":0.304,"M03":0.311,"M04":0.332,"M05":0.308,"M06":0.31,"M07":0.324,"M08":0.311,"M09":0.317,"M10":0.289,"F01":0.447,"F02":0.257,"F03":0.406,"F04":0.26,"F05":0.443,"F06":0.335,"F07":0.264,"F08":0.293,"F09":0.274,"F10":0.443,"F11":0.263,"F12":0.412,"F13":0.256,"F14":0.562,"F15":0.335,"F16":0.279,"F17":0.321,"F18":0.422,"F19":0.425,"F20":0.436};
 const AVATARS=Object.keys(AVR);const avTex={};let texLoader=null;
-function avTexture(id){if(avTex[id])return avTex[id];texLoader=texLoader||new T3.TextureLoader();const t=texLoader.load("avatars/"+id+".webp");t.encoding=T3.sRGBEncoding;t.anisotropy=4;return avTex[id]=t}
+function avTexture(id){if(avTex[id])return avTex[id];texLoader=texLoader||new T3.TextureLoader();const t=texLoader.load("avatars/"+id+".webp?v=2");t.encoding=T3.sRGBEncoding;t.anisotropy=4;return avTex[id]=t}
 let shadowTex=null;function blobTex(){if(shadowTex)return shadowTex;const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d");const gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,"rgba(40,20,10,.55)");gr.addColorStop(1,"rgba(40,20,10,0)");g.fillStyle=gr;g.fillRect(0,0,64,64);return shadowTex=new T3.CanvasTexture(c)}
 const AV_H=3.0;
 function makeAvatar(id){const r=AVR[id],h=AV_H,w=h*r;const root=new T3.Group(),tilt=new T3.Group(),body=new T3.Group();root.add(tilt);tilt.add(body);
@@ -189,25 +189,19 @@ function init(canvas,ov){overlay=ov;og=ov.getContext("2d");
 function resize(){const c=renderer.domElement,r=c.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();
  const d=devicePixelRatio||1;overlay.width=r.width*d;overlay.height=r.height*d}
 let _cg=null;const candleGlows=[];function candleGlow(){if(_cg)return _cg;_cg=canvasTex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.25,"rgba(255,255,255,.6)");gr.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gr;g.fillRect(0,0,w,h)});return _cg}
+const bulbCols=["#ffd34d","#ff5a5a","#7ad0ff","#ffffff","#8dff9a"];
+function imgTex(u){texLoader=texLoader||new T3.TextureLoader();const t=texLoader.load(u);t.encoding=T3.sRGBEncoding;t.anisotropy=4;return t}
 function buildRoom(){
  floor=mesh(new T3.PlaneGeometry(40,26),new T3.MeshStandardMaterial({map:floorTex,roughness:.45,metalness:.08}),20,0,13,scene);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
  const rug=mesh(new T3.PlaneGeometry(14,15.5),new T3.MeshStandardMaterial({map:rugTex,roughness:.95}),20,.01,16.2,scene);rug.rotation.x=-Math.PI/2;rug.castShadow=false;
  // walls
  const wm=new T3.MeshStandardMaterial({map:wallTex,roughness:.9});
  const back=mesh(box(40,7,.4),wm,20,3.5,3,scene);back.castShadow=false;
+ {const ht=imgTex('assets/hallwall.jpg?v=1');ht.wrapS=T3.RepeatWrapping;ht.repeat.set(3,1);const pw=mesh(new T3.PlaneGeometry(40,7.02),new T3.MeshBasicMaterial({map:ht,color:'#d9cfc4',toneMapped:false}),20,3.51,3.21,scene);pw.castShadow=pw.receiveShadow=false}
  for(const x of[0,40]){const s=mesh(box(.4,3,23),wm,x,1.5,14.5,scene);s.castShadow=false}
- mesh(box(40,1.2,.5),M("#3a2216",{r:.5}),20,.6,3.25,scene);mesh(box(40,.1,.6),M("#d9b050",{r:.3,m:.6}),20,1.25,3.3,scene);mesh(box(40,.12,.55),M("#d9b050",{r:.3,m:.6}),20,6.95,3.3,scene);
+
+ mesh(box(40,.12,.3),M("#d9b050",{r:.3,m:.6}),20,7.0,3.3,scene);
  for(const x of[0,40]){mesh(box(.5,1,23),M("#3a2216",{r:.5}),x,.5,14.5,scene);mesh(box(.55,.08,23),M("#d9b050",{r:.3,m:.6}),x,1.04,14.5,scene)}
- // windows
- for(const wx of[9.5,28.5]){mesh(box(5,3.6,.3),M("#8a5a35"),wx,4,3.25,scene);const gl=mesh(new T3.PlaneGeometry(4.4,3),new T3.MeshBasicMaterial({map:winTex}),wx,4,3.42,scene);gl.castShadow=false;
-  mesh(box(.15,3,.1),M("#8a5a35"),wx,4,3.45,scene);mesh(box(4.4,.15,.1),M("#8a5a35"),wx,4.2,3.45,scene);mesh(box(5.4,.25,.6),M("#f4f4f0"),wx,2.1,3.5,scene)}
- // garland & lights along back wall
- const gm=M("#2f7d46",{r:.9});for(let x=.5;x<40;x+=.45){const y=6.2-Math.abs(Math.sin(x/4*Math.PI))*.6;const b=mesh(sph(.22,8,6),gm,x,y,3.4,scene);b.castShadow=false}
- const bulbCols=["#ffd34d","#ff5a5a","#7ad0ff","#ffffff","#8dff9a"];
- for(let x=.8;x<40;x+=1.1){const y=6.2-Math.abs(Math.sin(x/4*Math.PI))*.6-.25;const c=bulbCols[(x*3|0)%5];const b=mesh(sph(.1,8,6),new T3.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1}),x,y,3.55,scene);b.castShadow=false;twinkles.push(b)}
- // wreaths
- for(const wx of[4,15,25,36]){const w=mesh(G("wreath",()=>new T3.TorusGeometry(.55,.2,10,24)),M("#2f7d46",{r:.9}),wx,4.6,3.3,scene);mesh(box(.3,.25,.1),M("#d8333a"),wx,4.05,3.45,scene);
-  for(let i=0;i<6;i++){const a=i/6*Math.PI*2;mesh(sph(.07,8,6),M("#d8333a",{r:.4}),wx+Math.cos(a)*.55,4.6+Math.sin(a)*.55,3.5,scene)}}
  // fireplace
  const fp=new T3.Group();fp.position.set(3.6,0,3.6);scene.add(fp);
  mesh(rbox(4,2.6,1.4,.12),M("#b5a49a",{r:.95}),0,1.3,0,fp);mesh(box(4.6,.3,1.7),M("#8a5a35"),0,2.7,0,fp);mesh(box(2.4,1.6,.2),M("#2a1a14"),0,.85,.62,fp);
@@ -354,9 +348,9 @@ function frame(t,dt,st){
   const k=f.k;f.m.position.set((f.x0+(f.x1-f.x0)*k)/PX,1.5+Math.sin(k*Math.PI)*2.2-(f.hit?0:k*1.2),(f.y0+(f.y1-f.y0)*k)/PX);f.m.rotation.x+=dt*9;f.m.rotation.z+=dt*5}
  // camera
  const inA=st.follow&&st.follow.y>ARENA.y0-40;
- if(st.follow){if(inA)tmpV.set((ARENA.x0+ARENA.w/2)/PX,0,(ARENA.y0+ARENA.h*.36)/PX);else tmpV.set(Math.max(6,Math.min(34,st.follow.x/PX)),0,Math.max(9,Math.min(21,st.follow.y/PX)));
+ if(st.follow){if(inA)tmpV.set((ARENA.x0+ARENA.w/2)/PX,0,(ARENA.y0+ARENA.h*.36)/PX);else tmpV.set(Math.max(4.5,Math.min(35.5,st.follow.x/PX)),0,Math.max(9,Math.min(21,st.follow.y/PX)));
   const snap=camTarget.distanceTo(tmpV)>12;if(snap)camTarget.copy(tmpV);else camTarget.lerp(tmpV,Math.min(1,dt*4));
-  const a=camera.aspect;let dist=(a<.8?19:a<1.3?17:15.5)*(inA?1:.84);if(inA){const hf=Math.atan(Math.tan(18*Math.PI/180)*a);dist=Math.max(dist*.9,(ARENA.w/PX/2+2.5)/Math.tan(hf)/1.23,(ARENA.h/PX)*1.05)}scene.fog.near=inA?dist*1.3:30;scene.fog.far=inA?dist*1.3+50:60;const want=tmpV.set(camTarget.x,camTarget.y+dist*.78,camTarget.z+dist*.95);if(snap)camPos.copy(want);else camPos.lerp(want,Math.min(1,dt*3));camera.position.copy(camPos);camera.lookAt(camTarget.x,.6,camTarget.z-.5)}
+  const a=camera.aspect;let dist=(a<.8?19:a<1.3?17:15.5)*(inA?1:.84);if(inA){const hf=Math.atan(Math.tan(18*Math.PI/180)*a);dist=Math.max(dist*.9,(ARENA.w/PX/2+2.5)/Math.tan(hf)/1.23,(ARENA.h/PX)*1.05)}scene.fog.near=inA?dist*1.3:30;scene.fog.far=inA?dist*1.3+50:60;const want=tmpV.set(camTarget.x,camTarget.y+dist*(inA?.78:.56),camTarget.z+dist*(inA?.95:1.08));if(snap)camPos.copy(want);else camPos.lerp(want,Math.min(1,dt*3));camera.position.copy(camPos);camera.lookAt(camTarget.x,inA?.6:1.5,camTarget.z-.5)}
  else{orbit+=dt*.07;camPos.set(20+Math.sin(orbit)*7,17,31+Math.cos(orbit)*2);camera.position.copy(camPos);camera.lookAt(20,0,11)}
  renderer.render(scene,camera);
  // overlay labels
@@ -431,9 +425,9 @@ function setArena(n,cols){n=Math.max(2,n|0);ARENA.n=n;ARENA.w=n*SW;ARENA.x0=320-
    const bc=["#ff4b5c","#ffd45e","#5ed1ff","#7dff9a"];for(let k=0;k<26;k++){const pz=z0+2.6+k*(H-3)/26;const b=mesh(sph(.06,6,5),new T3.MeshBasicMaterial({color:bc[k%4]}),sx,.95-Math.abs(Math.sin(k*Math.PI*np/26))*.18,pz,g);b.castShadow=false;arenaBulbs.push(b)}}}
  // backdrop: velvet curtain + valance + marquee
  const ct=canvasTex(1024,512,(x,w,h)=>{for(let k=0;k<w;k++){const v=.5+.5*Math.sin(k/w*Math.PI*36);x.fillStyle=`rgb(${Math.round(90+v*70)},${Math.round(12+v*14)},${Math.round(28+v*18)})`;x.fillRect(k,0,1,h)}const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,"rgba(0,0,0,.35)");gr.addColorStop(.6,"rgba(0,0,0,0)");gr.addColorStop(1,"rgba(0,0,0,.25)");x.fillStyle=gr;x.fillRect(0,0,w,h)});
- const cur=mesh(new T3.PlaneGeometry(W+10,9),new T3.MeshStandardMaterial({map:ct,roughness:.75}),cx,4.4,z0-.75,g);cur.castShadow=false;
+ const stT=imgTex('assets/stage.jpg?v=1');stT.offset.set(0,.25);stT.repeat.set(1,.75);const cw=W+10,chh=cw/2.37;const cur=mesh(new T3.PlaneGeometry(cw,chh),new T3.MeshBasicMaterial({map:stT,color:'#e2dad2',toneMapped:false}),cx,chh/2-.2,z0-.75,g);cur.castShadow=false;void ct;
  const vt=canvasTex(1024,128,(x,w,h)=>{x.fillStyle="#7a1424";x.fillRect(0,0,w,h*.45);for(let k=0;k<w;k+=64){x.fillStyle="#8e1a2c";x.beginPath();x.ellipse(k+32,h*.45,34,h*.4,0,0,Math.PI);x.fill();x.strokeStyle="#f3c95a";x.lineWidth=5;x.beginPath();x.ellipse(k+32,h*.45,32,h*.38,0,0,Math.PI);x.stroke()}x.fillStyle="#f3c95a";x.fillRect(0,0,w,10)});
- const val=mesh(new T3.PlaneGeometry(W+10,1.6),new T3.MeshBasicMaterial({map:vt,transparent:true,toneMapped:false}),cx,8.3,z0-.7,g);val.castShadow=false;
+ void vt;
  const mw=Math.min(W*.8,11),mt=canvasTex(1024,256,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,"#3a0d18");gr.addColorStop(1,"#1d0710");x.fillStyle=gr;x.beginPath();x.roundRect(6,6,w-12,h-12,40);x.fill();x.strokeStyle="#f3c95a";x.lineWidth=10;x.stroke();
   for(let k=0;k<30;k++){const t=k/30;const bx=30+t*(w-60);for(const by of[26,h-26]){x.fillStyle=k%2?"#fff3c0":"#ffd45e";x.beginPath();x.arc(bx,by,8,0,7);x.fill()}}
   for(const by of[70,128,186]){for(const bx of[26,w-26]){x.fillStyle="#fff3c0";x.beginPath();x.arc(bx,by,8,0,7);x.fill()}}
@@ -441,7 +435,7 @@ function setArena(n,cols){n=Math.max(2,n|0);ARENA.n=n;ARENA.w=n*SW;ARENA.x0=320-
  const mq=mesh(new T3.PlaneGeometry(mw,mw/4),new T3.MeshBasicMaterial({map:mt,transparent:true,toneMapped:false}),cx,3.45,z0-.5,g);mq.castShadow=false;
  const mg=new T3.Sprite(new T3.SpriteMaterial({map:giftGlow(),color:"#ffb54a",transparent:true,opacity:.45,blending:T3.AdditiveBlending,depthWrite:false}));mg.scale.set(mw*1.5,mw*.6,1);mg.position.set(cx,3.45,z0-.6);g.add(mg);
  // garland with bulbs across the top edge of curtain
- for(let k=0;k<60;k++){const t=k/59,bx=cx-(W+8)/2+t*(W+8),by=6.3-Math.abs(Math.sin(t*Math.PI*6))*.5;const b=mesh(sph(.09,6,5),new T3.MeshBasicMaterial({color:["#ff4b5c","#ffd45e","#5ed1ff","#7dff9a"][k%4]}),bx,by,z0-.4,g);b.castShadow=false;arenaBulbs.push(b)}
+ for(let k=0;k<0;k++){const t=k/59,bx=cx-(W+8)/2+t*(W+8),by=6.3-Math.abs(Math.sin(t*Math.PI*6))*.5;const b=mesh(sph(.09,6,5),new T3.MeshBasicMaterial({color:["#ff4b5c","#ffd45e","#5ed1ff","#7dff9a"][k%4]}),bx,by,z0-.4,g);b.castShadow=false;arenaBulbs.push(b)}
  // trees, gifts, lamps, snowmen around the stage
  pine(g,x0-2.6,z0+.6,1.9);pine(g,x0+W+2.6,z0+.6,1.9);giftPile(g,x0-1.6,z0+2.2);giftPile(g,x0+W+1.0,z0+2.2);
  for(let k=0;k<3;k++){const pz=z0+6+k*5;lamp(g,x0-1.4,pz);lamp(g,x0+W+1.4,pz)}
@@ -466,10 +460,9 @@ function buildEntrance(){
  // decorated doorway on the west wall
  const door=new T3.Group();door.position.set(.25,0,15.6);scene.add(door);const gold=M("#e7b84a",{r:.3,m:.55});
  const dt=canvasTex(256,512,(x,w,h)=>{x.fillStyle="#5a3220";x.fillRect(0,0,w,h);x.strokeStyle="#3e2114";x.lineWidth=8;for(const[a,b,c,d]of[[20,30,w/2-30,h*.45],[w/2+10,30,w/2-30,h*.45],[20,h*.52,w/2-30,h*.42],[w/2+10,h*.52,w/2-30,h*.42]])x.strokeRect(a,b,c,d);x.fillStyle="#f3c95a";x.fillRect(w/2-18,h*.5,10,40);x.fillRect(w/2+8,h*.5,10,40);x.fillStyle="#2d2d2d";x.fillRect(w/2-2,0,4,h)});
- const dp=mesh(new T3.PlaneGeometry(2.4,3.4),new T3.MeshStandardMaterial({map:dt,roughness:.7}),.02,1.7,0,door);dp.rotation.y=Math.PI/2;dp.castShadow=false;
- for(const s of[-1,1])mesh(box(.3,3.7,.3),gold,.1,1.85,s*1.35,door);mesh(box(.32,.32,3),gold,.1,3.7,0,door);
- for(const s of[-1,1]){const wr=mesh(new T3.TorusGeometry(.32,.11,8,18),M("#1f6b45",{r:.8}),.2,2.3,s*.6,door);wr.rotation.y=Math.PI/2;mesh(sph(.08,8,6),M("#d81e32"),.32,2.0,s*.6,door)}
- const wl=mesh(new T3.PlaneGeometry(2.6,1.3),new T3.MeshBasicMaterial({map:signTex("WELCOME","Christmas Party 🎄"),transparent:true,toneMapped:false}),.35,4.4,0,door);wl.rotation.y=Math.PI/2;wl.castShadow=false;
+ const dp=mesh(new T3.PlaneGeometry(2.0,3.3),new T3.MeshStandardMaterial({map:dt,roughness:.7}),.02,1.65,0,door);dp.rotation.y=Math.PI/2;dp.castShadow=false;
+ {const ar=mesh(new T3.PlaneGeometry(3.1,4.6),new T3.MeshBasicMaterial({map:imgTex('assets/arch.webp?v=1'),transparent:true,alphaTest:.04,toneMapped:false,color:'#eee6dc'}),1.15,2.3,.1,door);ar.rotation.y=Math.PI/2-.75;ar.castShadow=false}
+ const wl=mesh(new T3.PlaneGeometry(2.2,1.1),new T3.MeshBasicMaterial({map:signTex("WELCOME","Christmas Party 🎄"),transparent:true,toneMapped:false}),.4,5.15,0,door);wl.rotation.y=Math.PI/2;wl.castShadow=false;
  // sign-in desk
  deskGrp=new T3.Group();deskGrp.position.set(2.7,0,13.9);scene.add(deskGrp);
  const cloth=canvasTex(128,64,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#b02a3a");g.addColorStop(1,"#6e1630");x.fillStyle=g;x.fillRect(0,0,w,h);for(let k=0;k<w;k+=10){x.fillStyle="rgba(0,0,0,.12)";x.fillRect(k,0,2,h)}x.fillStyle="#f3c95a";x.fillRect(0,4,w,4);x.fillRect(0,h-6,w,3)});
@@ -536,7 +529,7 @@ let tr=null,ts,tc;
 function thumbRenderer(){if(tr)return;tr=new T3.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tr.setSize(192,192);tr.outputEncoding=T3.sRGBEncoding;
  ts=new T3.Scene();ts.add(new T3.HemisphereLight("#fff6e8","#b08060",.75));const dl=new T3.DirectionalLight("#fff",.55);dl.position.set(2,4,5);ts.add(dl);tc=new T3.PerspectiveCamera(30,1,.1,50)}
 const thumbCache={};
-function thumb(look,full){if(look&&look.av&&AVR[look.av])return "avatars/"+look.av+(full?".webp":"_t.jpg");const key=JSON.stringify(look)+(full?1:0);if(thumbCache[key])return thumbCache[key];thumbRenderer();const c=makeChar(look);c.rotation.y=-.35;ts.add(c);
+function thumb(look,full){if(look&&look.av&&AVR[look.av])return "avatars/"+look.av+(full?".webp?v=2":"_t.jpg");const key=JSON.stringify(look)+(full?1:0);if(thumbCache[key])return thumbCache[key];thumbRenderer();const c=makeChar(look);c.rotation.y=-.35;ts.add(c);
  if(full){tc.position.set(0,1.2,5.2);tc.lookAt(0,.95,0)}else{tc.position.set(0,1.5,2.6);tc.lookAt(0,1.35,0)}
  tr.render(ts,tc);const url=tr.domElement.toDataURL();ts.remove(c);thumbCache[key]=url;return url}
 function preview(canvas){const r=new T3.WebGLRenderer({canvas,antialias:true,alpha:true});r.outputEncoding=T3.sRGBEncoding;r.setPixelRatio(Math.min(2,devicePixelRatio||1));
