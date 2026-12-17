@@ -15,8 +15,9 @@ const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mq
 // ---------- state ----------
 const KEY="xmas-party-town-v1";
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const TESTU=/[?&]room=[a-z0-9]/.test(location.search)&&(/[?&]tu=([a-z0-9]{1,12})/.exec(location.search)||[])[1];if(TESTU)saved={};
 const S={food:{},item:"",sit:-1,act:null,actAt:0,actStart:0,yaw:0,uid:saved.uid||null,accts:{},players:{},msgs:{},gifts:{},pos:{},x:20*T,y:16*T,dir:0,moving:false,tx:null,ty:null,ch:"lobby",tab:"chat",anim:0};
-function save(){try{localStorage.setItem(KEY,JSON.stringify({uid:S.uid}))}catch(e){}}
+function save(){if(TESTU)return;try{localStorage.setItem(KEY,JSON.stringify({uid:S.uid}))}catch(e){}}
 const me=()=>S.uid?S.players[S.uid]:null;
 const pname=uid=>S.players[uid]?.name||"Mystery guest";
 
@@ -70,6 +71,7 @@ $("loginForm").onsubmit=async e=>{e.preventDefault();const email=$("em").value.t
  if(!a){S.accts[eh]={h,ts:Date.now()};pub("acct/"+eh,{h,ts:Date.now()},true)}
  S.uid=eh;save();b.disabled=false;b.textContent="Log in / Sign up";$("pw").value="";
  if(me()){enterGame(false)}else{showCreator()}};
+if(TESTU){$("em").value=TESTU+"@test.local";$("pw").value="testroom";setTimeout(()=>$("loginForm").requestSubmit(),300)}
 $("logout").onclick=()=>{S.uid=null;save();location.reload()};
 
 // ---------- character creator ----------
