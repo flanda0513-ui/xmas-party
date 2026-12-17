@@ -10,7 +10,7 @@
 <style>
 :root{--cream:#fffaf0;--cream2:#f6ecd8;--cocoa:#5a3a22;--soft:#9a7a5a;--coral:#ef5b5b;--coral2:#c9403f;--mint:#5fb98a;--butter:#ffd45e;--sky:#7cc4ec}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%}@supports(height:100dvh){html,body{height:100dvh}}
 body{margin:0;background:#2b1d18;color:var(--cocoa);font:16px/1.5 "Nunito",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
 h1,h2,h3,.fun,button,#tabs{font-family:"Fredoka","PingFang SC",system-ui,sans-serif;font-weight:600;margin:0}
 button,input,select,textarea{font-size:16px;color:inherit}
@@ -121,7 +121,19 @@ label{display:block;font-size:15px;color:var(--soft);margin:12px 0 6px;font-fami
  #hint{display:none}
  #creator{grid-template-columns:1fr}
  #pv{margin:0 auto;width:150px;height:190px}
+ #app{grid-template-rows:minmax(0,58fr) minmax(0,42fr)}
+ body.mini #app{grid-template-rows:minmax(0,1fr) auto}
+ body.mini .pane{display:none!important}
+ #fold{display:block!important}
+ #tabs button{font-size:15px;min-height:40px}
+ #acts{bottom:8px;gap:2px;padding:4px}
+ #acts button{min-height:42px;padding:0 7px}
+ #acts span{font-size:21px}
+ #hud{gap:4px!important}
+ #hud .chip{font-size:12px;padding:3px 8px}
 }
+#fold{display:none;flex:0 0 44px!important}
+body.mini #fold{transform:rotate(180deg)}
 </style>
 </head>
 <body class="login">
@@ -137,6 +149,7 @@ label{display:block;font-size:15px;color:var(--soft);margin:12px 0 6px;font-fami
    <button role="tab" id="tb-chat" aria-selected="true" data-p="chat">Chat<span class="dot" id="dChat" hidden>•</span></button>
    <button role="tab" id="tb-gift" aria-selected="false" data-p="gift">Gifts<span class="dot" id="dGift" hidden></span></button>
    <button role="tab" id="tb-ppl" aria-selected="false" data-p="ppl">People</button>
+   <button type="button" id="fold" aria-label="Hide or show the panel" title="Hide / show panel">▾</button>
   </div>
   <section class="pane panel on" id="p-chat">
    <div id="chatHead"><b id="chatTitle">Lobby</b><div id="chatWho"></div></div>
@@ -209,6 +222,6 @@ label{display:block;font-size:15px;color:var(--soft);margin:12px 0 6px;font-fami
 <script src="mqtt.min.js"></script>
 <script src="music.js?v=5"></script>
 <script src="world3d.js?v=5"></script>
-<script src="game.js?v=6"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>

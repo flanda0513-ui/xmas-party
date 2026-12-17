@@ -217,7 +217,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape")for(const m of document.query
 // ---------- tabs / toasts ----------
 function setTab(p){S.tab=p;for(const b of $("tabs").children)b.setAttribute("aria-selected",b.dataset.p===p);for(const s of document.querySelectorAll(".pane"))s.classList.toggle("on",s.id==="p-"+p);
  if(p==="chat")renderChat();if(p==="gift")renderGifts();if(p==="ppl")renderPeople()}
-$("tabs").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.p)};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="fold"){document.body.classList.toggle("mini");return}document.body.classList.remove("mini");setTab(b.dataset.p)};
 function toast(t,ms=3500,fn){const d=document.createElement("div");d.className="toast panel";d.textContent=t;d.onclick=()=>{d.remove();fn&&fn()};$("toasts").append(d);setTimeout(()=>d.remove(),ms)}
 
 $("acts").innerHTML=Object.entries(ACTS).filter(([k])=>!["gift","serve"].includes(k)).map(([k,v])=>`<button type="button" data-a="${k}" title="${v.l}"><span>${k==="eat"?"🍰":v.e}</span><em>${v.l}</em></button>`).join("")+`<button type="button" data-a="order" title="Order"><span>🛎️</span><em>Order</em></button>`;
