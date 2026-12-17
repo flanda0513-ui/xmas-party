@@ -1,2 +1,5 @@
-# xmas-party
-Christmas party game
+# 圣诞派对小镇
+
+多人在线的像素风圣诞派对：Gmail + 密码登录、创建职业角色、同桌聊天、互送礼物。
+
+纯静态页面，实时同步通过公共 MQTT 服务器（EMQX、HiveMQ）。

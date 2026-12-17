@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>圣诞派对小镇</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+:root{--wood:#8b5a2b;--wood2:#6b4226;--paper:#f8ecc9;--paper2:#efdcaa;--ink:#3b2412;--red:#c8323a;--green:#2f7d46;--gold:#f2c94c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#2a1a10;color:var(--ink);font:16px/1.5 "ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:3px solid var(--wood2);border-radius:8px;min-height:44px;padding:0 16px;background:var(--paper2);box-shadow:0 3px 0 var(--wood2);color:var(--ink)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--wood2)}
+button.pri{background:var(--red);color:#fff;border-color:#7a1d22;box-shadow:0 3px 0 #7a1d22}
+button.gold{background:var(--gold);border-color:#9a7419;box-shadow:0 3px 0 #9a7419}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #2f7dd6;outline-offset:2px}
+input,textarea,select{background:#fffaf0;border:3px solid var(--wood);border-radius:8px;padding:8px 10px;font-size:16px;width:100%}
+textarea{resize:none}
+.panel{background:var(--paper);border:4px solid var(--wood);border-radius:12px;box-shadow:inset 0 0 0 3px var(--paper2),0 6px 0 rgba(0,0,0,.35)}
+h1,h2,h3{font-weight:400;margin:0}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 370px;height:100%;gap:0}
+#stage{position:relative;overflow:hidden;background:#1a100a}
+canvas#cv{display:block;width:100%;height:100%;touch-action:none;image-rendering:pixelated}
+#side{display:flex;flex-direction:column;background:var(--wood2);padding:10px;gap:10px;height:100%}
+#tabs{display:flex;gap:6px}
+#tabs button{flex:1;padding:0 6px;position:relative}
+#tabs button[aria-selected=true]{background:var(--gold)}
+.dot{position:absolute;top:-8px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font-size:13px;line-height:22px;padding:0 6px;border:2px solid #fff}
+.pane{flex:1;display:none;flex-direction:column;overflow:hidden}
+.pane.on{display:flex}
+#chatHead{padding:10px 12px;border-bottom:3px dashed var(--paper2)}
+#chatHead b{font-size:20px;font-weight:400;color:var(--red)}
+#chatWho{font-size:14px;color:#7a5a3a}
+#log{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.msg{display:flex;gap:8px;align-items:flex-start}
+.msg canvas{flex:none;width:28px;height:42px;image-rendering:pixelated}
+.msg .bd{background:#fffaf0;border:2px solid var(--paper2);border-radius:4px 12px 12px 12px;padding:4px 10px;overflow-wrap:anywhere;font-family:system-ui,"PingFang SC",sans-serif;font-size:15px}
+.msg.me{flex-direction:row-reverse}
+.msg.me .bd{background:#ffe7a8;border-radius:12px 4px 12px 12px}
+.msg .nm{font-size:13px;color:var(--wood)}
+.msg.me .nm{text-align:right}
+.sys{text-align:center;font-size:13px;color:#8a6a4a}
+#chatForm{display:flex;gap:8px;padding:10px;border-top:3px dashed var(--paper2)}
+#chatForm button{flex:none;white-space:nowrap}
+.scroll{overflow-y:auto;padding:12px;flex:1}
+.sec{margin-bottom:20px}
+.sec h2{font-size:21px;color:var(--red);margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pick{background:#fffaf0;border:3px solid var(--paper2);border-radius:8px;min-height:60px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;box-shadow:none}
+.pick span{font-size:26px;line-height:1.1}
+.pick[aria-pressed=true]{border-color:var(--red);background:#ffe7a8}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw{width:36px;height:36px;border-radius:8px;min-height:0;padding:0;box-shadow:none}
+.sw[aria-pressed=true]{outline:3px solid var(--red);outline-offset:2px}
+.box{display:flex;gap:10px;align-items:center;background:#fffaf0;border:3px solid var(--paper2);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.box .ic{font-size:30px;flex:none}
+.box .tx{flex:1;font-size:15px;overflow-wrap:anywhere}
+.box .tx small{display:block;color:#8a6a4a;font-family:system-ui,sans-serif}
+.feed{font-size:14px;padding:5px 0;border-bottom:2px dashed var(--paper2)}
+.person{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:2px dashed var(--paper2)}
+.person canvas{width:32px;height:48px;image-rendering:pixelated;flex:none}
+.person .tx{flex:1}
+.person .tx small{display:block;color:#8a6a4a}
+.person button{min-height:36px;padding:0 10px;font-size:14px}
+#hud{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.chip{background:var(--paper);border:3px solid var(--wood);border-radius:8px;padding:3px 10px;font-size:15px}
+#net.bad{background:#ffd0c8}
+#hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font-size:14px}
+#toasts{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:60;width:min(92vw,420px);pointer-events:none}
+.toast{pointer-events:auto;cursor:pointer;padding:10px 14px;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(20,10,4,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal.on{display:flex}
+.card{padding:20px;width:min(100%,460px);max-height:94vh;overflow-y:auto}
+.card h2{font-size:28px;color:var(--red)}
+#screen{position:fixed;inset:0;z-index:40;background:#1d2f55;display:grid;place-items:center;padding:14px;overflow-y:auto}
+#screen canvas#bg{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#screen .card{position:relative;width:min(100%,520px)}
+#title{font-size:clamp(34px,6vw,52px);line-height:1.05;color:var(--red);text-align:center}
+#subtitle{text-align:center;color:var(--wood);margin:6px 0 14px}
+label{display:block;font-size:15px;color:var(--wood);margin:10px 0 4px}
+.err{color:var(--red);font-size:15px;min-height:22px;margin-top:6px}
+.note{font-size:13px;color:#8a6a4a;font-family:system-ui,sans-serif}
+#creator{display:grid;grid-template-columns:140px minmax(0,1fr);gap:14px;align-items:start}
+#pvWrap{background:#c08a55;border:4px solid var(--wood);border-radius:10px;display:grid;place-items:center;padding:8px}
+#pv{width:108px;height:168px;image-rendering:pixelated}
+#reveal .big{font-size:90px;text-align:center;line-height:1.2;animation:pop .7s ease}
+@keyframes pop{0%{transform:scale(.2) rotate(-20deg);opacity:0}70%{transform:scale(1.15)}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#reveal .big{animation:none}}
+@media(max-width:820px){
+ #app{grid-template-columns:1fr;grid-template-rows:minmax(0,52fr) minmax(0,48fr)}
+ #side{padding:6px;gap:6px}
+ #hint{display:none}
+ #creator{grid-template-columns:1fr}
+ #pvWrap{justify-self:center}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="stage">
+  <canvas id="cv" aria-label="派对大厅，点击地面走过去"></canvas>
+  <div id="hud"><span class="chip" id="net">连接中…</span><span class="chip" id="cnt">在场 1 人</span><span class="chip" id="where">大厅</span></div>
+  <div id="hint" class="chip">点地面走路，或用方向键 / WASD · 走到桌边就能和同桌聊天</div>
+ </div>
+ <aside id="side">
+  <div id="tabs" role="tablist">
+   <button role="tab" id="tb-chat" aria-selected="true" data-p="chat">聊天<span class="dot" id="dChat" hidden>•</span></button>
+   <button role="tab" id="tb-gift" aria-selected="false" data-p="gift">礼物<span class="dot" id="dGift" hidden></span></button>
+   <button role="tab" id="tb-ppl" aria-selected="false" data-p="ppl">同事</button>
+  </div>
+  <section class="pane panel on" id="p-chat">
+   <div id="chatHead"><b id="chatTitle">大厅</b><div id="chatWho"></div></div>
+   <div id="log" aria-live="polite"></div>
+   <form id="chatForm"><input id="chatIn" maxlength="200" placeholder="说点什么…" autocomplete="off"><button class="pri" type="submit">发送</button></form>
+  </section>
+  <section class="pane panel" id="p-gift"><div class="scroll">
+   <div class="sec"><h2>我收到的礼物</h2><div id="inbox"></div></div>
+   <div class="sec"><h2>送一份礼物</h2>
+    <label for="giftTo">送给谁</label><select id="giftTo"></select>
+    <label>选礼物</label><div class="grid" id="giftGrid"></div>
+    <label>包装纸</label><div class="row" id="wrapRow"></div>
+    <label for="giftMsg">贺卡留言</label><textarea id="giftMsg" rows="2" maxlength="80" placeholder="圣诞快乐！谢谢你今年的帮助～"></textarea>
+    <button class="gold" id="giftSend" style="margin-top:12px;width:100%">包好送出</button>
+   </div>
+   <div class="sec"><h2>礼物动态</h2><div id="feed"></div></div>
+  </div></section>
+  <section class="pane panel" id="p-ppl"><div class="scroll"><div id="ppl"></div>
+   <div class="row" style="margin-top:14px"><button id="editMe" style="flex:1">换个造型</button><button id="logout">退出登录</button></div></div></section>
+ </aside>
+</div>
+
+<div id="screen">
+ <canvas id="bg"></canvas>
+ <form class="card panel" id="loginForm">
+  <h1 id="title">圣诞派对小镇</h1>
+  <p id="subtitle">晚上 6 点聚餐前，先来派对大厅聊聊天、交换礼物</p>
+  <label for="em">Gmail 邮箱</label><input id="em" type="email" placeholder="yourname@gmail.com" autocomplete="username" required>
+  <label for="pw">密码</label><input id="pw" type="password" minlength="4" placeholder="第一次登录就是设置密码" autocomplete="current-password" required>
+  <p class="note">第一次用这个邮箱登录会自动注册。请设一个简单的派对密码，<b>不要用你的 Gmail 真实密码</b>。</p>
+  <div class="err" id="loginErr"></div>
+  <button class="pri" type="submit" id="loginBtn" style="width:100%">登录 / 注册</button>
+ </form>
+ <form class="card panel" id="createForm" hidden>
+  <h2>创建你的角色</h2>
+  <div id="creator">
+   <div><div id="pvWrap"><canvas id="pv" width="18" height="32"></canvas></div><div class="row" style="justify-content:center;margin-top:6px"><button type="button" id="rotL" aria-label="向左转">◀</button><button type="button" id="rotR" aria-label="向右转">▶</button></div></div>
+   <div>
+    <label for="nm">名字</label><input id="nm" maxlength="12" placeholder="例如：小林" required>
+    <label>职业</label><div class="grid" id="roleGrid"></div>
+   </div>
+  </div>
+  <label>肤色</label><div class="row" id="skinRow"></div>
+  <label>发型</label><div class="row" id="hairRow"></div>
+  <label>发色</label><div class="row" id="haircRow"></div>
+  <div class="err" id="createErr"></div>
+  <button class="pri" type="submit" style="width:100%;margin-top:6px">进入派对大厅</button>
+ </form>
+</div>
+
+<div class="modal" id="reveal" role="dialog" aria-modal="true"><div class="card panel" style="text-align:center">
+ <div class="big" id="rvIc"></div><h2 id="rvTitle"></h2><p id="rvFrom"></p><p id="rvMsg" style="font-size:18px"></p>
+ <div class="row" style="justify-content:center"><button class="gold" id="rvThanks">回赠一份</button><button id="rvClose">收下了</button></div>
+</div></div>
+<div class="modal" id="pcard" role="dialog" aria-modal="true"><div class="card panel">
+ <div class="row"><canvas id="pcSp" width="18" height="32" style="width:54px;height:96px;image-rendering:pixelated"></canvas><div><h2 id="pcName"></h2><div id="pcWhere"></div></div></div>
+ <div class="row" style="margin-top:14px"><button class="gold" id="pcGift">送 TA 礼物</button><button id="pcGo">走过去</button><button id="pcClose">关闭</button></div>
+</div></div>
+<div id="toasts"></div>
+<script src="mqtt.min.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
