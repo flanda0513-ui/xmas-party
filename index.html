@@ -83,12 +83,14 @@ img.av{width:40px;height:40px;border-radius:50%;background:#f3e3c3;flex:none;obj
 #nowp{pointer-events:auto;min-height:0;font:inherit;font-size:14px;color:var(--cocoa);cursor:pointer}
 .track{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:8px;background:#fff;box-shadow:0 2px 0 var(--cream2);text-align:left;justify-content:flex-start}
 .track span{width:28px;height:28px;border-radius:50%;background:var(--cream2);display:grid;place-items:center;font-size:14px;flex:none}
+.track:disabled{opacity:.45}
 .track.on{background:var(--coral);color:#fff;box-shadow:0 3px 0 var(--coral2)}.track.on span{background:#fff;color:var(--coral)}
 input[type=range]{padding:0;border:0;accent-color:var(--coral)}
 #hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font-size:13px}
 #acts{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;background:rgba(255,250,240,.94);padding:6px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:calc(100% - 20px)}
 body.login #acts{display:none}
 #acts button{min-height:48px;padding:0 12px;background:transparent;box-shadow:none;display:flex;align-items:center;gap:6px;border-radius:999px}
+#acts button[hidden]{display:none}
 #acts button:hover{background:var(--cream2)}
 #acts span{font-size:24px;line-height:1}
 #acts em{font-style:normal;font-size:14px}
@@ -197,6 +199,10 @@ label{display:block;font-size:15px;color:var(--soft);margin:12px 0 6px;font-fami
  <div id="trackList"></div><p id="mBy" style="color:var(--soft);font-size:14px;min-height:20px"></p>
  <label for="vol">My volume</label><input id="vol" type="range" min="0" max="1" step="0.05">
  <button id="mClose" style="margin-top:14px;width:100%">Close</button>
+</div></div>
+<div class="modal" id="menuM" role="dialog" aria-modal="true"><div class="card panel">
+ <h2 id="menuT"></h2><p id="menuS" style="color:var(--soft);margin:4px 0 14px"></p><div id="menuB"></div>
+ <button id="menuX" style="margin-top:14px;width:100%">Close</button>
 </div></div>
 <div id="toasts"></div>
 <script src="three.min.js"></script>

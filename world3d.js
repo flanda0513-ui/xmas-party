@@ -33,7 +33,7 @@ function rbox(w,h,d,r){return G("rb"+w+h+d+r,()=>{const s=new T3.Shape();const x
 const OUT={santa:{top:"#d8333a",pants:"#d8333a",shoe:"#3a2a22"},teacher:{top:"#5f9e6e",pants:"#5a5f80",shoe:"#7a4a2a"},
  doctor:{top:"#f7f7f4",pants:"#4c7fc0",shoe:"#4a4a4a"},nurse:{top:"#9fd3ec",pants:"#9fd3ec",shoe:"#f4f4f4"},
  manager:{top:"#34426a",pants:"#34426a",shoe:"#26262a"},chef:{top:"#fbfbf8",pants:"#45454f",shoe:"#26262a"},
- engineer:{top:"#ee9a3c",pants:"#4b5d78",shoe:"#e8e8e8"},elf:{top:"#3fae66",pants:"#d8333a",shoe:"#8a4a22"}};
+ engineer:{top:"#ee9a3c",pants:"#4b5d78",shoe:"#e8e8e8"},waiter:{top:"#fbfbf8",pants:"#26262a",shoe:"#1d1d1d"},elf:{top:"#3fae66",pants:"#d8333a",shoe:"#8a4a22"}};
 function makeChar(look){
  const role=look.role||"teacher",O=OUT[role]||OUT.teacher,skin=SKIN[look.skin|0]||SKIN[0],hc=HAIRC[look.hairc|0]||HAIRC[0],hs=look.hair|0;
  const root=new T3.Group(),body=new T3.Group();root.add(body);
@@ -58,6 +58,9 @@ function makeChar(look){
  // props
  const glass=new T3.Group();glass.position.set(0,-.4,0);glass.rotation.x=2.2;glass.visible=false;armR.add(glass);
  mesh(cyl(.09,.035,.16,12),M("#dfeef7",{r:.1,op:.5}),0,.2,0,glass);mesh(cyl(.075,.035,.09,12),M("#9a1830",{r:.2}),0,.17,0,glass);mesh(cyl(.014,.014,.14,6),M("#dfeef7",{op:.5}),0,.06,0,glass);
+ const held=new T3.Group();held.position.set(0,-.42,.07);armR.add(held);
+ const tray=new T3.Group();tray.position.set(0,-.4,.15);tray.visible=false;armL.add(tray);mesh(cyl(.32,.32,.025,24),M("#d8dde3",{m:.7,r:.25}),0,0,0,tray);
+ mesh(cyl(.07,.06,.16,12),M("#fffaf0",{r:.4}),-.1,.09,0,tray);mesh(cyl(.06,.06,.01,12),M("#6b3a1e"),-.1,.17,0,tray);mesh(cyl(.06,.03,.12,10),M("#f2d27a",{op:.8}),.12,.1,.05,tray);
  const gift=new T3.Group();gift.position.set(0,.92,.5);gift.visible=false;body.add(gift);
  mesh(rbox(.42,.36,.36,.05),M("#d8333a",{r:.5}),0,0,0,gift);mesh(box(.44,.38,.08),M("#ffd45e"),0,0,0,gift);mesh(box(.08,.38,.38),M("#ffd45e"),0,0,0,gift);mesh(G("bow2",()=>new T3.TorusGeometry(.08,.035,6,12)),M("#ffd45e"),0,.24,0,gift);
  // hair
@@ -84,13 +87,26 @@ function makeChar(look){
   for(const y of[.85,.7]){mesh(sph(.035,8,6),M("#bbb"),-.1,y,.32,body);mesh(sph(.035,8,6),M("#bbb"),.1,y,.32,body)}const sc=mesh(cyl(.3,.3,.08,20),M("#d8333a"),0,1.05,0,body);sc.scale.z=.8}
  if(role==="engineer"){const hh=mesh(G("hard",()=>new T3.SphereGeometry(.55,24,12,0,Math.PI*2,0,Math.PI*.45)),M("#f5c842",{r:.4}),0,.06,0,head);hh.rotation.x=-.15;
   const bb=mesh(cyl(.62,.62,.04,24),M("#f5c842",{r:.4}),0,.2,.05,head);bb.scale.z=.8;mesh(box(.3,.18,.05),M("#c8792a"),0,.6,.32,body)}
+ if(role==="waiter"){const v=mesh(sph(.385,24,18),M("#2a2a33"),0,.7,0,body);v.scale.set(1.01,.9,.87);mesh(box(.14,.5,.06),M("#fbfbf8"),0,.78,.34,body);
+  mesh(box(.08,.06,.05),M("#c8323a"),-.06,1.0,.33,body);mesh(box(.08,.06,.05),M("#c8323a"),.06,1.0,.33,body);mesh(sph(.03,8,6),M("#c8323a"),0,1.0,.35,body);
+  for(const y of[.82,.68])mesh(sph(.025,8,6),M("#f2c94c",{m:.5,r:.3}),0,y,.37,body);const tw=mesh(box(.06,.36,.02),M("#ffffff"),-.08,-.18,.08,armL)}
  if(role==="elf"){const hat=mesh(G("elfhat",()=>new T3.ConeGeometry(.45,.8,20)),M("#3fae66"),0,.66,-.1,head);hat.rotation.set(-.5,0,-.25);
   mesh(sph(.1,12,10),M("#f2c94c",{e:"#a07010",ei:.3}),-.2,1.0,-.42,head);for(const s of[-1,1]){const ear=mesh(G("ear",()=>new T3.ConeGeometry(.08,.25,10)),mSkin,s*.5,.05,0,head);ear.rotation.z=-s*1.2}
   const belt=mesh(cyl(.35,.37,.07,24),mBlack,0,.6,0,body);belt.scale.z=.86;mesh(box(.12,.1,.05),M("#f2c94c",{m:.4,r:.3}),0,.6,.33,body)}
- root.userData={body,head,legL,legR,armL,armR,eyes,heyes,mo,hm,glass,gift,phase:Math.random()*6,yaw:0};
+ root.userData={held,heldKey:"",tray,body,head,legL,legR,armL,armR,eyes,heyes,mo,hm,glass,gift,phase:Math.random()*6,yaw:0};
  root.traverse(o=>{if(o.isMesh)o.castShadow=true});
  return root}
-const HAPPY={cheers:1,wave:1,happy:1,dance:1,gift:1};
+const HAPPY={cheers:1,wave:1,happy:1,dance:1,gift:1,eat:1};
+function makeProp(k){const g=new T3.Group();const glass=M("#e8f4ff",{r:.1,op:.5});
+ if(k==="cake"){mesh(cyl(.12,.12,.015,16),M("#ffffff"),0,0,0,g);const w=mesh(box(.16,.12,.12),M("#ffd6de"),0,.07,0,g);mesh(box(.16,.03,.12),M("#ffffff"),0,.14,0,g);mesh(sph(.03,8,6),M("#e03040"),0,.17,0,g)}
+ else if(k==="cupcake"){mesh(cyl(.07,.055,.1,12),M("#f6a6b8"),0,.05,0,g);mesh(sph(.08,12,8),M("#fffaf0"),0,.12,0,g);mesh(sph(.025,8,6),M("#e03040"),0,.19,0,g)}
+ else if(k==="cookie"||k==="gingerbread"){if(k==="cookie"){const c=mesh(cyl(.09,.09,.025,14),M("#c98a4a"),0,.05,0,g);c.rotation.x=Math.PI/2}else{mesh(box(.12,.14,.03),M("#b8743a"),0,.06,0,g);mesh(sph(.06,10,8),M("#b8743a"),0,.17,0,g).scale.z=.4;mesh(box(.12,.015,.035),M("#ffffff"),0,.08,0,g)}}
+ else if(k==="roast"){const d=mesh(cyl(.06,.035,.18,10),M("#c0702e"),0,.08,0,g);mesh(sph(.075,10,8),M("#c0702e"),0,.15,0,g);mesh(cyl(.015,.015,.08,6),M("#fffaf0"),0,-.03,0,g);mesh(sph(.025,6,6),M("#fffaf0"),0,-.08,0,g)}
+ else if(k==="juice"||k==="eggnog"){mesh(cyl(.07,.06,.2,14),glass,0,.1,0,g);mesh(cyl(.062,.056,.15,14),M(k==="juice"?"#ff9a2a":"#f6e6b0"),0,.08,0,g)}
+ else if(k==="wine"||k==="champagne"){const c=k==="wine"?"#9a1830":"#f2d27a";if(k==="wine"){mesh(cyl(.08,.035,.14,12),glass,0,.2,0,g);mesh(cyl(.07,.035,.08,12),M(c),0,.17,0,g)}else{mesh(cyl(.04,.03,.2,10),glass,0,.2,0,g);mesh(cyl(.036,.028,.14,10),M(c),0,.18,0,g)}mesh(cyl(.012,.012,.12,6),glass,0,.06,0,g);mesh(cyl(.05,.05,.015,10),glass,0,0,0,g)}
+ else if(k==="cocoa"||k==="coffee"||k==="mulled"){const col={cocoa:"#fffaf0",coffee:"#3b7dc4",mulled:"#c8323a"}[k];mesh(cyl(.08,.07,.17,14),M(col,{r:.4}),0,.085,0,g);mesh(cyl(.072,.072,.01,14),M(k==="cocoa"?"#7a4a2a":k==="coffee"?"#3a2418":"#7a1020"),0,.165,0,g);
+  mesh(G("handle2",()=>new T3.TorusGeometry(.05,.016,6,10)),M(col),.1,.09,0,g);if(k==="cocoa"){mesh(sph(.025,6,6),M("#ffffff"),.02,.18,0,g);mesh(sph(.022,6,6),M("#ffe0e8"),-.02,.18,.02,g)}if(k==="mulled")mesh(cyl(.04,.04,.01,10),M("#ff9030"),.03,.18,0,g).rotation.z=.6}
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 function animChar(c,moving,dt,t,st){const u=c.userData;st=st||{};const act=st.act,at=st.actT||0,sit=st.sit&&!moving;
  u.phase+=dt*(moving?11:2.2);const s=Math.sin(u.phase);
  const L=(o,k,v)=>{o[k]+=(v-o[k])*Math.min(1,dt*14)};
@@ -103,11 +119,15 @@ function animChar(c,moving,dt,t,st){const u=c.userData;st=st||{};const act=st.ac
  if(act==="happy"){aL=aR=-2.7;azL=-.5;azR=.5;if(!sit)by=Math.abs(Math.sin(at*7))*.35}
  if(act==="dance"){aL=-2.6+Math.sin(at*8)*.6;aR=-.6-Math.sin(at*8)*.6;bry=at*5;if(!sit){by=Math.abs(Math.sin(at*8))*.12;lL=Math.sin(at*8)*.4;lR=-lL}bz=Math.sin(at*4)*.12}
  if(act==="gift"){aL=aR=-1.25;azL=-.15;azR=.15}
+ if(act==="eat"){const cyc=(at*1.4)%1;aR=cyc<.5?-2.35-Math.sin(cyc*Math.PI*2)*.25:-1.3;azR=.05;u.head.rotation.x=cyc<.5?Math.sin(cyc*Math.PI*4)*.08:0}else u.head.rotation.x*=.8;
+ if(act==="serve"){aL=-1.45;azL=-.1}
  L(u.legL.rotation,"x",lL);L(u.legR.rotation,"x",lR);L(u.armL.rotation,"x",aL);L(u.armR.rotation,"x",aR);L(u.armL.rotation,"z",azL);L(u.armR.rotation,"z",azR);
  u.body.position.y=moving||act==="happy"||act==="dance"?by:u.body.position.y+(by-u.body.position.y)*Math.min(1,dt*10);u.body.rotation.z=bz;u.body.rotation.y=act==="dance"?bry:0;
  u.head.rotation.z=moving?0:Math.sin(u.phase*.5)*.04;
  const hap=!!HAPPY[act];for(const e of u.eyes)e.visible=!hap;for(const e of u.heyes)e.visible=hap;u.mo.visible=!hap;u.hm.visible=hap;
- u.glass.visible=act==="cheers";u.gift.visible=act==="gift"}
+ u.glass.visible=act==="cheers";u.gift.visible=act==="gift";u.tray.visible=act==="serve";
+ const want=act==="eat"&&st.item?st.item:"";if(want!==u.heldKey){u.held.clear();if(want)u.held.add(makeProp(want));u.heldKey=want}
+ u.held.rotation.x=-u.armR.rotation.x;u.tray.rotation.x=-u.armL.rotation.x}
 
 // ---------- textures ----------
 function canvasTex(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;t.anisotropy=4;return t}
@@ -215,7 +235,8 @@ function makeSign(text,x,y,z,big){const c=document.createElement("canvas");c.wid
  g.fillStyle="#7a3a1a";g.font="54px 'Fredoka','PingFang SC',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(text,256,68);
  const tex=new T3.CanvasTexture(c);tex.encoding=T3.sRGBEncoding;const s=new T3.Sprite(new T3.SpriteMaterial({map:tex,depthWrite:false}));s.scale.set(2.6,.65,1);s.position.set(x,y,z);scene.add(s);
  s.userData={c,g,text};allSigns.push(s);return s}
-function buildTable(t){const g=new T3.Group();g.position.set(t.cx/PX,0,t.cy/PX);scene.add(g);
+const FOOD={};
+function buildTable(t){const g=new T3.Group();g.position.set(t.cx/PX,0,t.cy/PX);scene.add(g);const F=FOOD[t.id]={cake:[],cupcake:[],cookie:[],roast:[],juice:[],wine:[]};
  mesh(rbox(6.2,.12,2.3,.1),M("#9a6238"),0,.78,0,g);for(const x of[-2.7,2.7])for(const z of[-.85,.85])mesh(cyl(.08,.08,.78,8),M("#7a4a2a"),x,.39,z,g);
  const cloth=mesh(rbox(6.4,.06,2.5,.12),M("#fffaf2",{r:.9}),0,.86,0,g);const runner=mesh(box(5.8,.02,.7),M("#c8323a",{r:.9}),0,.9,0,g);
  for(const x of[-2.8,2.8])mesh(box(.3,.02,.72),M("#f2c94c"),x,.905,0,g);
@@ -225,7 +246,7 @@ function buildTable(t){const g=new T3.Group();g.position.set(t.cx/PX,0,t.cy/PX);
   mesh(rbox(.65,.06,.6,.08),M(["#e8a0a8","#a8d8b0","#f6d77a"][i],{r:.95}),0,.58,.02,ch)}
  const top=.92;
  // cake
- const cake=new T3.Group();cake.position.set(0,top,0);g.add(cake);mesh(cyl(.5,.5,.04,24),M("#ffffff",{r:.3}),0,.02,0,cake);mesh(cyl(.38,.38,.28,24),M("#ffd6de"),0,.18,0,cake);
+ mesh(cyl(.5,.5,.04,24),M("#ffffff",{r:.3}),0,top+.02,0,g);const cake=new T3.Group();cake.position.set(0,top,0);g.add(cake);F.cake.push(cake);mesh(cyl(.38,.38,.28,24),M("#ffd6de"),0,.18,0,cake);
  mesh(cyl(.39,.39,.05,24),M("#ffffff"),0,.32,0,cake);mesh(cyl(.26,.26,.22,24),M("#fff4f0"),0,.44,0,cake);
  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;mesh(sph(.05,10,8),M("#e03040",{r:.4}),Math.cos(a)*.3,.36,Math.sin(a)*.3,cake)}
  for(let i=0;i<5;i++){const a=i/5*Math.PI*2;mesh(sph(.045,10,8),M("#e03040",{r:.4}),Math.cos(a)*.17,.57,Math.sin(a)*.17,cake)}
@@ -234,16 +255,16 @@ function buildTable(t){const g=new T3.Group();g.position.set(t.cx/PX,0,t.cy/PX);
  for(const x of[-2.3,2.3]){mesh(cyl(.12,.12,.5,14),M("#2a5a3c",{r:.25,m:.1}),x,top+.25,-.35,g);mesh(cyl(.05,.11,.15,12),M("#2a5a3c",{r:.25}),x,top+.57,-.35,g);mesh(cyl(.05,.05,.12,10),M("#2a5a3c",{r:.25}),x,top+.7,-.35,g);mesh(cyl(.055,.055,.05,10),M("#8a1f2a"),x,top+.77,-.35,g);mesh(cyl(.125,.125,.18,14),M("#f2e0b0"),x,top+.25,-.35,g)}
  // wine glasses
  const gm=M("#dfeef7",{r:.1,op:.45}),wm=M("#9a1830",{r:.2});
- for(const[x,z]of[[-1.7,-.6],[-1.2,.6],[1.2,-.6],[1.7,.6],[-2.6,.55],[2.6,-.0]]){mesh(cyl(.1,.04,.18,12),gm,x,top+.3,z,g);mesh(cyl(.085,.04,.1,12),wm,x,top+.27,z,g);mesh(cyl(.015,.015,.18,6),gm,x,top+.1,z,g);mesh(cyl(.07,.07,.02,12),gm,x,top+.01,z,g)}
+ for(const[x,z]of[[-1.7,-.6],[-1.2,.6],[1.2,-.6],[1.7,.6],[-2.6,.55],[2.6,-.0]]){const w=new T3.Group();w.position.set(x,top,z);g.add(w);F.wine.push(w);mesh(cyl(.1,.04,.18,12),gm,0,.3,0,w);mesh(cyl(.085,.04,.1,12),wm,0,.27,0,w);mesh(cyl(.015,.015,.18,6),gm,0,.1,0,w);mesh(cyl(.07,.07,.02,12),gm,0,.01,0,w)}
  // juice
- for(const[x,z]of[[-.9,-.7],[.9,.7],[2.1,.6],[-2.1,-.75]]){mesh(cyl(.1,.09,.26,14),M("#fff6e8",{r:.1,op:.5}),x,top+.13,z,g);mesh(cyl(.088,.08,.2,14),M("#ff9a2a",{r:.3}),x,top+.11,z,g);mesh(cyl(.01,.01,.3,6),M("#ff5a8a"),x+.04,top+.25,z,g)}
+ for(const[x,z]of[[-.9,-.7],[.9,.7],[2.1,.6],[-2.1,-.75]]){const j=new T3.Group();j.position.set(x,top,z);g.add(j);F.juice.push(j);mesh(cyl(.1,.09,.26,14),M("#fff6e8",{r:.1,op:.5}),0,.13,0,j);mesh(cyl(.088,.08,.2,14),M("#ff9a2a",{r:.3}),0,.11,0,j);mesh(cyl(.01,.01,.3,6),M("#ff5a8a"),.04,.25,0,j)}
  // cookies plate
  const pl=new T3.Group();pl.position.set(-1.3,top,0);g.add(pl);mesh(cyl(.32,.26,.04,20),M("#ffffff",{r:.3}),0,.02,0,pl);
- for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const ck=mesh(cyl(.09,.09,.03,14),M("#c98a4a"),Math.cos(a)*.16,.06+i*.004,Math.sin(a)*.16,pl);ck.rotation.x=.15}
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const ck=mesh(cyl(.09,.09,.03,14),M("#c98a4a"),Math.cos(a)*.16,.06+i*.004,Math.sin(a)*.16,pl);ck.rotation.x=.15;F.cookie.push(ck)}
  // cupcakes
- for(let i=0;i<3;i++){const cc=new T3.Group();cc.position.set(1.15+i*.28,top,.08*(i%2?1:-1));g.add(cc);mesh(cyl(.09,.07,.12,12),M(["#f6a6b8","#a6d8f6","#b6e6a0"][i]),0,.06,0,cc);mesh(sph(.1,12,8),M("#fffaf0"),0,.15,0,cc).scale.y=.8;mesh(sph(.03,8,6),M("#e03040"),0,.23,0,cc)}
+ for(let i=0;i<3;i++){const cc=new T3.Group();cc.position.set(1.15+i*.28,top,.08*(i%2?1:-1));g.add(cc);F.cupcake.push(cc);mesh(cyl(.09,.07,.12,12),M(["#f6a6b8","#a6d8f6","#b6e6a0"][i]),0,.06,0,cc);mesh(sph(.1,12,8),M("#fffaf0"),0,.15,0,cc).scale.y=.8;mesh(sph(.03,8,6),M("#e03040"),0,.23,0,cc)}
  // roast
- const rs=new T3.Group();rs.position.set(-.6,top,.65);g.add(rs);mesh(cyl(.32,.28,.03,20),M("#ffffff",{r:.3}),0,.02,0,rs);mesh(sph(.22,16,12),M("#c0702e",{r:.45}),0,.15,0,rs).scale.set(1.2,.75,.9);
+ mesh(cyl(.32,.28,.03,20),M("#ffffff",{r:.3}),-.6,top+.02,.65,g);const rs=new T3.Group();rs.position.set(-.6,top,.65);g.add(rs);F.roast.push(rs);mesh(sph(.22,16,12),M("#c0702e",{r:.45}),0,.15,0,rs).scale.set(1.2,.75,.9);
  for(const s of[-1,1]){mesh(cyl(.035,.05,.18,8),M("#c0702e"),s*.24,.2,.1,rs).rotation.z=s*1.1;mesh(sph(.04,8,6),M("#fffaf0"),s*.33,.25,.1,rs)}
  for(let i=0;i<4;i++)mesh(sph(.04,8,6),M("#3fae66"),Math.cos(i*1.6)*.27,.05,Math.sin(i*1.6)*.25,rs);
  // punch bowl
@@ -276,9 +297,9 @@ function frame(t,dt,st){
   if(!c||c.userData.key!==key){if(c)scene.remove(c);c=makeChar(p.look);c.userData.key=key;c.userData.px=p.x;c.userData.py=p.y;scene.add(c);chars.set(p.uid,c)}
   const u=c.userData;const dx=p.x-u.px,dy=p.y-u.py;const sp=Math.hypot(dx,dy);
   if(p.yaw!=null)u.yaw=p.yaw;else if(sp>.3)u.yaw=Math.atan2(dx,dy);
-  u.px=p.x;u.py=p.y;c.position.set(p.x/PX,0,p.y/PX);
+  u.px=p.x;u.py=p.y;c.position.set(p.x/PX,p.lift||0,p.y/PX);
   let dyaw=u.yaw-c.rotation.y;dyaw=Math.atan2(Math.sin(dyaw),Math.cos(dyaw));c.rotation.y+=dyaw*Math.min(1,dt*12);
-  animChar(c,p.mv,dt,t,{sit:p.sit,act:p.act,actT:p.actT})}
+  animChar(c,p.mv,dt,t,{sit:p.sit,act:p.act,actT:p.actT,item:p.item})}
  for(const[uid,c]of chars)if(!seen.has(uid)){scene.remove(c);chars.delete(uid)}
  // signs
  for(const s of signs){const tb=s.userData.table;const n=st.counts[tb.id]||0;updateSign(s,tb.name+(n?` · ${n}`:""),st.myCh===tb.id)}
@@ -327,5 +348,9 @@ function preview(canvas){const r=new T3.WebGLRenderer({canvas,antialias:true,alp
  return{set(look){const k=JSON.stringify(look);if(k===key)return;key=k;if(ch)s.remove(ch);ch=makeChar(look);s.add(ch)}}}
 
 const CHAIRS=[];TABLES.forEach(t=>{for(const side of[-1,1])for(let i=0;i<3;i++)CHAIRS.push({x:t.cx+(-2+i*2)*PX,y:t.cy+side*1.75*PX,yaw:side<0?0:Math.PI,side})});
-window.W3={setMusic(on){musicOn=on},CHAIRS,ROLES,SKIN,HAIRC,HAIRS,TABLES,SOLID,WW,WH,PX,init,frame,pick,burst,thumb,preview};
+const FOOD_MAX={cake:8,cupcake:3,cookie:6,roast:4,juice:4,wine:6};
+function setFood(tid,c){const F=FOOD[tid];if(!F)return;for(const k in FOOD_MAX){const n=Math.max(0,Math.min(FOOD_MAX[k],c[k]??FOOD_MAX[k]));const arr=F[k];
+ if(k==="cake"||k==="roast"){const sc=n?(.45+.55*n/FOOD_MAX[k]):0;arr[0].visible=n>0;arr[0].scale.set(sc||1,n?(k==="cake"?.6+.4*n/FOOD_MAX[k]:sc):1,sc||1)}
+ else arr.forEach((m,i)=>m.visible=i<n)}}
+window.W3={setMusic(on){musicOn=on},setFood,FOOD_MAX,CHAIRS,ROLES,SKIN,HAIRC,HAIRS,TABLES,SOLID,WW,WH,PX,init,frame,pick,burst,thumb,preview};
 })();

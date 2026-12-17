@@ -15,7 +15,7 @@ const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mq
 // ---------- state ----------
 const KEY="xmas-party-town-v1";
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
-const S={sit:-1,act:null,actAt:0,actStart:0,yaw:0,uid:saved.uid||null,accts:{},players:{},msgs:{},gifts:{},pos:{},x:20*T,y:16*T,dir:0,moving:false,tx:null,ty:null,ch:"lobby",tab:"chat",anim:0};
+const S={food:{},item:"",sit:-1,act:null,actAt:0,actStart:0,yaw:0,uid:saved.uid||null,accts:{},players:{},msgs:{},gifts:{},pos:{},x:20*T,y:16*T,dir:0,moving:false,tx:null,ty:null,ch:"lobby",tab:"chat",anim:0};
 function save(){try{localStorage.setItem(KEY,JSON.stringify({uid:S.uid}))}catch(e){}}
 const me=()=>S.uid?S.players[S.uid]:null;
 const pname=uid=>S.players[uid]?.name||"Mystery guest";
@@ -42,8 +42,9 @@ function onNet(t,d){const k=t.split("/")[0];
  if(k==="acct"){const eh=str(t.split("/")[1],40);if(eh&&d&&typeof d.h==="string"){const o=S.accts[eh];if(!o||num(d.ts)<num(o.ts)||!o.h)S.accts[eh]={h:d.h.slice(0,100),ts:num(d.ts)}}return}
  if(k==="player"){const p=cleanP(d);if(!p)return;const o=S.players[p.uid];if(o&&o.ts>=p.ts)return;S.players[p.uid]=p;dirty.people=dirty.gifts=dirty.chat=1;return}
  if(k==="pos"){const uid=str(t.split("/")[1],40);if(!uid||uid===S.uid||!d)return;const p=S.pos[uid]||(S.pos[uid]={x:num(d.x),y:num(d.y),dx:num(d.x),dy:num(d.y)});
-  p.tx=Math.max(0,Math.min(WW,num(d.x)));p.ty=Math.max(0,Math.min(WH,num(d.y)));p.dir=num(d.d)|0;p.mv=!!d.m;p.ch=str(d.ch,10);p.ts=num(d.ts);p.seen=Date.now();p.off=!!d.off;p.r=typeof d.r==="number"?d.r:null;p.c=num(d.c,-1)|0;
+  p.tx=Math.max(0,Math.min(WW,num(d.x)));p.ty=Math.max(0,Math.min(WH,num(d.y)));p.dir=num(d.d)|0;p.mv=!!d.m;p.ch=str(d.ch,10);p.ts=num(d.ts);p.seen=Date.now();p.off=!!d.off;p.r=typeof d.r==="number"?d.r:null;p.it=str(d.it,12);p.c=num(d.c,-1)|0;
   const a=str(d.a,12),at=num(d.at);if(a!==p.a||at!==p.at){p.a=a;p.at=at;p.actStart=performance.now()-Math.max(0,Math.min(3000,Date.now()-at))}return}
+ if(k==="food"){const tid=str(t.split("/")[1],4);if(!(tid in CH)||!d||typeof d!=="object")return;const ts=num(d.ts),o=S.food[tid];if(o&&o.ts>=ts)return;const c={};for(const kk of TABLE_ITEMS)c[kk]=Math.max(0,Math.min(A.FOOD_MAX[kk],num(d.c?.[kk],A.FOOD_MAX[kk])|0));S.food[tid]={c,ts};A.setFood(tid,c);return}
  if(k==="music"){if(!d||typeof d!=="object")return;const ts=num(d.ts);if(ts<=musicState.ts)return;musicState={tr:num(d.tr,-1)|0,ts,by:str(d.by,40)};applyMusic();return}
  if(k==="msg"){const m=cleanM(d);if(!m||S.msgs[m.id])return;S.msgs[m.id]=m;if(!m.sys&&Date.now()-m.ts<15000)bubbles[m.from]={text:m.text,until:Date.now()+6000};
   if(m.ch===S.ch){dirty.chat=1;if(S.tab!=="chat"&&m.from!==S.uid&&!m.sys)$("dChat").hidden=false}return}
@@ -101,23 +102,26 @@ addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select"))retu
 addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
 addEventListener("blur",()=>{for(const k in keys)keys[k]=0});
 cv.addEventListener("pointerdown",e=>{if(!me()||$("screen").style.display!=="none")return;const h=A.pick(e.clientX,e.clientY);if(!h)return;
- if(h.kind==="music"){openMusic();return}if(h.kind==="char"&&h.uid!==S.uid){openCard(h.uid);return}if(h.kind==="floor"){S.tx=h.x;S.ty=h.y;tapFx=1}});
+ if(h.kind==="music"){openMusic();return}if(h.kind==="char"&&h.uid==="npc-waiter"){if(nearBar())openOrder();else{S.tx=36*T;S.ty=7.3*T;toast("Walking to the bar… 🛎️")}return}if(h.kind==="char"&&h.uid!==S.uid){openCard(h.uid);return}if(h.kind==="floor"){S.tx=h.x;S.ty=h.y;tapFx=1}});
 let tapFx=0;
-const ACTS={sit:{e:"🪑",l:"Sit"},cheers:{e:"🥂",l:"Cheers",d:2.8},handshake:{e:"🤝",l:"Shake",d:2.8},wave:{e:"👋",l:"Wave",d:2.4},happy:{e:"😄",l:"Happy",d:3},dance:{e:"🎵",l:"Dance",d:4.5},gift:{e:"🎁",l:"Gift",d:2.8}};
-function actState(a,start){const def=ACTS[a];if(!def||!def.d)return{};const tt=(performance.now()-start)/1000;if(tt>def.d)return{};return{act:a,actT:tt,emo:def.e}}
+const ACTS={sit:{e:"🪑",l:"Sit"},cheers:{e:"🥂",l:"Cheers",d:2.8},handshake:{e:"🤝",l:"Shake",d:2.8},wave:{e:"👋",l:"Wave",d:2.4},happy:{e:"😄",l:"Happy",d:3},dance:{e:"🎵",l:"Dance",d:4.5},gift:{e:"🎁",l:"Gift",d:2.8},eat:{e:"😋",l:"Eat",d:4.2},serve:{e:"🛎️",l:"Serve",d:2.6}};
+const ITEMS={cake:{n:"Christmas cake",e:"🍰"},cupcake:{n:"Cupcake",e:"🧁"},cookie:{n:"Cookie",e:"🍪"},roast:{n:"Roast turkey",e:"🍗"},juice:{n:"Orange juice",e:"🧃"},wine:{n:"Red wine",e:"🍷"},
+ cocoa:{n:"Hot cocoa",e:"☕"},mulled:{n:"Mulled wine",e:"🍷"},coffee:{n:"Coffee",e:"☕"},eggnog:{n:"Eggnog",e:"🥛"},champagne:{n:"Champagne",e:"🥂"},gingerbread:{n:"Gingerbread man",e:"🍪"}};
+const TABLE_ITEMS=["cake","cupcake","cookie","roast","juice","wine"],BAR_ITEMS=["cocoa","mulled","coffee","eggnog","champagne","gingerbread"];
+function actState(a,start,item){const def=ACTS[a];if(!def||!def.d)return{};const tt=(performance.now()-start)/1000;if(tt>def.d)return{};const it=a==="eat"&&ITEMS[item]?item:"";return{act:a,actT:tt,emo:it?ITEMS[it].e:def.e,item:it}}
 function online(){const out=[];const now=Date.now();for(const uid in S.pos){const p=S.pos[uid];if(p.off||now-p.seen>20000||now-p.ts>180000)continue;const pl=S.players[uid];if(!pl)continue;
- out.push({uid,x:p.x,y:p.y,mv:p.mv,name:pl.name,look:pl.look,yaw:p.mv?null:p.r,sit:p.c>=0,chair:p.c,...actState(p.a,p.actStart)})}return out}
+ out.push({uid,x:p.x,y:p.y,mv:p.mv,name:pl.name,look:pl.look,yaw:p.mv?null:p.r,sit:p.c>=0,chair:p.c,...actState(p.a,p.actStart,p.it)})}return out}
 function tableAt(x,y){for(const t of TABLES)if(x>t.x-26&&x<t.x+t.w+26&&y>t.y-36&&y<t.y+t.h+40)return t.id;return"lobby"}
 function blocked(x,y){for(const r of A.SOLID)if(x>r.x-5&&x<r.x+r.w+5&&y>r.y-3&&y<r.y+r.h+3)return true;return false}
 let lastPos=0,lastSent="";
 function sendPos(force){if(!S.uid||!me())return;const now=Date.now();const k=[Math.round(S.x),Math.round(S.y),S.moving?1:0,S.ch,S.act,S.actAt,S.sit,S.yaw.toFixed(1)].join();
  if(!force&&(now-lastPos<140||k===lastSent))return;lastPos=now;lastSent=k;
- pub("pos/"+S.uid,{x:Math.round(S.x),y:Math.round(S.y),d:S.dir,m:S.moving?1:0,ch:S.ch,ts:now,r:Math.round(S.yaw*100)/100,c:S.sit,a:S.act||"",at:S.actAt||0},true)}
+ pub("pos/"+S.uid,{x:Math.round(S.x),y:Math.round(S.y),d:S.dir,m:S.moving?1:0,ch:S.ch,ts:now,r:Math.round(S.yaw*100)/100,c:S.sit,a:S.act||"",at:S.actAt||0,it:S.item||""},true)}
 function nearest(maxd){let best=null,bd=maxd;for(const o of online()){const d=Math.hypot(o.x-S.x,o.y-S.y);if(d<bd){bd=d;best=o}}return best}
-function doAct(a,faceUid){if(!me())return;
+function doAct(a,faceUid,item){if(!me())return;S.item=item||"";
  if(a==="sit"){if(S.sit>=0){standUp();sendPos(true);return}const taken=new Set(online().map(o=>o.chair));let bi=-1,bd=48;A.CHAIRS.forEach((c,i)=>{const d=Math.hypot(c.x-S.x,c.y-S.y);if(d<bd&&!taken.has(i)){bd=d;bi=i}});
   if(bi<0){toast("Walk up next to an empty chair first 🪑");return}const c=A.CHAIRS[bi];S.sit=bi;S.x=c.x;S.y=c.y;S.yaw=c.yaw;S.tx=null;const ch=tableAt(S.x,S.y);if(ch!==S.ch){S.ch=ch;onChannel()}sendPos(true);return}
- let o=faceUid?online().find(x=>x.uid===faceUid&&Math.hypot(x.x-S.x,x.y-S.y)<90):null;if(!o&&a!=="happy"&&a!=="dance"&&a!=="wave")o=nearest(70);
+ let o=faceUid?online().find(x=>x.uid===faceUid&&Math.hypot(x.x-S.x,x.y-S.y)<90):null;if(!o&&!["happy","dance","wave","eat"].includes(a))o=nearest(70);
  if(o&&S.sit<0)S.yaw=Math.atan2(o.x-S.x,o.y-S.y);
  S.act=a;S.actAt=Date.now();S.actStart=performance.now();sendPos(true)}
 function standUp(){if(S.sit<0)return;const c=A.CHAIRS[S.sit];S.sit=-1;S.y=c.y+c.side*16}
@@ -128,20 +132,23 @@ let lastT=performance.now(),yawMe=0;
 function step(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
  const playing=me()&&$("screen").style.display==="none";
  if(playing){let dx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),dy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
-  if(!dx&&!dy&&S.tx!=null){const ddx=S.tx-S.x,ddy=S.ty-S.y,d=Math.hypot(ddx,ddy);if(d<2)S.tx=null;else{dx=ddx/d;dy=ddy/d}}
-  S.moving=!!(dx||dy);
-  if(S.moving){if(S.sit>=0)standUp();if(S.act){S.act=null}S.yaw=Math.atan2(dx,dy);const l=Math.hypot(dx,dy),sp=70;const nx=S.x+dx/l*sp*dt,ny=S.y+dy/l*sp*dt;
+  if(!dx&&!dy&&S.tx!=null){const ddx=S.tx-S.x,ddy=S.ty-S.y,d=Math.hypot(ddx,ddy);if(d<2){if(S.wp){S.tx=S.wp.x;S.ty=S.wp.y;S.wp=null}else S.tx=null}else{dx=ddx/d;dy=ddy/d}}
+  const auto=S.tx!=null&&!(keys.arrowright||keys.d||keys.arrowleft||keys.a||keys.arrowdown||keys.s||keys.arrowup||keys.w);
+  S.moving=!!(dx||dy);if(!auto)S.wp=null;
+  if(S.moving){if(S.sit>=0)standUp();if(S.act){S.act=null}S.yaw=Math.atan2(dx,dy);const l=Math.hypot(dx,dy),sp=location.hash==="#fast"?280:70;const nx=S.x+dx/l*sp*dt,ny=S.y+dy/l*sp*dt;
    let moved=false;if(!blocked(nx,ny)){S.x=nx;S.y=ny;moved=true}else if(!blocked(nx,S.y)){S.x=nx;moved=true}else if(!blocked(S.x,ny)){S.y=ny;moved=true}
-   if(!moved){S.tx=null;S.moving=false}}
+   if(!moved){if(auto&&!S.wp){const ax=[3,14.5,26.5,37.5].map(v=>v*T).sort((a,b)=>Math.abs(a-S.x)-Math.abs(b-S.x))[0];S.wp={x:S.tx,y:S.ty};
+     if(Math.abs(ax-S.x)>4){S.tx=ax;S.ty=S.y}else{S.tx=S.x;S.ty=S.wp.y}}else if(auto&&S.wp){const w=S.wp;S.wp=null;S.tx=S.x;S.ty=w.y;S.wp=w}else{S.tx=null;S.wp=null}S.moving=false}}
   const ch=tableAt(S.x,S.y);if(ch!==S.ch){S.ch=ch;onChannel()}
   sendPos(false)}
  for(const uid in S.pos){const p=S.pos[uid];if(p.tx==null)continue;const d=Math.hypot(p.tx-p.x,p.ty-p.y);if(d>120){p.x=p.tx;p.y=p.ty}else{const k=Math.min(1,dt*8);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}
   p.mv=d>.8}
- const list=online().map(o=>({...o,me:0}));const m=me();if(playing)list.push({uid:S.uid,x:S.x,y:S.y,mv:S.moving,name:m.name,look:m.look,me:1,yaw:S.yaw,sit:S.sit>=0,...actState(S.act,S.actStart)});
+ const list=online().map(o=>({...o,me:0}));const m=me();if(playing)list.push({uid:S.uid,x:S.x,y:S.y,mv:S.moving,name:m.name,look:m.look,me:1,yaw:S.yaw,sit:S.sit>=0,...actState(S.act,S.actStart,S.item)});
+ list.push({uid:"npc-waiter",x:36*T,y:3.75*T,mv:false,name:"Noel · Waiter",lift:.6,look:{role:"waiter",skin:1,hair:0,hairc:1},yaw:waiterYaw(),...actState(waiter.act,waiter.start)});
  const counts={};for(const p of list){const c=tableAt(p.x,p.y);counts[c]=(counts[c]||0)+1}
  const unopened={};for(const gg of Object.values(S.gifts))if(!gg.opened)unopened[gg.to]=(unopened[gg.to]||0)+1;
  A.frame(t,dt,{list,follow:playing?{x:S.x,y:S.y}:null,counts,myCh:S.ch,bubbles,unopened});
- $("cnt").textContent=`${list.length} here now`;
+ $("cnt").textContent=`${list.length-1} here now`;
  requestAnimationFrame(step)}
 function burst(x,y){if(!matchMedia("(prefers-reduced-motion:reduce)").matches)A.burst(x,y)}
 function where(uid){if(uid===S.uid)return{x:S.x,y:S.y};const p=S.pos[uid];return p&&!p.off?{x:p.x,y:p.y}:null}
@@ -211,9 +218,31 @@ function setTab(p){S.tab=p;for(const b of $("tabs").children)b.setAttribute("ari
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.p)};
 function toast(t,ms=3500,fn){const d=document.createElement("div");d.className="toast panel";d.textContent=t;d.onclick=()=>{d.remove();fn&&fn()};$("toasts").append(d);setTimeout(()=>d.remove(),ms)}
 
-$("acts").innerHTML=Object.entries(ACTS).filter(([k])=>k!=="gift").map(([k,v])=>`<button type="button" data-a="${k}" title="${v.l}"><span>${v.e}</span><em>${v.l}</em></button>`).join("");
-$("acts").onclick=e=>{const b=e.target.closest("[data-a]");if(b)doAct(b.dataset.a)};
+$("acts").innerHTML=Object.entries(ACTS).filter(([k])=>!["gift","serve"].includes(k)).map(([k,v])=>`<button type="button" data-a="${k}" title="${v.l}"><span>${k==="eat"?"🍰":v.e}</span><em>${v.l}</em></button>`).join("")+`<button type="button" data-a="order" title="Order"><span>🛎️</span><em>Order</em></button>`;
+$("acts").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;if(b.dataset.a==="eat")openEat();else if(b.dataset.a==="order")openOrder();else doAct(b.dataset.a)};
 addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select")||$("screen").style.display!=="none")return;const m={"1":"sit","2":"cheers","3":"handshake","4":"wave","5":"happy","6":"dance"}[e.key];if(m)doAct(m)});
+// ---------- food & bar ----------
+const waiter={act:null,start:0};
+function waiterYaw(){const d=Math.hypot(S.x-36*T,S.y-3.75*T);return d<110?Math.atan2(S.x-36*T,S.y-3.75*T):0}
+function nearBar(){return S.x>32*T&&S.x<40*T&&S.y<8.2*T}
+function foodOf(tid){return S.food[tid]?.c||Object.fromEntries(TABLE_ITEMS.map(k=>[k,A.FOOD_MAX[k]]))}
+function openMenu(title,sub,html){$("menuT").textContent=title;$("menuS").textContent=sub;$("menuB").innerHTML=html;$("menuM").classList.add("on")}
+function openEat(){if(S.ch==="lobby"){toast("Walk up to a table to grab some food 🍽️");return}const c=foodOf(S.ch);const any=TABLE_ITEMS.some(k=>c[k]>0);
+ openMenu(`${CH[S.ch]}`,any?"Help yourself! What would you like?":"This table is all eaten up. Ask Noel at the bar to bring more!",
+  TABLE_ITEMS.map(k=>`<button type="button" class="track" data-eat="${k}" ${c[k]>0?"":"disabled"}><span>${ITEMS[k].e}</span>${ITEMS[k].n}<em style="margin-left:auto;font-style:normal;color:var(--soft)">${c[k]} left</em></button>`).join(""))}
+function openOrder(){if(!nearBar()){S.tx=36*T;S.ty=7.3*T;toast("Walking to the bar… 🛎️");return}
+ openMenu("Noel's bar 🛎️","Order something, or ask Noel to bring more food to a table.",
+  BAR_ITEMS.map(k=>`<button type="button" class="track" data-order="${k}"><span>${ITEMS[k].e}</span>${ITEMS[k].n}</button>`).join("")+
+  `<h3 style="margin:14px 0 8px;color:var(--coral2)">Refill a table</h3><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">`+TABLES.map(t=>{const c=foodOf(t.id);const tot=TABLE_ITEMS.reduce((a,k)=>a+c[k],0),max=TABLE_ITEMS.reduce((a,k)=>a+A.FOOD_MAX[k],0);return`<button type="button" class="chipbtn" data-refill="${t.id}">${esc(t.name)} · ${Math.round(tot/max*100)}%</button>`}).join("")+`</div>`)}
+$("menuB").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
+ if(b.dataset.eat){const k=b.dataset.eat,tid=S.ch;const c={...foodOf(tid)};if(c[k]<=0)return;c[k]--;const ts=Date.now();S.food[tid]={c,ts};A.setFood(tid,c);pub("food/"+tid,{c,ts},true);$("menuM").classList.remove("on");doAct("eat",null,k);
+  if(TABLE_ITEMS.every(x=>c[x]<=0))sysMsg(tid,`${CH[tid]} is all eaten up! Ask Noel at the bar for more 🛎️`)}
+ if(b.dataset.order){const k=b.dataset.order;$("menuM").classList.remove("on");waiter.act="serve";waiter.start=performance.now();toast(`Noel: “One ${ITEMS[k].n}, coming right up!”`,2500);
+  setTimeout(()=>doAct("eat",null,k),1600)}
+ if(b.dataset.refill){const tid=b.dataset.refill;const c=Object.fromEntries(TABLE_ITEMS.map(k=>[k,A.FOOD_MAX[k]]));const ts=Date.now();S.food[tid]={c,ts};A.setFood(tid,c);pub("food/"+tid,{c,ts},true);
+  waiter.act="serve";waiter.start=performance.now();$("menuM").classList.remove("on");sysMsg("lobby",`Noel the waiter brought fresh food to the ${CH[tid]} 🍰`);toast(`Noel is bringing fresh food to the ${CH[tid]}!`)}};
+$("menuX").onclick=()=>$("menuM").classList.remove("on");
+setInterval(()=>{const eb=$("acts").querySelector('[data-a="eat"]'),ob=$("acts").querySelector('[data-a="order"]');if(eb)eb.hidden=S.ch==="lobby";if(ob)ob.hidden=!nearBar()},300);
 // ---------- music ----------
 let musicState={tr:-1,ts:0,by:""};let myVol=.6;try{myVol=+(localStorage.getItem("xp-vol")??.6)}catch(e){}
 function applyMusic(){const T=MUSIC.TRACKS;if(musicState.tr>=0&&musicState.tr<T.length){if(audioOK)MUSIC.play(musicState.tr,musicState.ts);A.setMusic(true);$("nowp").textContent="🎵 "+T[musicState.tr].name}else{MUSIC.stop();A.setMusic(false);$("nowp").textContent="🎵 Music off"}
