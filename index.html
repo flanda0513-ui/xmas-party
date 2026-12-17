@@ -230,14 +230,37 @@ body.mini #fold{transform:rotate(180deg)}
 #rotHint{position:absolute;left:50%;top:calc(42px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:5;align-items:center;gap:8px;background:rgba(255,250,240,.93);border-radius:999px;padding:5px 6px 5px 12px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.2);white-space:nowrap}
 #rotHint button{min-height:28px;padding:0 10px;font-size:13px}
 body.rotX #rotHint{display:none!important}
+
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+#pgIntro{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);z-index:7;pointer-events:none;width:min(360px,calc(100% - 32px));background:rgba(255,250,240,.96);border-radius:26px;padding:16px 20px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.35);animation:pop .4s ease}
+#pgIntro[hidden]{display:none}
+#pgIntro .pgn{font-family:"Fredoka",sans-serif;color:var(--soft);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+#pgIntro .pge{font-size:54px;line-height:1.1}
+#pgIntro h2{font-size:26px;color:var(--coral2)}
+#pgIntro p{margin:6px 0 4px;font-size:15px}
+#pgIntro .pgt{display:inline-block;color:#fff;font-weight:700;border-radius:999px;padding:2px 12px;font-size:14px;margin-bottom:4px}
+#pgIntro .pgc{font-family:"Fredoka",sans-serif;font-size:34px;color:var(--coral);line-height:1}
+@keyframes pop{from{transform:translate(-50%,-55%) scale(.85);opacity:0}}
+#bell{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:2px}
+#bell[hidden]{display:none}
+#bellBtn{width:150px;height:150px;border-radius:50%;font-size:84px;line-height:1;padding:0;background:radial-gradient(circle at 40% 35%,#fff7d6,#ffd45e 60%,#e0a82a);box-shadow:0 8px 0 #c48a1a,0 14px 30px rgba(0,0,0,.35);touch-action:manipulation}
+#bellBtn.ring{animation:ring .25s ease}
+@keyframes ring{25%{transform:rotate(-14deg) scale(.94)}75%{transform:rotate(12deg)}}
+#bellN{font-family:"Fredoka",sans-serif;font-size:30px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+#bell .bt{color:#fff;font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.pgg{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border-radius:16px;padding:8px 12px;margin:6px 0}
+.pgg>span{font-size:30px}.pgg small{display:block;color:var(--soft);font-size:13px;line-height:1.3}
+.pgsub{font-size:13px;color:var(--soft);text-align:left;margin:-2px 6px 6px}
+@media(max-height:520px) and (orientation:landscape){#pgIntro{top:54%;width:min(420px,calc(100% - var(--sw) - 40px))}#pgIntro p{font-size:13px;line-height:1.35}#pgIntro .pgc{font-size:26px}#pgIntro .pge{font-size:30px!important}#bellBtn{width:120px;height:120px;font-size:66px}#pgIntro{left:calc((100% - var(--sw)) / 2);padding:10px 16px}#pgIntro .pge{font-size:40px}#pgIntro h2{font-size:22px}#bell{left:calc((100% - var(--sw)) / 2)}}
 </style>
 </head>
 <body class="login">
 <div id="app">
  <div id="stage">
   <canvas id="cv" aria-label="Party hall, click the floor to walk"></canvas><canvas id="ov"></canvas>
-  <div id="hud"><span class="chip" id="net">Connecting…</span><span class="chip" id="cnt">1 here now</span><span class="chip" id="where">Lobby</span><button class="chip" id="nowp" type="button">🎵 Music off</button><button class="chip" id="cfBtn" type="button">🎂 Cake Fight</button></div>
-  <div id="cfBar" hidden></div><div id="rotHint"><span>📱↻ Turn your phone sideways for the best view</span><button type="button" id="rotX" aria-label="Dismiss">OK</button></div><div id="splat" aria-hidden="true"></div>
+  <div id="hud"><span class="chip" id="net">Connecting…</span><span class="chip" id="cnt">1 here now</span><span class="chip" id="where">Lobby</span><button class="chip" id="nowp" type="button">🎵 Music off</button><button class="chip" id="cfBtn" type="button">🎉 Party Games</button></div>
+  <div id="cfBar" hidden></div><div id="rotHint"><span>📱↻ Turn your phone sideways for the best view</span><button type="button" id="rotX" aria-label="Dismiss">OK</button></div><div id="splat" aria-hidden="true"></div><div id="pgIntro" hidden></div><div id="bell" hidden><button type="button" id="bellBtn" aria-label="Ring the bell">🔔</button><div id="bellN">0</div><div class="bt">Tap tap tap!</div></div>
   <div id="hint" class="chip">Click the floor or use arrow keys / WASD to walk · Walk up to a table to chat</div>
   <div id="acts"></div>
  </div>
@@ -315,14 +338,14 @@ body.rotX #rotHint{display:none!important}
  <button id="menuX" style="margin-top:14px;width:100%">Close</button>
 </div></div>
 <div class="modal" id="cfM" role="dialog" aria-modal="true" aria-labelledby="cfT"><div class="card panel" style="text-align:center">
- <h2 id="cfT">🎂 Cake Fight</h2><div id="cfB"></div>
+ <h2 id="cfT">🎉 Party Games</h2><div id="cfB"></div>
  <button id="cfX" style="margin-top:14px;width:100%">Close</button>
 </div></div>
 <div id="toasts"></div>
 <script src="three.min.js"></script>
 <script src="mqtt.min.js"></script>
 <script src="music.js?v=5"></script>
-<script src="world3d.js?v=9"></script>
-<script src="game.js?v=12"></script>
+<script src="world3d.js?v=14"></script>
+<script src="game.js?v=14"></script>
 </body>
 </html>
