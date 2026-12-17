@@ -299,12 +299,15 @@ function frame(t,dt,st){
   if(p.yaw!=null)u.yaw=p.yaw;else if(sp>.3)u.yaw=Math.atan2(dx,dy);
   u.px=p.x;u.py=p.y;c.position.set(p.x/PX,p.lift||0,p.y/PX);
   let dyaw=u.yaw-c.rotation.y;dyaw=Math.atan2(Math.sin(dyaw),Math.cos(dyaw));c.rotation.y+=dyaw*Math.min(1,dt*12);
-  animChar(c,p.mv,dt,t,{sit:p.sit,act:p.act,actT:p.actT,item:p.item})}
+  animChar(c,p.mv,dt,t,{sit:p.sit,act:p.act,actT:p.actT,item:p.item});
+  if(p.team){if(!u.ring){u.ring=new T3.Mesh(new T3.RingGeometry(.42,.6,28),new T3.MeshBasicMaterial({color:p.team,transparent:true,opacity:.85,side:T3.DoubleSide}));u.ring.rotation.x=-Math.PI/2;u.ring.position.y=.03;c.add(u.ring)}if(u.ringC!==p.team){u.ring.material.color.set(p.team);u.ringC=p.team}u.ring.visible=true;u.ring.scale.setScalar(1+.08*Math.sin(t/200))}else if(u.ring)u.ring.visible=false}
  for(const[uid,c]of chars)if(!seen.has(uid)){scene.remove(c);chars.delete(uid)}
  // signs
  for(const s of signs){const tb=s.userData.table;const n=st.counts[tb.id]||0;updateSign(s,tb.name+(n?` · ${n}`:""),st.myCh===tb.id)}
  // sparks
- for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.life-=dt;if(s.life<=0){scene.remove(s.m);sparks.splice(i,1);continue}s.v.y-=6*dt;s.m.position.addScaledVector(s.v,dt);s.m.rotation.x+=dt*5;s.m.scale.setScalar(Math.min(1,s.life))}
+ for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.life-=dt;if(s.life<=0){scene.remove(s.m);s.m.material.dispose();sparks.splice(i,1);continue}s.v.y-=6*dt;s.m.position.addScaledVector(s.v,dt);s.m.rotation.x+=dt*5;s.m.scale.setScalar(Math.min(1,s.life))}
+ for(let i=flying.length-1;i>=0;i--){const f=flying[i];f.k+=dt/f.dur;if(f.k>=1){scene.remove(f.m);flying.splice(i,1);if(f.hit)splatAt(f.x1,f.y1);else puff(f.x1,f.y1);continue}
+  const k=f.k;f.m.position.set((f.x0+(f.x1-f.x0)*k)/PX,1.5+Math.sin(k*Math.PI)*2.2-(f.hit?0:k*1.2),(f.y0+(f.y1-f.y0)*k)/PX);f.m.rotation.x+=dt*9;f.m.rotation.z+=dt*5}
  // camera
  if(st.follow){camTarget.lerp(tmpV.set(Math.max(8,Math.min(32,st.follow.x/PX)),0,Math.max(9,Math.min(21,st.follow.y/PX))),Math.min(1,dt*4));
   const a=camera.aspect,dist=a<.8?19:a<1.3?17:15.5;const want=tmpV.set(camTarget.x,camTarget.y+dist*.78,camTarget.z+dist*.95);camPos.lerp(want,Math.min(1,dt*3));camera.position.copy(camPos);camera.lookAt(camTarget.x,.6,camTarget.z-.5)}
@@ -316,12 +319,17 @@ function frame(t,dt,st){
  const items=[];for(const p of st.list){const c=chars.get(p.uid);if(!c)continue;tmpV.set(c.position.x,2.35,c.position.z).project(camera);if(tmpV.z>1)continue;items.push({p,x:(tmpV.x+1)/2*W,y:(1-tmpV.y)/2*H,z:tmpV.z})}
  items.sort((a,b)=>b.z-a.z);
  for(const{p,x,y}of items){const nm=p.me?p.name+" (me)":p.name;const w=og.measureText(nm).width+fs*1.1;
-  og.fillStyle=p.me?"rgba(232,80,90,.92)":"rgba(255,250,240,.92)";og.beginPath();og.roundRect(x-w/2,y-fs*.75,w,fs*1.5,fs*.75);og.fill();og.fillStyle=p.me?"#fff":"#5a3a22";og.fillText(nm,x,y+1);
+  og.fillStyle=p.me?"rgba(232,80,90,.92)":"rgba(255,250,240,.92)";og.beginPath();og.roundRect(x-w/2,y-fs*.75,w,fs*1.5,fs*.75);og.fill();if(p.team){og.strokeStyle=p.team;og.lineWidth=3*d;og.stroke()}og.fillStyle=p.me?"#fff":"#5a3a22";og.fillText(nm,x,y+1);
   if(p.emo){const k=Math.min(1,(p.actT||0)*4),bob=Math.sin(t/160)*3*d;og.font=`${fs*2.2*k}px serif`;og.fillText(p.emo,x,y-fs*(st.bubbles[p.uid]&&st.bubbles[p.uid].until>Date.now()?4.2:2.4)+bob);og.font=`700 ${fs}px "Nunito",system-ui,"PingFang SC",sans-serif`}
   if(st.unopened[p.uid]){og.font=`${fs*1.2}px serif`;og.fillText("🎁",x+w/2+fs*.6,y-fs*.2+Math.sin(t/200)*2*d);og.font=`700 ${fs}px "Nunito",system-ui,"PingFang SC",sans-serif`}
   const b=st.bubbles[p.uid];if(b&&b.until>Date.now()){let tx=b.text;const max=fs*13;if(og.measureText(tx).width>max){while(tx.length&&og.measureText(tx+"…").width>max)tx=tx.slice(0,-1);tx+="…"}
    const bw=og.measureText(tx).width+fs*1.4,by=y-fs*2.3;og.fillStyle="#ffffff";og.shadowColor="rgba(0,0,0,.18)";og.shadowBlur=8*d;og.beginPath();og.roundRect(x-bw/2,by-fs*.9,bw,fs*1.8,fs*.9);og.fill();og.shadowBlur=0;
    og.beginPath();og.moveTo(x-6*d,by+fs*.85);og.lineTo(x+6*d,by+fs*.85);og.lineTo(x,by+fs*1.4);og.fill();og.fillStyle="#3b2a1e";og.fillText(tx,x,by+1)}}}
+const flying=[];
+function throwCake(x0,y0,x1,y1,hit){const m=makeProp("cake");m.scale.setScalar(2.4);scene.add(m);flying.push({m,x0,y0,x1:hit?x1:x1+(Math.random()-.5)*40,y1:hit?y1:y1+(Math.random()-.5)*40,hit,k:0,dur:.55})}
+function splatAt(x,y){const cols=["#ffffff","#fff4f0","#ffd6de","#ff8fa3","#e03040"];for(let i=0;i<30;i++){const m=new T3.Mesh(sph(.09,6,5),new T3.MeshBasicMaterial({color:cols[i%5]}));m.scale.setScalar(.7+Math.random()*.7);m.position.set(x/PX,1.7,y/PX);scene.add(m);
+ sparks.push({m,life:.7+Math.random()*.6,v:new T3.Vector3((Math.random()-.5)*5,1+Math.random()*3.5,(Math.random()-.5)*5)})}}
+function puff(x,y){for(let i=0;i<10;i++){const m=new T3.Mesh(sph(.06,6,5),new T3.MeshBasicMaterial({color:"#fff4f0"}));m.position.set(x/PX,.2,y/PX);scene.add(m);sparks.push({m,life:.5+Math.random()*.4,v:new T3.Vector3((Math.random()-.5)*3,1+Math.random()*1.5,(Math.random()-.5)*3)})}}
 function burst(x,y){const cols=["#ffd34d","#ff5a6a","#7ad0ff","#8dff9a","#ffffff"];for(let i=0;i<26;i++){const m=new T3.Mesh(box(.1,.1,.03),new T3.MeshBasicMaterial({color:cols[i%5]}));m.position.set(x/PX,1.8,y/PX);scene.add(m);
  sparks.push({m,life:1+Math.random()*.8,v:new T3.Vector3((Math.random()-.5)*4,2+Math.random()*3,(Math.random()-.5)*4)})}}
 const ray=new T3.Raycaster(),ndc=new T3.Vector2();
@@ -352,5 +360,5 @@ const FOOD_MAX={cake:8,cupcake:3,cookie:6,roast:4,juice:4,wine:6};
 function setFood(tid,c){const F=FOOD[tid];if(!F)return;for(const k in FOOD_MAX){const n=Math.max(0,Math.min(FOOD_MAX[k],c[k]??FOOD_MAX[k]));const arr=F[k];
  if(k==="cake"||k==="roast"){const sc=n?(.45+.55*n/FOOD_MAX[k]):0;arr[0].visible=n>0;arr[0].scale.set(sc||1,n?(k==="cake"?.6+.4*n/FOOD_MAX[k]:sc):1,sc||1)}
  else arr.forEach((m,i)=>m.visible=i<n)}}
-window.W3={setMusic(on){musicOn=on},setFood,FOOD_MAX,CHAIRS,ROLES,SKIN,HAIRC,HAIRS,TABLES,SOLID,WW,WH,PX,init,frame,pick,burst,thumb,preview};
+window.W3={setMusic(on){musicOn=on},setFood,FOOD_MAX,CHAIRS,ROLES,SKIN,HAIRC,HAIRS,TABLES,SOLID,WW,WH,PX,init,frame,pick,burst,thumb,preview,throwCake,splatAt};
 })();

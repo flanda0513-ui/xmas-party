@@ -80,6 +80,20 @@ img.av{width:40px;height:40px;border-radius:50%;background:#f3e3c3;flex:none;obj
 #hud{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 .chip{background:rgba(255,250,240,.92);border-radius:999px;padding:4px 12px;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 #net.bad{background:#ffd8d0}
+#cfBtn{pointer-events:auto;min-height:0;font:inherit;font-size:14px;color:#fff;background:#e8505a;cursor:pointer}
+#cfBar{position:absolute;left:50%;top:52px;transform:translateX(-50%);background:rgba(255,250,240,.95);border-radius:18px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center;max-width:calc(100% - 20px);font-size:14px;z-index:5}
+#cfBar[hidden]{display:none}
+#cfBar .cfI,#cfBar .cfA{display:inline-flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center}
+#cfB .cfI,#cfB .cfA{display:block}
+#cfBar .tm{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-family:"Fredoka",system-ui,sans-serif;padding:2px 9px;border-radius:999px;color:#fff}
+#cfBar .tm.me{outline:3px solid #3b2a1e}
+#cfBar button{min-height:36px;padding:0 14px}
+#cfBar .tl{font-weight:700;color:var(--red)}
+.cfrow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;margin:6px 0;color:#fff;font-weight:700;font-family:"Fredoka",system-ui,sans-serif;font-size:18px}
+.cfrow b{margin-left:auto;font-size:22px}
+#splat{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle at 30% 35%,#fff 0 7%,transparent 7.5%),radial-gradient(circle at 62% 28%,#fff4f0 0 10%,transparent 10.5%),radial-gradient(circle at 48% 60%,#ffd6de 0 13%,transparent 13.5%),radial-gradient(circle at 75% 66%,#fff 0 6%,transparent 6.5%),radial-gradient(circle at 22% 72%,#fff4f0 0 8%,transparent 8.5%),radial-gradient(circle at 52% 45%,#e03040 0 2%,transparent 2.3%)}
+#splat.on{animation:splat 1.8s ease-out}
+@keyframes splat{0%{opacity:0;transform:scale(.6)}10%{opacity:.92;transform:scale(1)}70%{opacity:.85}100%{opacity:0;transform:translateY(30px)}}
 #nowp{pointer-events:auto;min-height:0;font:inherit;font-size:14px;color:var(--cocoa);cursor:pointer}
 .track{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:8px;background:#fff;box-shadow:0 2px 0 var(--cream2);text-align:left;justify-content:flex-start}
 .track span{width:28px;height:28px;border-radius:50%;background:var(--cream2);display:grid;place-items:center;font-size:14px;flex:none}
@@ -131,6 +145,7 @@ label{display:block;font-size:15px;color:var(--soft);margin:12px 0 6px;font-fami
  #acts span{font-size:21px}
  #hud{gap:4px!important}
  #hud .chip{font-size:12px;padding:3px 8px}
+ #cfBar{top:70px;font-size:13px;padding:6px 8px;width:calc(100% - 16px)}
 }
 #fold{display:none;flex:0 0 44px!important}
 body.mini #fold{transform:rotate(180deg)}
@@ -140,7 +155,8 @@ body.mini #fold{transform:rotate(180deg)}
 <div id="app">
  <div id="stage">
   <canvas id="cv" aria-label="Party hall, click the floor to walk"></canvas><canvas id="ov"></canvas>
-  <div id="hud"><span class="chip" id="net">Connecting…</span><span class="chip" id="cnt">1 here now</span><span class="chip" id="where">Lobby</span><button class="chip" id="nowp" type="button">🎵 Music off</button></div>
+  <div id="hud"><span class="chip" id="net">Connecting…</span><span class="chip" id="cnt">1 here now</span><span class="chip" id="where">Lobby</span><button class="chip" id="nowp" type="button">🎵 Music off</button><button class="chip" id="cfBtn" type="button">🎂 Cake Fight</button></div>
+  <div id="cfBar" hidden></div><div id="splat" aria-hidden="true"></div>
   <div id="hint" class="chip">Click the floor or use arrow keys / WASD to walk · Walk up to a table to chat</div>
   <div id="acts"></div>
  </div>
@@ -217,11 +233,15 @@ body.mini #fold{transform:rotate(180deg)}
  <h2 id="menuT"></h2><p id="menuS" style="color:var(--soft);margin:4px 0 14px"></p><div id="menuB"></div>
  <button id="menuX" style="margin-top:14px;width:100%">Close</button>
 </div></div>
+<div class="modal" id="cfM" role="dialog" aria-modal="true" aria-labelledby="cfT"><div class="card panel" style="text-align:center">
+ <h2 id="cfT">🎂 Cake Fight</h2><div id="cfB"></div>
+ <button id="cfX" style="margin-top:14px;width:100%">Close</button>
+</div></div>
 <div id="toasts"></div>
 <script src="three.min.js"></script>
 <script src="mqtt.min.js"></script>
 <script src="music.js?v=5"></script>
-<script src="world3d.js?v=5"></script>
-<script src="game.js?v=7"></script>
+<script src="world3d.js?v=9"></script>
+<script src="game.js?v=9"></script>
 </body>
 </html>
