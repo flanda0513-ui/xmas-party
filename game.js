@@ -10,7 +10,7 @@ const WRAP=[["#c8323a","red"],["#2f7d46","green"],["#f2c94c","gold"],["#3b7dc4",
 const CH={lobby:"Lobby"};TABLES.forEach(t=>CH[t.id]=t.name);
 const ROLE_IDS=A.ROLES.map(r=>r.id);
 const NS="xmasparty26-q7k3m9z"+((/[?&]room=([a-z0-9]{1,20})/.exec(location.search)||[])[1]?"-"+/[?&]room=([a-z0-9]{1,20})/.exec(location.search)[1]:"");
-const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const BROKERS=["wss://public:public@public.cloud.shiftr.io","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 
 // ---------- state ----------
 const KEY="xmas-party-town-v1";
