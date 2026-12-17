@@ -2,15 +2,15 @@
 (function(){
 const T3=THREE;
 const ROLES=[
- {id:"santa",name:"圣诞老人"},{id:"teacher",name:"老师"},{id:"doctor",name:"医生"},{id:"nurse",name:"护士"},
- {id:"manager",name:"管理人员"},{id:"chef",name:"厨师"},{id:"engineer",name:"工程师"},{id:"elf",name:"小精灵"}];
+ {id:"santa",name:"Santa"},{id:"teacher",name:"Teacher"},{id:"doctor",name:"Doctor"},{id:"nurse",name:"Nurse"},
+ {id:"manager",name:"Manager"},{id:"chef",name:"Chef"},{id:"engineer",name:"Engineer"},{id:"elf",name:"Elf"}];
 const SKIN=["#ffe0c8","#f6c9a2","#dba477","#a8714b"];
 const HAIRC=["#3a2a22","#7a4a2a","#d0954a","#f0d890","#b8b8c0","#c0583a"];
-const HAIRS=[{id:0,name:"短发"},{id:1,name:"长发"},{id:2,name:"丸子头"},{id:3,name:"马尾"},{id:4,name:"卷发"}];
+const HAIRS=[{id:0,name:"Short"},{id:1,name:"Long"},{id:2,name:"Bun"},{id:3,name:"Ponytail"},{id:4,name:"Curly"}];
 const PX=16,WW=640,WH=416;
 const TABLES=[
- {id:"t1",name:"驯鹿桌",x:5*PX,y:11*PX},{id:"t2",name:"雪人桌",x:17*PX,y:11*PX},{id:"t3",name:"铃铛桌",x:29*PX,y:11*PX},
- {id:"t4",name:"姜饼桌",x:5*PX,y:19*PX},{id:"t5",name:"星星桌",x:17*PX,y:19*PX},{id:"t6",name:"袜子桌",x:29*PX,y:19*PX}];
+ {id:"t1",name:"Reindeer Table",x:5*PX,y:11*PX},{id:"t2",name:"Snowman Table",x:17*PX,y:11*PX},{id:"t3",name:"Jingle Bell Table",x:29*PX,y:11*PX},
+ {id:"t4",name:"Gingerbread Table",x:5*PX,y:19*PX},{id:"t5",name:"Star Table",x:17*PX,y:19*PX},{id:"t6",name:"Stocking Table",x:29*PX,y:19*PX}];
 TABLES.forEach(t=>{t.w=6*PX;t.h=2*PX;t.cx=t.x+t.w/2;t.cy=t.y+t.h/2});
 const SOLID=[{x:0,y:0,w:WW,h:4.6*PX}];
 TABLES.forEach(t=>SOLID.push({x:t.x-4,y:t.y-6,w:t.w+8,h:t.h+12}));
@@ -49,9 +49,17 @@ function makeChar(look){
  // head
  const head=new T3.Group();head.position.set(0,1.42,0);body.add(head);
  const hd=mesh(sph(.5,28,20),mSkin,0,0,0,head);hd.scale.set(1,.94,.95);
- for(const s of[-1,1]){const e=mesh(sph(.065,12,10),mBlack,s*.17,.02,.44,head);e.scale.set(1,1.35,.6);mesh(sph(.022,8,6),mWhite,s*.17+.02,.06,.48,head);
+ const eyes=[],heyes=[];
+ for(const s of[-1,1]){const e=mesh(sph(.065,12,10),mBlack,s*.17,.02,.44,head);e.scale.set(1,1.35,.6);eyes.push(e,mesh(sph(.022,8,6),mWhite,s*.17+.02,.06,.48,head));
+  const he=mesh(G("heye",()=>new T3.TorusGeometry(.06,.02,6,12,Math.PI)),mBlack,s*.17,0,.455,head);he.visible=false;heyes.push(he);
   const ch=mesh(sph(.075,12,8),M("#ff9aa2",{r:.9}),s*.29,-.12,.38,head);ch.scale.set(1,.6,.4)}
  const mo=mesh(G("mouth",()=>new T3.TorusGeometry(.05,.014,6,12,Math.PI)),mBlack,0,-.12,.465,head);mo.rotation.z=Math.PI;
+ const hm=mesh(G("hmouth",()=>new T3.CircleGeometry(.09,14,Math.PI,Math.PI)),M("#b83040",{r:.6}),0,-.1,.468,head);hm.visible=false;
+ // props
+ const glass=new T3.Group();glass.position.set(0,-.4,0);glass.rotation.x=2.2;glass.visible=false;armR.add(glass);
+ mesh(cyl(.09,.035,.16,12),M("#dfeef7",{r:.1,op:.5}),0,.2,0,glass);mesh(cyl(.075,.035,.09,12),M("#9a1830",{r:.2}),0,.17,0,glass);mesh(cyl(.014,.014,.14,6),M("#dfeef7",{op:.5}),0,.06,0,glass);
+ const gift=new T3.Group();gift.position.set(0,.92,.5);gift.visible=false;body.add(gift);
+ mesh(rbox(.42,.36,.36,.05),M("#d8333a",{r:.5}),0,0,0,gift);mesh(box(.44,.38,.08),M("#ffd45e"),0,0,0,gift);mesh(box(.08,.38,.38),M("#ffd45e"),0,0,0,gift);mesh(G("bow2",()=>new T3.TorusGeometry(.08,.035,6,12)),M("#ffd45e"),0,.24,0,gift);
  // hair
  const cap=mesh(G("cap",()=>new T3.SphereGeometry(.53,28,16,0,Math.PI*2,0,Math.PI*.42)),mHair,0,.02,-.02,head);cap.rotation.x=-.32;
  const back=mesh(G("hb",()=>new T3.SphereGeometry(.52,24,16,Math.PI*.15,Math.PI*.7,Math.PI*.2,Math.PI*.45)),mHair,0,0,-.03,head);back.rotation.y=Math.PI;
@@ -79,12 +87,27 @@ function makeChar(look){
  if(role==="elf"){const hat=mesh(G("elfhat",()=>new T3.ConeGeometry(.45,.8,20)),M("#3fae66"),0,.66,-.1,head);hat.rotation.set(-.5,0,-.25);
   mesh(sph(.1,12,10),M("#f2c94c",{e:"#a07010",ei:.3}),-.2,1.0,-.42,head);for(const s of[-1,1]){const ear=mesh(G("ear",()=>new T3.ConeGeometry(.08,.25,10)),mSkin,s*.5,.05,0,head);ear.rotation.z=-s*1.2}
   const belt=mesh(cyl(.35,.37,.07,24),mBlack,0,.6,0,body);belt.scale.z=.86;mesh(box(.12,.1,.05),M("#f2c94c",{m:.4,r:.3}),0,.6,.33,body)}
- root.userData={body,head,legL,legR,armL,armR,phase:Math.random()*6,yaw:0};
+ root.userData={body,head,legL,legR,armL,armR,eyes,heyes,mo,hm,glass,gift,phase:Math.random()*6,yaw:0};
  root.traverse(o=>{if(o.isMesh)o.castShadow=true});
  return root}
-function animChar(c,moving,dt,t){const u=c.userData;u.phase+=dt*(moving?11:2.2);const s=Math.sin(u.phase);
- if(moving){u.legL.rotation.x=s*.6;u.legR.rotation.x=-s*.6;u.armL.rotation.x=-s*.55;u.armR.rotation.x=s*.55;u.body.position.y=Math.abs(Math.cos(u.phase))*.08;u.body.rotation.z=s*.06}
- else{u.legL.rotation.x*=.8;u.legR.rotation.x*=.8;u.armL.rotation.x*=.8;u.armR.rotation.x*=.8;u.body.position.y=s*.015;u.body.rotation.z*=.8;u.head.rotation.z=Math.sin(u.phase*.5)*.04}}
+const HAPPY={cheers:1,wave:1,happy:1,dance:1,gift:1};
+function animChar(c,moving,dt,t,st){const u=c.userData;st=st||{};const act=st.act,at=st.actT||0,sit=st.sit&&!moving;
+ u.phase+=dt*(moving?11:2.2);const s=Math.sin(u.phase);
+ const L=(o,k,v)=>{o[k]+=(v-o[k])*Math.min(1,dt*14)};
+ let lL=0,lR=0,aL=0,aR=0,azL=-.35,azR=.35,by=s*.015,bz=0,bry=0;
+ if(moving){lL=s*.6;lR=-s*.6;aL=-s*.55;aR=s*.55;by=Math.abs(Math.cos(u.phase))*.08;bz=s*.06}
+ if(sit){lL=lR=-1.45;by=.2;aL=aR=-.5}
+ if(act==="cheers"){aR=-2.1+Math.sin(at*9)*.15;azR=.1}
+ if(act==="handshake"){aR=-1.4+Math.sin(at*16)*.2;azR=.05}
+ if(act==="wave"){aR=-2.9;azR=.35+Math.sin(at*11)*.45}
+ if(act==="happy"){aL=aR=-2.7;azL=-.5;azR=.5;if(!sit)by=Math.abs(Math.sin(at*7))*.35}
+ if(act==="dance"){aL=-2.6+Math.sin(at*8)*.6;aR=-.6-Math.sin(at*8)*.6;bry=at*5;if(!sit){by=Math.abs(Math.sin(at*8))*.12;lL=Math.sin(at*8)*.4;lR=-lL}bz=Math.sin(at*4)*.12}
+ if(act==="gift"){aL=aR=-1.25;azL=-.15;azR=.15}
+ L(u.legL.rotation,"x",lL);L(u.legR.rotation,"x",lR);L(u.armL.rotation,"x",aL);L(u.armR.rotation,"x",aR);L(u.armL.rotation,"z",azL);L(u.armR.rotation,"z",azR);
+ u.body.position.y=moving||act==="happy"||act==="dance"?by:u.body.position.y+(by-u.body.position.y)*Math.min(1,dt*10);u.body.rotation.z=bz;u.body.rotation.y=act==="dance"?bry:0;
+ u.head.rotation.z=moving?0:Math.sin(u.phase*.5)*.04;
+ const hap=!!HAPPY[act];for(const e of u.eyes)e.visible=!hap;for(const e of u.heyes)e.visible=hap;u.mo.visible=!hap;u.hm.visible=hap;
+ u.glass.visible=act==="cheers";u.gift.visible=act==="gift"}
 
 // ---------- textures ----------
 function canvasTex(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;t.anisotropy=4;return t}
@@ -103,7 +126,7 @@ function drawWin(dt){const g=winCanvas.getContext("2d");const gr=g.createLinearG
  g.fillStyle="#fff";for(const f of flakes){f.y+=f.v*dt;if(f.y>128){f.y=-3;f.x=Math.random()*128}g.beginPath();g.arc(f.x,f.y,f.s,0,7);g.fill()}winTex.needsUpdate=true}
 
 // ---------- scene ----------
-let renderer,scene,camera,overlay,og,fireLight,twinkles=[],flames=[],chars=new Map(),floor,sparks=[],signs=[];
+const allSigns=[];let renderer,scene,camera,overlay,og,fireLight,twinkles=[],flames=[],chars=new Map(),floor,sparks=[],signs=[];
 const camTarget=new T3.Vector3(20,0,15);
 function init(canvas,ov){overlay=ov;og=ov.getContext("2d");
  renderer=new T3.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
@@ -115,7 +138,7 @@ function init(canvas,ov){overlay=ov;og=ov.getContext("2d");
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-26,right:26,top:20,bottom:-20,near:1,far:80});sun.shadow.bias=-.0008;sun.shadow.normalBias=.03;sun.shadow.radius=4;
  fireLight=new T3.PointLight("#ff9a4a",1.4,14,1.6);fireLight.position.set(3.5,1.4,4.8);scene.add(fireLight);
  const treeLight=new T3.PointLight("#ffd890",.9,12,1.8);treeLight.position.set(20,3,7);scene.add(treeLight);
- buildRoom();resize();new ResizeObserver(resize).observe(canvas)}
+ buildRoom();resize();if(document.fonts)document.fonts.ready.then(()=>{for(const s of allSigns){if(s.userData.table)s.userData.label=null;else{s.userData.label=null;updateSign(s,s.userData.text,false)}}});new ResizeObserver(resize).observe(canvas)}
 function resize(){const c=renderer.domElement,r=c.getBoundingClientRect();if(!r.width)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();
  const d=devicePixelRatio||1;overlay.width=r.width*d;overlay.height=r.height*d}
 function buildRoom(){
@@ -163,16 +186,16 @@ function buildRoom(){
   else{mesh(cyl(.14,.12,.28,14),M("#fffaf0",{r:.4}),x,1.47,0,bar);mesh(cyl(.12,.12,.02,14),M("#7a3a2a"),x,1.6,0,bar);mesh(G("handle",()=>new T3.TorusGeometry(.08,.025,6,10)),M("#fffaf0"),x+.17,1.48,0,bar)}}
  mesh(box(6,.1,.5),M("#8a5a35"),0,2.6,-.9,bar);mesh(box(6,.1,.5),M("#8a5a35"),0,3.5,-.9,bar);
  for(let i=0;i<9;i++){const c=["#7a1f2a","#2f6b45","#c98a3a"][i%3];mesh(cyl(.1,.1,.5,10),M(c,{r:.3}),-2.6+i*.65,2.9,-.9,bar);mesh(cyl(.1,.1,.4,10),M(["#c98a3a","#7a1f2a","#2f6b45"][i%3],{r:.3}),-2.5+i*.65,3.75,-.9,bar)}
- makeSign("热红酒吧",36,3.9,4.2);
+ makeSign("Mulled Wine Bar",36,3.9,4.2);
  // plants
  for(const[x,z]of[[1.2,6.2],[38.8,6.2],[1.2,24.6],[38.8,24.6]]){mesh(cyl(.45,.35,.8,14),M("#c8703a"),x,.4,z,scene);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;mesh(sph(.42,10,8),M("#3f8f55"),x+Math.cos(a)*.3,1.1+(i%2)*.25,z+Math.sin(a)*.3,scene)}mesh(sph(.12,8,6),M("#d8333a"),x,1.6,z+.3,scene)}
  // tables
  for(const t of TABLES)buildTable(t)}
 function makeSign(text,x,y,z,big){const c=document.createElement("canvas");c.width=512;c.height=128;const g=c.getContext("2d");
  g.fillStyle="#fff7e6";g.strokeStyle="#8a5a35";g.lineWidth=10;g.beginPath();g.roundRect(8,8,496,112,56);g.fill();g.stroke();
- g.fillStyle="#7a3a1a";g.font="64px 'ZCOOL KuaiLe','PingFang SC',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(text,256,68);
+ g.fillStyle="#7a3a1a";g.font="54px 'Fredoka','PingFang SC',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(text,256,68);
  const tex=new T3.CanvasTexture(c);tex.encoding=T3.sRGBEncoding;const s=new T3.Sprite(new T3.SpriteMaterial({map:tex,depthWrite:false}));s.scale.set(2.6,.65,1);s.position.set(x,y,z);scene.add(s);
- s.userData={c,g,text};return s}
+ s.userData={c,g,text};allSigns.push(s);return s}
 function buildTable(t){const g=new T3.Group();g.position.set(t.cx/PX,0,t.cy/PX);scene.add(g);
  mesh(rbox(6.2,.12,2.3,.1),M("#9a6238"),0,.78,0,g);for(const x of[-2.7,2.7])for(const z of[-.85,.85])mesh(cyl(.08,.08,.78,8),M("#7a4a2a"),x,.39,z,g);
  const cloth=mesh(rbox(6.4,.06,2.5,.12),M("#fffaf2",{r:.9}),0,.86,0,g);const runner=mesh(box(5.8,.02,.7),M("#c8323a",{r:.9}),0,.9,0,g);
@@ -213,7 +236,7 @@ function buildTable(t){const g=new T3.Group();g.position.set(t.cx/PX,0,t.cy/PX);
  const sign=makeSign(t.name,t.cx/PX,2.6,t.cy/PX-1.4);sign.userData.table=t;signs.push(sign)}
 function updateSign(s,label,mine){if(s.userData.label===label+mine)return;s.userData.label=label+mine;const{c,g}=s.userData;g.clearRect(0,0,512,128);
  g.fillStyle=mine?"#ffd34d":"#fff7e6";g.strokeStyle="#8a5a35";g.lineWidth=10;g.beginPath();g.roundRect(8,8,496,112,56);g.fill();g.stroke();
- g.fillStyle="#7a3a1a";g.font="58px 'ZCOOL KuaiLe','PingFang SC',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(label,256,68);s.material.map.needsUpdate=true}
+ g.fillStyle="#7a3a1a";g.font="48px 'Fredoka','PingFang SC',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(label,256,68);s.material.map.needsUpdate=true}
 
 // ---------- per frame ----------
 const tmpV=new T3.Vector3();let orbit=0,camPos=new T3.Vector3(20,14,30);
@@ -227,13 +250,13 @@ function frame(t,dt,st){
  for(const p of st.list){seen.add(p.uid);let c=chars.get(p.uid);const key=JSON.stringify(p.look);
   if(!c||c.userData.key!==key){if(c)scene.remove(c);c=makeChar(p.look);c.userData.key=key;c.userData.px=p.x;c.userData.py=p.y;scene.add(c);chars.set(p.uid,c)}
   const u=c.userData;const dx=p.x-u.px,dy=p.y-u.py;const sp=Math.hypot(dx,dy);
-  if(sp>.3){u.yaw=Math.atan2(dx,dy)}else if(p.me&&p.dirYaw!=null)u.yaw=p.dirYaw;
+  if(p.yaw!=null)u.yaw=p.yaw;else if(sp>.3)u.yaw=Math.atan2(dx,dy);
   u.px=p.x;u.py=p.y;c.position.set(p.x/PX,0,p.y/PX);
   let dyaw=u.yaw-c.rotation.y;dyaw=Math.atan2(Math.sin(dyaw),Math.cos(dyaw));c.rotation.y+=dyaw*Math.min(1,dt*12);
-  animChar(c,p.mv,dt,t)}
+  animChar(c,p.mv,dt,t,{sit:p.sit,act:p.act,actT:p.actT})}
  for(const[uid,c]of chars)if(!seen.has(uid)){scene.remove(c);chars.delete(uid)}
  // signs
- for(const s of signs){const tb=s.userData.table;const n=st.counts[tb.id]||0;updateSign(s,tb.name+(n?` · ${n}人`:""),st.myCh===tb.id)}
+ for(const s of signs){const tb=s.userData.table;const n=st.counts[tb.id]||0;updateSign(s,tb.name+(n?` · ${n}`:""),st.myCh===tb.id)}
  // sparks
  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.life-=dt;if(s.life<=0){scene.remove(s.m);sparks.splice(i,1);continue}s.v.y-=6*dt;s.m.position.addScaledVector(s.v,dt);s.m.rotation.x+=dt*5;s.m.scale.setScalar(Math.min(1,s.life))}
  // camera
@@ -243,12 +266,13 @@ function frame(t,dt,st){
  renderer.render(scene,camera);
  // overlay labels
  const W=overlay.width,H=overlay.height,d=devicePixelRatio||1;og.clearRect(0,0,W,H);if(!st.follow)return;
- const fs=Math.round(13*d);og.textAlign="center";og.textBaseline="middle";og.font=`600 ${fs}px system-ui,"PingFang SC",sans-serif`;
+ const fs=Math.round(13*d);og.textAlign="center";og.textBaseline="middle";og.font=`700 ${fs}px "Nunito",system-ui,"PingFang SC",sans-serif`;
  const items=[];for(const p of st.list){const c=chars.get(p.uid);if(!c)continue;tmpV.set(c.position.x,2.35,c.position.z).project(camera);if(tmpV.z>1)continue;items.push({p,x:(tmpV.x+1)/2*W,y:(1-tmpV.y)/2*H,z:tmpV.z})}
  items.sort((a,b)=>b.z-a.z);
- for(const{p,x,y}of items){const nm=p.me?p.name+" (我)":p.name;const w=og.measureText(nm).width+fs*1.1;
+ for(const{p,x,y}of items){const nm=p.me?p.name+" (me)":p.name;const w=og.measureText(nm).width+fs*1.1;
   og.fillStyle=p.me?"rgba(232,80,90,.92)":"rgba(255,250,240,.92)";og.beginPath();og.roundRect(x-w/2,y-fs*.75,w,fs*1.5,fs*.75);og.fill();og.fillStyle=p.me?"#fff":"#5a3a22";og.fillText(nm,x,y+1);
-  if(st.unopened[p.uid]){og.font=`${fs*1.2}px serif`;og.fillText("🎁",x+w/2+fs*.6,y-fs*.2+Math.sin(t/200)*2*d);og.font=`600 ${fs}px system-ui,"PingFang SC",sans-serif`}
+  if(p.emo){const k=Math.min(1,(p.actT||0)*4),bob=Math.sin(t/160)*3*d;og.font=`${fs*2.2*k}px serif`;og.fillText(p.emo,x,y-fs*(st.bubbles[p.uid]&&st.bubbles[p.uid].until>Date.now()?4.2:2.4)+bob);og.font=`700 ${fs}px "Nunito",system-ui,"PingFang SC",sans-serif`}
+  if(st.unopened[p.uid]){og.font=`${fs*1.2}px serif`;og.fillText("🎁",x+w/2+fs*.6,y-fs*.2+Math.sin(t/200)*2*d);og.font=`700 ${fs}px "Nunito",system-ui,"PingFang SC",sans-serif`}
   const b=st.bubbles[p.uid];if(b&&b.until>Date.now()){let tx=b.text;const max=fs*13;if(og.measureText(tx).width>max){while(tx.length&&og.measureText(tx+"…").width>max)tx=tx.slice(0,-1);tx+="…"}
    const bw=og.measureText(tx).width+fs*1.4,by=y-fs*2.3;og.fillStyle="#ffffff";og.shadowColor="rgba(0,0,0,.18)";og.shadowBlur=8*d;og.beginPath();og.roundRect(x-bw/2,by-fs*.9,bw,fs*1.8,fs*.9);og.fill();og.shadowBlur=0;
    og.beginPath();og.moveTo(x-6*d,by+fs*.85);og.lineTo(x+6*d,by+fs*.85);og.lineTo(x,by+fs*1.4);og.fill();og.fillStyle="#3b2a1e";og.fillText(tx,x,by+1)}}}
@@ -273,9 +297,10 @@ function preview(canvas){const r=new T3.WebGLRenderer({canvas,antialias:true,alp
  let ch=null,key="",yaw=0,last=performance.now();
  function loop(now){if(!canvas.isConnected||canvas.offsetParent===null){last=now;requestAnimationFrame(loop);return}const dt=Math.min(.05,(now-last)/1000);last=now;
   const rr=canvas.getBoundingClientRect();if(canvas.width!==Math.round(rr.width*r.getPixelRatio()))r.setSize(rr.width,rr.height,false);
-  if(ch){yaw+=dt*.8;ch.rotation.y=Math.sin(yaw)*.7;animChar(ch,false,dt,now)}r.render(s,cam);requestAnimationFrame(loop)}
+  if(ch){yaw+=dt*.8;ch.rotation.y=Math.sin(yaw)*.7;animChar(ch,false,dt,now,{})}r.render(s,cam);requestAnimationFrame(loop)}
  requestAnimationFrame(loop);
  return{set(look){const k=JSON.stringify(look);if(k===key)return;key=k;if(ch)s.remove(ch);ch=makeChar(look);s.add(ch)}}}
 
-window.W3={ROLES,SKIN,HAIRC,HAIRS,TABLES,SOLID,WW,WH,PX,init,frame,pick,burst,thumb,preview};
+const CHAIRS=[];TABLES.forEach(t=>{for(const side of[-1,1])for(let i=0;i<3;i++)CHAIRS.push({x:t.cx+(-2+i*2)*PX,y:t.cy+side*1.75*PX,yaw:side<0?0:Math.PI,side})});
+window.W3={CHAIRS,ROLES,SKIN,HAIRC,HAIRS,TABLES,SOLID,WW,WH,PX,init,frame,pick,burst,thumb,preview};
 })();

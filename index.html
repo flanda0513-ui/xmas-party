@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>圣诞派对小镇</title>
+<title>Christmas Party Town</title>
 <meta name="claude:search" content="A cozy 3D multiplayer Christmas party game. Players log in, create a chunky cute character with a profession, walk around a warm party hall with long tables set with cake, wine and desserts, chat with whoever sits at the same table and swap virtual gifts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--cream:#fffaf0;--cream2:#f6ecd8;--cocoa:#5a3a22;--soft:#9a7a5a;--coral:#ef5b5b;--coral2:#c9403f;--mint:#5fb98a;--butter:#ffd45e;--sky:#7cc4ec}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#2b1d18;color:var(--cocoa);font:16px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
-h1,h2,h3,.fun,button,#tabs{font-family:"ZCOOL KuaiLe","PingFang SC",system-ui,sans-serif;font-weight:400;margin:0}
+body{margin:0;background:#2b1d18;color:var(--cocoa);font:16px/1.5 "Nunito",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+h1,h2,h3,.fun,button,#tabs{font-family:"Fredoka","PingFang SC",system-ui,sans-serif;font-weight:600;margin:0}
 button,input,select,textarea{font-size:16px;color:inherit}
 button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 20px;background:var(--cream2);color:var(--cocoa);box-shadow:0 3px 0 #e0d0b0;transition:transform .12s}
 button:hover{transform:translateY(-1px)}
@@ -21,7 +21,7 @@ button.pri{background:var(--coral);color:#fff;box-shadow:0 4px 0 var(--coral2)}
 button.gold{background:var(--butter);box-shadow:0 4px 0 #d9a92c}
 button:disabled{opacity:.55;cursor:default;transform:none}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-input,textarea,select{background:#fff;border:2px solid var(--cream2);border-radius:16px;padding:10px 14px;width:100%;font-family:system-ui,"PingFang SC",sans-serif}
+input,textarea,select{background:#fff;border:2px solid var(--cream2);border-radius:16px;padding:10px 14px;width:100%;font-family:"Nunito",system-ui,"PingFang SC",sans-serif}
 textarea{resize:none}
 .panel{background:var(--cream);border-radius:26px;box-shadow:0 10px 30px rgba(40,20,10,.25)}
 #app{display:grid;grid-template-columns:minmax(0,1fr) 370px;height:100%}
@@ -40,7 +40,7 @@ body.login #side,body.login #hud,body.login #hint{display:none}
 .pane{flex:1;display:none;flex-direction:column;overflow:hidden}
 .pane.on{display:flex}
 #chatHead{padding:14px 18px 10px}
-#chatHead b{font-size:22px;font-weight:400;color:var(--coral2);font-family:"ZCOOL KuaiLe",sans-serif}
+#chatHead b{font-size:22px;font-weight:400;color:var(--coral2);font-family:"Fredoka",sans-serif}
 #chatWho{font-size:14px;color:var(--soft)}
 #log{flex:1;overflow-y:auto;padding:6px 14px 12px;display:flex;flex-direction:column;gap:10px}
 .msg{display:flex;gap:8px;align-items:flex-end}
@@ -80,7 +80,14 @@ img.av{width:40px;height:40px;border-radius:50%;background:#f3e3c3;flex:none;obj
 #hud{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 .chip{background:rgba(255,250,240,.92);border-radius:999px;padding:4px 12px;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
 #net.bad{background:#ffd8d0}
-#hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+#hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font-size:13px}
+#acts{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;background:rgba(255,250,240,.94);padding:6px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:calc(100% - 20px)}
+body.login #acts{display:none}
+#acts button{min-height:48px;padding:0 12px;background:transparent;box-shadow:none;display:flex;align-items:center;gap:6px;border-radius:999px}
+#acts button:hover{background:var(--cream2)}
+#acts span{font-size:24px;line-height:1}
+#acts em{font-style:normal;font-size:14px}
+@media(max-width:1300px){#hint{display:none}}@media(max-width:1100px){#acts em{display:none}}
 #toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:60;width:min(92vw,420px);pointer-events:none}
 .toast{pointer-events:auto;cursor:pointer;padding:12px 18px;font-size:16px;background:var(--cream);border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:drop .35s ease}
 @keyframes drop{from{transform:translateY(-12px);opacity:0}}
@@ -92,7 +99,7 @@ img.av{width:40px;height:40px;border-radius:50%;background:#f3e3c3;flex:none;obj
 #screen .card{position:relative;width:min(100%,520px)}
 #title{font-size:clamp(36px,6vw,54px);line-height:1.05;color:var(--coral2);text-align:center}
 #subtitle{text-align:center;color:var(--soft);margin:8px 0 12px}
-label{display:block;font-size:15px;color:var(--soft);margin:12px 0 6px;font-family:"ZCOOL KuaiLe",sans-serif}
+label{display:block;font-size:15px;color:var(--soft);margin:12px 0 6px;font-family:"Fredoka",sans-serif}
 .err{color:var(--coral2);font-size:15px;min-height:22px;margin-top:6px}
 .note{font-size:13px;color:var(--soft)}
 #creator{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:start}
@@ -113,71 +120,72 @@ label{display:block;font-size:15px;color:var(--soft);margin:12px 0 6px;font-fami
 <body class="login">
 <div id="app">
  <div id="stage">
-  <canvas id="cv" aria-label="派对大厅，点击地面走过去"></canvas><canvas id="ov"></canvas>
-  <div id="hud"><span class="chip" id="net">连接中…</span><span class="chip" id="cnt">在场 1 人</span><span class="chip" id="where">大厅</span></div>
-  <div id="hint" class="chip">点地面走路，或用方向键 / WASD · 走到桌边就能和同桌聊天</div>
+  <canvas id="cv" aria-label="Party hall, click the floor to walk"></canvas><canvas id="ov"></canvas>
+  <div id="hud"><span class="chip" id="net">Connecting…</span><span class="chip" id="cnt">1 here now</span><span class="chip" id="where">Lobby</span></div>
+  <div id="hint" class="chip">Click the floor or use arrow keys / WASD to walk · Walk up to a table to chat</div>
+  <div id="acts"></div>
  </div>
  <aside id="side">
   <div id="tabs" role="tablist">
-   <button role="tab" id="tb-chat" aria-selected="true" data-p="chat">聊天<span class="dot" id="dChat" hidden>•</span></button>
-   <button role="tab" id="tb-gift" aria-selected="false" data-p="gift">礼物<span class="dot" id="dGift" hidden></span></button>
-   <button role="tab" id="tb-ppl" aria-selected="false" data-p="ppl">同事</button>
+   <button role="tab" id="tb-chat" aria-selected="true" data-p="chat">Chat<span class="dot" id="dChat" hidden>•</span></button>
+   <button role="tab" id="tb-gift" aria-selected="false" data-p="gift">Gifts<span class="dot" id="dGift" hidden></span></button>
+   <button role="tab" id="tb-ppl" aria-selected="false" data-p="ppl">People</button>
   </div>
   <section class="pane panel on" id="p-chat">
-   <div id="chatHead"><b id="chatTitle">大厅</b><div id="chatWho"></div></div>
+   <div id="chatHead"><b id="chatTitle">Lobby</b><div id="chatWho"></div></div>
    <div id="log" aria-live="polite"></div>
-   <form id="chatForm"><input id="chatIn" maxlength="200" placeholder="说点什么…" autocomplete="off"><button class="pri" type="submit">发送</button></form>
+   <form id="chatForm"><input id="chatIn" maxlength="200" placeholder="Say something…" autocomplete="off"><button class="pri" type="submit">Send</button></form>
   </section>
   <section class="pane panel" id="p-gift"><div class="scroll">
-   <div class="sec"><h2>我收到的礼物</h2><div id="inbox"></div></div>
-   <div class="sec"><h2>送一份礼物</h2>
-    <label for="giftTo">送给谁</label><select id="giftTo"></select>
-    <label>选礼物</label><div class="grid" id="giftGrid"></div>
-    <label>包装纸</label><div class="row" id="wrapRow"></div>
-    <label for="giftMsg">贺卡留言</label><textarea id="giftMsg" rows="2" maxlength="80" placeholder="圣诞快乐！谢谢你今年的帮助～"></textarea>
-    <button class="gold" id="giftSend" style="margin-top:14px;width:100%">包好送出</button>
+   <div class="sec"><h2>My gifts</h2><div id="inbox"></div></div>
+   <div class="sec"><h2>Send a gift</h2>
+    <label for="giftTo">To</label><select id="giftTo"></select>
+    <label>Pick a gift</label><div class="grid" id="giftGrid"></div>
+    <label>Wrapping paper</label><div class="row" id="wrapRow"></div>
+    <label for="giftMsg">Card message</label><textarea id="giftMsg" rows="2" maxlength="80" placeholder="Merry Christmas! Thanks for all your help this year~"></textarea>
+    <button class="gold" id="giftSend" style="margin-top:14px;width:100%">Wrap it &amp; send</button>
    </div>
-   <div class="sec"><h2>礼物动态</h2><div id="feed"></div></div>
+   <div class="sec"><h2>Gift feed</h2><div id="feed"></div></div>
   </div></section>
   <section class="pane panel" id="p-ppl"><div class="scroll"><div id="ppl"></div>
-   <div class="row" style="margin-top:14px"><button id="editMe" style="flex:1">换个造型</button><button id="logout">退出登录</button></div></div></section>
+   <div class="row" style="margin-top:14px"><button id="editMe" style="flex:1">Change my look</button><button id="logout">Log out</button></div></div></section>
  </aside>
 </div>
 
 <div id="screen">
  <form class="card panel" id="loginForm">
-  <h1 id="title">圣诞派对小镇</h1>
-  <p id="subtitle">晚上 6 点聚餐前，先来派对大厅聊聊天、交换礼物</p>
-  <label for="em">Gmail 邮箱</label><input id="em" type="email" placeholder="yourname@gmail.com" autocomplete="username" required>
-  <label for="pw">密码</label><input id="pw" type="password" minlength="4" placeholder="第一次登录就是设置密码" autocomplete="current-password" required>
-  <p class="note">第一次用这个邮箱登录会自动注册。请设一个简单的派对密码，<b>不要用你的 Gmail 真实密码</b>。</p>
+  <h1 id="title">Christmas Party Town</h1>
+  <p id="subtitle">Before dinner at 6 PM, drop into the party hall to chat and swap gifts</p>
+  <label for="em">Gmail address</label><input id="em" type="email" placeholder="yourname@gmail.com" autocomplete="username" required>
+  <label for="pw">Password</label><input id="pw" type="password" minlength="4" placeholder="First login sets your password" autocomplete="current-password" required>
+  <p class="note">Your first login with an email signs you up. Pick a simple party password. <b>Do not use your real Gmail password.</b></p>
   <div class="err" id="loginErr"></div>
-  <button class="pri" type="submit" id="loginBtn" style="width:100%">登录 / 注册</button>
+  <button class="pri" type="submit" id="loginBtn" style="width:100%">Log in / Sign up</button>
  </form>
  <form class="card panel" id="createForm" hidden>
-  <h2>创建你的角色</h2>
+  <h2>Create your character</h2>
   <div id="creator">
    <canvas id="pv"></canvas>
    <div>
-    <label for="nm">名字</label><input id="nm" maxlength="12" placeholder="例如：小林" required>
-    <label>职业</label><div class="grid" id="roleGrid"></div>
+    <label for="nm">Name</label><input id="nm" maxlength="12" placeholder="e.g. Alex" required>
+    <label>Job</label><div class="grid" id="roleGrid"></div>
    </div>
   </div>
-  <label>肤色</label><div class="row" id="skinRow"></div>
-  <label>发型</label><div class="row" id="hairRow"></div>
-  <label>发色</label><div class="row" id="haircRow"></div>
+  <label>Skin tone</label><div class="row" id="skinRow"></div>
+  <label>Hairstyle</label><div class="row" id="hairRow"></div>
+  <label>Hair colour</label><div class="row" id="haircRow"></div>
   <div class="err" id="createErr"></div>
-  <button class="pri" type="submit" style="width:100%;margin-top:4px">进入派对大厅</button>
+  <button class="pri" type="submit" style="width:100%;margin-top:4px">Enter the party</button>
  </form>
 </div>
 
 <div class="modal" id="reveal" role="dialog" aria-modal="true"><div class="card panel" style="text-align:center">
  <div class="big" id="rvIc"></div><h2 id="rvTitle"></h2><p id="rvFrom"></p><p id="rvMsg" style="font-size:18px"></p>
- <div class="row" style="justify-content:center"><button class="gold" id="rvThanks">回赠一份</button><button id="rvClose">收下了</button></div>
+ <div class="row" style="justify-content:center"><button class="gold" id="rvThanks">Send one back</button><button id="rvClose">Thanks!</button></div>
 </div></div>
 <div class="modal" id="pcard" role="dialog" aria-modal="true"><div class="card panel">
  <div class="row"><img id="pcSp" alt="" style="width:96px;height:96px;border-radius:24px;background:#f3e3c3"><div><h2 id="pcName"></h2><div id="pcWhere" style="color:var(--soft)"></div></div></div>
- <div class="row" style="margin-top:16px"><button class="gold" id="pcGift">送 TA 礼物</button><button id="pcGo">走过去</button><button id="pcClose">关闭</button></div>
+ <div class="row" style="margin-top:16px"><button class="gold" id="pcGift">Send a gift</button><button id="pcGo">Walk over</button><button id="pcClose">Close</button></div>
 </div></div>
 <div id="toasts"></div>
 <script src="three.min.js"></script>
