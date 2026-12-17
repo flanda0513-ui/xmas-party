@@ -1,5 +1,14 @@
-# 圣诞派对小镇
+# Christmas Party Town
 
-多人在线的像素风圣诞派对：Gmail + 密码登录、创建职业角色、同桌聊天、互送礼物。
+A cozy 3D multiplayer Christmas party for the office, playable in any browser.
 
-纯静态页面，实时同步通过公共 MQTT 服务器（EMQX、HiveMQ）。
+- Log in with a Gmail address and a party password (first login signs you up)
+- Create a character: Santa, Teacher, Doctor, Nurse, Manager, Chef, Engineer or Elf
+- Walk around the party hall, sit at tables and chat with whoever is at your table
+- Actions and emotes: sit, cheers, shake hands, wave, happy, dance
+- Eat and drink the food on the tables (it runs out for everyone), order from Noel the waiter at the bar, ask him to refill tables
+- Send and unwrap virtual gifts
+- Shared jukebox with public-domain carols synthesized in the browser
+
+Static site (three.js r149, mqtt.js 5). Real-time sync goes through the public EMQX and HiveMQ MQTT brokers.
+Deploy with GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root.
