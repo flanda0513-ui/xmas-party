@@ -21,7 +21,7 @@ function save(){if(TESTU)return;try{localStorage.setItem(KEY,JSON.stringify({uid
 const me=()=>S.uid?S.players[S.uid]:null;
 const pname=uid=>S.players[uid]?.name||"Mystery guest";
 
-function cleanLook(l){l=l||{};return{role:ROLE_IDS.includes(l.role)?l.role:"teacher",skin:Math.max(0,Math.min(A.SKIN.length-1,num(l.skin)|0)),hair:Math.max(0,Math.min(A.HAIRS.length-1,num(l.hair)|0)),hairc:Math.max(0,Math.min(A.HAIRC.length-1,num(l.hairc)|0))}}
+function cleanLook(l){l=l||{};const av=(A.AVATARS||[]).includes(l.av)?l.av:undefined;return{...(av?{av}:{}),role:ROLE_IDS.includes(l.role)?l.role:"teacher",skin:Math.max(0,Math.min(A.SKIN.length-1,num(l.skin)|0)),hair:Math.max(0,Math.min(A.HAIRS.length-1,num(l.hair)|0)),hairc:Math.max(0,Math.min(A.HAIRC.length-1,num(l.hairc)|0))}}
 function cleanP(p){if(!p||typeof p!=="object")return null;const uid=str(p.uid,40);if(!uid)return null;return{uid,name:str(p.name,12)||"Mystery guest",look:cleanLook(p.look),ts:num(p.ts)}}
 function cleanM(m){if(!m||typeof m!=="object")return null;const id=str(m.id,40),ch=str(m.ch,10);if(!id||!(ch in CH))return null;const t=str(m.text,200).trim();if(!t)return null;return{id,ch,from:str(m.from,40),text:t,ts:num(m.ts,Date.now()),sys:!!m.sys}}
 function cleanG(g){if(!g||typeof g!=="object")return null;const id=str(g.id,40);if(!id)return null;return{id,from:str(g.from,40),to:str(g.to,40),item:Math.max(0,Math.min(GIFTS.length-1,num(g.item)|0)),wrap:Math.max(0,Math.min(WRAP.length-1,num(g.wrap)|0)),note:str(g.note,80),ts:num(g.ts,Date.now()),opened:!!g.opened,openedAt:num(g.openedAt)}}
@@ -75,12 +75,16 @@ if(TESTU){$("em").value=TESTU+"@test.local";$("pw").value="testroom";setTimeout(
 $("logout").onclick=()=>{S.uid=null;save();location.reload()};
 
 // ---------- character creator ----------
-let look={role:"teacher",skin:0,hair:0,hairc:0};let pvr=null;
+const AVS=A.AVATARS||[];let look={av:AVS.length?AVS[Math.floor(Math.random()*AVS.length)]:undefined,role:"teacher",skin:0,hair:0,hairc:0};let pvr=null;
+$("avRow").innerHTML=`<button type="button" class="avpick classic" data-av="" aria-label="Classic 3D character"><span>🧸</span><small>Classic</small></button>`+AVS.map(id=>`<button type="button" class="avpick" data-av="${id}" aria-label="Character ${id}"><img src="avatars/${id}_t.jpg" alt="" loading="lazy" width="56" height="56"></button>`).join("");
+$("avRow").onclick=e=>{const b=e.target.closest("[data-av]");if(!b)return;if(b.dataset.av)look.av=b.dataset.av;else delete look.av;syncCreator()};
 $("roleGrid").innerHTML=A.ROLES.map(r=>`<button type="button" class="pick" data-r="${r.id}"><img alt="" width="48" height="48">${r.name}</button>`).join("");
 $("skinRow").innerHTML=A.SKIN.map((c,i)=>`<button type="button" class="sw" data-i="${i}" style="background:${c}" aria-label="Skin tone ${i+1}"></button>`).join("");
 $("hairRow").innerHTML=A.HAIRS.map(h=>`<button type="button" class="chipbtn" data-i="${h.id}">${h.name}</button>`).join("");
 $("haircRow").innerHTML=A.HAIRC.map((c,i)=>`<button type="button" class="sw" data-i="${i}" style="background:${c}" aria-label="Hair colour ${i+1}"></button>`).join("");
-function syncCreator(){for(const b of $("roleGrid").children){b.setAttribute("aria-pressed",b.dataset.r===look.role);if(has3d)try{b.querySelector("img").src=A.thumb({...look,role:b.dataset.r})}catch(e){}}
+function syncCreator(){const cl={...look};delete cl.av;for(const b of $("roleGrid").children){b.setAttribute("aria-pressed",b.dataset.r===look.role);if(has3d)try{b.querySelector("img").src=A.thumb({...cl,role:b.dataset.r})}catch(e){}}
+ for(const b of $("avRow").children){const on=(b.dataset.av||undefined)===look.av;b.setAttribute("aria-pressed",on);if(on&&!syncCreator.done){syncCreator.done=1;setTimeout(()=>b.scrollIntoView({block:"nearest",inline:"center"}),50)}}
+ document.getElementById("createForm").classList.toggle("hasav",!!look.av);
  for(const b of $("skinRow").children)b.setAttribute("aria-pressed",+b.dataset.i===look.skin);
  for(const b of $("hairRow").children)b.setAttribute("aria-pressed",+b.dataset.i===look.hair);
  for(const b of $("haircRow").children)b.setAttribute("aria-pressed",+b.dataset.i===look.hairc);
