@@ -30,5 +30,23 @@ function play(i,epoch){if(!ensure())return;stop();if(i<0||i>=TRACKS.length)retur
  timer=setInterval(tick,120);tick()}
 function stop(){cur=-1;if(timer){clearInterval(timer);timer=null}}
 function setVol(v){vol=v;if(master)master.gain.value=v*.5}
-window.MUSIC={TRACKS,play,stop,setVol,unlock:ensure,get playing(){return cur}};
+// ---- sound effects (synthesised, no files) ----
+let sfxBus=null,sfxNoise=null,sfxVol=.8;
+function bus(){if(!ensure())return null;if(!sfxBus){sfxBus=ctx.createGain();sfxBus.gain.value=sfxVol;sfxBus.connect(ctx.destination);const n=ctx.sampleRate;sfxNoise=ctx.createBuffer(1,n,n);const d=sfxNoise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}return sfxBus}
+function tone(t,f0,f1,dur,type,g,dest){const o=ctx.createOscillator(),a=ctx.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.008);a.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(a);a.connect(dest||sfxBus);o.start(t);o.stop(t+dur+.05)}
+function noise(t,dur,fType,f0,f1,g,q){const s=ctx.createBufferSource();s.buffer=sfxNoise;const f=ctx.createBiquadFilter();f.type=fType;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dur);f.Q.value=q||1;const a=ctx.createGain();a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(f);f.connect(a);a.connect(sfxBus);s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
+const SFX={
+ splat(){const t=ctx.currentTime;noise(t,.32,"lowpass",2600,240,1.1,.8);noise(t+.015,.18,"bandpass",900,300,.7,2.5);tone(t,190,55,.28,"sine",.9);tone(t+.03,520,120,.12,"triangle",.25);
+  for(let i=0;i<4;i++)noise(t+.08+i*.045,.06,"bandpass",1600+Math.random()*1800,700,.22,6)},
+ whoosh(){const t=ctx.currentTime;noise(t,.3,"bandpass",500,2600,.35,1.4)},
+ miss(){const t=ctx.currentTime;noise(t,.14,"lowpass",1400,300,.4,.7);tone(t,140,90,.1,"sine",.3)},
+ gift(){const t=ctx.currentTime;[1318.5,1661.2,1975.5,2637].forEach((f,i)=>{tone(t+i*.055,f,0,.35,"triangle",.22);tone(t+i*.055,f*2,0,.18,"sine",.06)})},
+ bell(){const t=ctx.currentTime,b=1760+Math.random()*80;tone(t,b,0,.5,"sine",.32);tone(t,b*2.76,0,.25,"sine",.1);tone(t,b*5.4,0,.12,"sine",.05)},
+ tick(){const t=ctx.currentTime;tone(t,880,0,.09,"square",.08)},
+ go(){const t=ctx.currentTime;tone(t,523,0,.12,"square",.12);tone(t+.12,784,0,.12,"square",.12);tone(t+.24,1046,0,.35,"square",.14)},
+ cake(){const t=ctx.currentTime;tone(t,660,990,.12,"triangle",.18)},
+ win(){const t=ctx.currentTime;const n=[523.3,659.3,784,1046.5,784,1046.5];const d=[.12,.12,.12,.3,.12,.6];let k=t;n.forEach((f,i)=>{tone(k,f,0,d[i]+.25,"square",.1);tone(k,f/2,0,d[i]+.25,"triangle",.14);k+=d[i]});for(let i=0;i<8;i++)tone(k+i*.07,2000+i*180,0,.3,"sine",.05)},
+ hurt(){const t=ctx.currentTime;tone(t,420,160,.35,"sawtooth",.12);noise(t,.3,"lowpass",1800,200,.6,.8)}};
+function sfx(name){try{if(!bus())return;if(ctx.state==="suspended")ctx.resume();SFX[name]&&SFX[name]()}catch(e){}}
+window.MUSIC={TRACKS,play,stop,setVol,sfx,unlock:ensure,get playing(){return cur}};
 })();
