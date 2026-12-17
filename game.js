@@ -256,7 +256,7 @@ const TEAMS=[{n:"Red Reindeer",c:"#e8505a",e:"🦌"},{n:"Green Elves",c:"#3fa860
 window.PG_TEAMS=TEAMS;
 const PTS=[10,10,.25];
 const CFQ=location.hash==="#fast";
-const GAMES=[{id:"cake",n:"Cake Fight",e:"🎂",d:CFQ?20000:90000,how:"Each team gets its own zone in the Cake Arena. Grab cakes at your table at the back (hold up to 2), then tap a rival (or 🎯) to throw. Keep moving to dodge! 1 point per splat."},
+const GAMES=[{id:"cake",n:"Cake Fight",e:"🎂",d:CFQ?20000:90000,how:"Each team gets its own zone in the Cake Arena. Grab cakes at your table at the back (hold up to 2), then tap a rival (or 🎯, or F on a keyboard) to throw. Keep moving to dodge! 1 point per splat."},
  {id:"gift",n:"Gift Rush",e:"🎁",d:CFQ?20000:75000,how:"Presents pop up all over the hall. Walk over them to grab them. 1 point per present!"},
  {id:"bell",n:"Jingle Bell Tap",e:"🔔",d:CFQ?10000:30000,how:"Tap the big bell as fast as you can! Every ring scores for your team."}];
 const CF_JOIN=CFQ?15000:30000,PG_INTRO=CFQ?5000:8000,CF_FIGHT=GAMES.reduce((a,g)=>a+g.d+PG_INTRO,0),CF_SHOW=60000,CF_RANGE=190,GIFT_MAX=120;const giftN=()=>Math.max(24,Math.min(GIFT_MAX,cfJoiners().length*3));
@@ -307,6 +307,7 @@ function giftTick(){if(!inGame())return;const sg=pgSeg();if(sg.intro||GAMES[sg.i
 function bellTap(){if(!inGame())return;const sg=pgSeg();if(sg.intro||GAMES[sg.i].id!=="bell")return;const n=performance.now();if(n-bellLast<55)return;bellLast=n;my[2]++;pubMine(false);sfx("bell");const b=$("bellBtn");b.classList.remove("ring");void b.offsetWidth;b.classList.add("ring");$("bellN").textContent=my[2]}
 $("bellBtn").addEventListener("pointerdown",e=>{e.preventDefault();bellTap()});
 addEventListener("keydown",e=>{if(e.code==="Space"&&!e.target.matches("input,textarea,select")&&!$("bell").hidden){e.preventDefault();bellTap()}});
+addEventListener("keydown",e=>{if(e.code==="KeyF"&&!e.repeat&&!e.target.matches("input,textarea,select")&&inGame()){const sg=pgSeg();if(!sg.intro&&GAMES[sg.i].id==="cake"){e.preventDefault();cfThrowNearest()}}});
 function cfOpen(){renderCfModal();$("cfM").classList.add("on")}
 const gameList=()=>GAMES.map((g,i)=>`<div class="pgg"><span>${g.e}</span><div><b>${i+1}. ${g.n}</b><small>${g.how}</small></div></div>`).join("");
 function renderCfModal(){const ph=cfPhase();let h="";$("cfM").querySelector(".card").classList.add("pgdark");$("cfT").hidden=ph==="done";
@@ -325,6 +326,7 @@ function cfResultsHTML(){const{order,win,sc,size,per,T}=finalOrder();const ids=i
  +`<div class="pgames">${top.map(o=>`<span>${TEAMS[o.i].e} ${GAMES.map((g,gi)=>`${g.e}${sc[gi][o.i]}`).join(" ")}</span>`).join("<span>·</span>")}</div>`
  +order.slice(3).map((o,k)=>`<div class="prow"><span class="rk">${k+4}</span><span>${TEAMS[o.i].e} ${esc(TEAMS[o.i].n)}</span><span class="pav">${avs(o.i)}</span><span class="pts">${o.v}</span></div>`).join("")
  +(me_?`<div class="pyou">You: 🎂 ${me_[0]} splats · 🎁 ${me_[1]} presents · 🔔 ${me_[2]} rings</div>`:"")}
+function splash(t,sub){const d=document.createElement("div");d.className="splash";d.innerHTML=`<b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:""}`;($("stage")||document.body).appendChild(d);setTimeout(()=>d.remove(),1700)}
 function confetti(){let c=$("confetti");if(!c){c=document.createElement("canvas");c.id="confetti";document.body.appendChild(c)}const d=devicePixelRatio||1,W=c.width=innerWidth*d,H=c.height=innerHeight*d,x=c.getContext("2d");
  const cols=["#f3c95a","#ffe6a0","#e8505a","#3fa860","#3b8fd8","#ff8de0","#ffffff"];const P=Array.from({length:160},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14*d,vy:(-Math.random()*16-4)*d,r:Math.random()*6,vr:(Math.random()-.5)*.3,w:(5+Math.random()*6)*d,h:(8+Math.random()*8)*d,c:cols[Math.random()*cols.length|0]}));
  const t0=performance.now();(function f(now){const k=(now-t0)/1000;x.clearRect(0,0,W,H);for(const p of P){p.vy+=.45*d;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-Math.max(0,k-3.2)/1.3);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));x.restore()}if(k<4.5)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})(t0)}
@@ -353,8 +355,8 @@ setInterval(()=>{const ph=cfPhase();
  if(inGame()){const sg=pgSeg();if(sg.i===0&&!S.inArena)enterArena();if(sg.i>0&&S.inArena)leaveArena();
   if(!sg.intro&&sg.i===0&&S.inArena&&S.y<A.ARENA.y0+72&&cfAmmo<2&&Date.now()-cfReload>350){cfAmmo++;cfReload=Date.now();sfx("cake");toast(cfAmmo===2?"🍰🍰 Hands full! Go throw!":"🍰 Got a cake!",900)}
   if(!cfShown.has(cfG.id+"f")){cfShown.add(cfG.id+"f");const T=cfTeams(),t=TEAMS[T.map[S.uid]];$("cfM").classList.remove("on")}
-  if(!sg.intro&&!cfShown.has(cfG.id+"g"+sg.i)){cfShown.add(cfG.id+"g"+sg.i);toast(`${GAMES[sg.i].e} ${GAMES[sg.i].n}: GO!`,2000);sfx("go")}
-  if(sg.i>0&&!cfShown.has(cfG.id+"w"+(sg.i-1))){cfShown.add(cfG.id+"w"+(sg.i-1));const{sc}=cfScores();const row=sc[sg.i-1],b=Math.max(...row),w=row.map((v,i)=>v===b?i:-1).filter(i=>i>=0);toast(`${GAMES[sg.i-1].e} ${GAMES[sg.i-1].n}: ${w.length>1?"tie!":TEAMS[w[0]].e+" "+TEAMS[w[0]].n+" scored the most!"}`,4000)}}
+  if(!sg.intro&&!cfShown.has(cfG.id+"g"+sg.i)){cfShown.add(cfG.id+"g"+sg.i);splash("GO!",`${GAMES[sg.i].e} ${GAMES[sg.i].n}`);sfx("go")}
+  if(sg.i>0&&!cfShown.has(cfG.id+"w"+(sg.i-1))){cfShown.add(cfG.id+"w"+(sg.i-1));splash("TIME'S UP!",`${GAMES[sg.i-1].e} ${GAMES[sg.i-1].n}`);const{sc}=cfScores();const row=sc[sg.i-1],b=Math.max(...row),w=row.map((v,i)=>v===b?i:-1).filter(i=>i>=0);toast(`${GAMES[sg.i-1].e} ${GAMES[sg.i-1].n}: ${w.length>1?"tie!":TEAMS[w[0]].e+" "+TEAMS[w[0]].n+" scored the most!"}`,4000)}}
  if(S.inArena&&!inGame())leaveArena();if(!cakeOn())S.watch=false;
  if(has3d&&ph==="fight")try{A.setArena(cfTeams().n,TEAMS.map(t=>t.c))}catch(e){}
  if(ph==="fight"&&cfJoiners().length<2&&!cfShown.has(cfG.id+"x")&&Date.now()>cfG.t0+3000&&synced&&performance.now()>15000){cfShown.add(cfG.id+"x");if(cfJ[S.uid]?.g===cfG.id)toast("Not enough players joined the Party Games. Try again with a friend!",4000);cfG.t1=Date.now()-CF_SHOW-1;cfG.ts=Date.now();pub("pg/game",cfG,true)}

@@ -47,6 +47,6 @@ const SFX={
  cake(){const t=ctx.currentTime;tone(t,660,990,.12,"triangle",.18)},
  win(){const t=ctx.currentTime;const n=[523.3,659.3,784,1046.5,784,1046.5];const d=[.12,.12,.12,.3,.12,.6];let k=t;n.forEach((f,i)=>{tone(k,f,0,d[i]+.25,"square",.1);tone(k,f/2,0,d[i]+.25,"triangle",.14);k+=d[i]});for(let i=0;i<8;i++)tone(k+i*.07,2000+i*180,0,.3,"sine",.05)},
  hurt(){const t=ctx.currentTime;tone(t,420,160,.35,"sawtooth",.12);noise(t,.3,"lowpass",1800,200,.6,.8)}};
-function sfx(name){try{if(!bus())return;if(ctx.state==="suspended")ctx.resume();SFX[name]&&SFX[name]()}catch(e){}}
+function sfx(name){try{if(!bus())return;if(ctx.state==="suspended")ctx.resume();SFX[name]&&SFX[name]()}catch(e){console.log("SFXERR",name,e.message)}}
 window.MUSIC={TRACKS,play,stop,setVol,sfx,unlock:ensure,get playing(){return cur}};
 })();

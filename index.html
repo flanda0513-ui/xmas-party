@@ -257,7 +257,7 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
 #bellN{font-family:"Fredoka",sans-serif;font-size:30px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5)}
 #bell .bt{color:#fff;font-weight:700;text-shadow:0 2px 6px rgba(0,0,0,.5)}
 .pgg{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border-radius:16px;padding:8px 12px;margin:6px 0}
-.pgg>span{font-size:30px}.pgg small{display:block;color:var(--soft);font-size:13px;line-height:1.3}
+.pgg>span{font-size:30px;flex:none;width:40px;text-align:center}.pgg small{display:block;color:var(--soft);font-size:13px;line-height:1.3}
 .pgsub{font-size:13px;color:var(--soft);text-align:left;margin:-2px 6px 6px}
 @media(max-height:520px) and (orientation:landscape){#pgIntro{top:54%;width:min(420px,calc(100% - var(--sw) - 40px))}#pgIntro p{font-size:13px;line-height:1.35}#pgIntro .pgc{font-size:26px}#pgIntro .pge{font-size:30px!important}#bellBtn{width:120px;height:120px;font-size:66px}#pgIntro{left:calc((100% - var(--sw)) / 2);padding:10px 16px}#pgIntro .pge{font-size:40px}#pgIntro h2{font-size:22px}#bell{left:calc((100% - var(--sw)) / 2)}}
 
@@ -299,7 +299,7 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
 /* results / modal in party-games mode */
 #cfM .card.pgdark{background:radial-gradient(120% 70% at 50% 0%,#7e1a36 0%,#3d0d24 50%,#1c0717 100%);color:#fff3dc;border:2px solid var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 50px rgba(243,201,90,.12)}
 #cfM .card.pgdark h2{color:var(--gold2)}
-#cfM .card.pgdark .pgsub,#cfM .card.pgdark p{color:#f2dccb}
+#cfM .card.pgdark .pgsub,#cfM .card.pgdark p{color:#f2dccb!important}
 #cfM .card.pgdark .pgg{background:rgba(255,255,255,.08);border:1px solid rgba(243,201,90,.35);color:#fff3dc}
 #cfM .card.pgdark .pgg small{color:#e8cdb8}
 #cfM .card.pgdark button.pri{background:linear-gradient(180deg,#fff1b8,#f3c95a);color:#4a1408;box-shadow:inset 0 -4px 0 rgba(150,90,10,.35),0 6px 16px rgba(0,0,0,.3)}
@@ -322,6 +322,10 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
 .prow .rk{font-family:"Fredoka",sans-serif;font-weight:700;color:var(--gold2);width:22px}
 .prow .pts{margin-left:auto;font-family:"Fredoka",sans-serif;font-weight:700;color:var(--gold2);font-size:18px}
 .pyou{margin-top:8px;padding:8px 12px;border-radius:12px;background:rgba(243,201,90,.14);border:1px dashed rgba(243,201,90,.6);color:#ffe6a0;font-size:14px}
+.splash{position:absolute;left:50%;top:44%;z-index:8;pointer-events:none;text-align:center;transform:translate(-50%,-50%);animation:splashIn 1.7s cubic-bezier(.2,1.4,.4,1) forwards}
+.splash b{display:block;font-family:"Fredoka",sans-serif;font-size:clamp(54px,11vw,120px);line-height:1;letter-spacing:.02em;background:linear-gradient(180deg,#fff9d8,#ffd45e 50%,#e8901e);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px #6e1630;paint-order:stroke fill;filter:drop-shadow(0 6px 0 #3d0d24) drop-shadow(0 0 28px rgba(255,200,90,.7))}
+.splash small{display:inline-block;margin-top:6px;font-family:"Fredoka",sans-serif;font-size:18px;color:#fff3dc;background:rgba(42,12,30,.8);border:1.5px solid rgba(243,201,90,.8);padding:4px 14px;border-radius:999px}
+@keyframes splashIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(2deg)}28%{transform:translate(-50%,-50%) scale(1) rotate(0)}78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1.15)}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
 @media(max-height:520px) and (orientation:landscape){.trophy{font-size:40px}.pod-win{font-size:24px}.pcol.r1 .pblock{height:62px}.pcol.r2 .pblock{height:46px}.pcol.r3 .pblock{height:34px}.pblock{font-size:22px}.pav img{width:28px;height:28px}.pcol.r1 .pav img{width:34px;height:34px}.podium{margin:6px 0 4px}#pgIntro h2{font-size:24px}#pgIntro .pgc{width:44px;height:44px;font-size:22px}#bellN{font-size:30px}}
 </style>
@@ -423,7 +427,7 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
 <script src="three.min.js"></script>
 <script src="mqtt.min.js"></script>
 <script src="music.js?v=6"></script>
-<script src="world3d.js?v=19"></script>
-<script src="game.js?v=19"></script>
+<script src="world3d.js?v=20"></script>
+<script src="game.js?v=20"></script>
 </body>
 </html>
