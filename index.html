@@ -253,6 +253,13 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
 .pgg>span{font-size:30px}.pgg small{display:block;color:var(--soft);font-size:13px;line-height:1.3}
 .pgsub{font-size:13px;color:var(--soft);text-align:left;margin:-2px 6px 6px}
 @media(max-height:520px) and (orientation:landscape){#pgIntro{top:54%;width:min(420px,calc(100% - var(--sw) - 40px))}#pgIntro p{font-size:13px;line-height:1.35}#pgIntro .pgc{font-size:26px}#pgIntro .pge{font-size:30px!important}#bellBtn{width:120px;height:120px;font-size:66px}#pgIntro{left:calc((100% - var(--sw)) / 2);padding:10px 16px}#pgIntro .pge{font-size:40px}#pgIntro h2{font-size:22px}#bell{left:calc((100% - var(--sw)) / 2)}}
+
+#scrView{background:#111;border-radius:16px;overflow:hidden;aspect-ratio:16/9;margin:0 auto;width:min(100%,calc(50dvh * 16 / 9));display:flex;align-items:center;justify-content:center}
+#scrView:empty{display:none}
+#scrBig,#scrMe{width:100%;height:100%;object-fit:contain;display:block}
+#scrBig[hidden],#scrMe[hidden]{display:none}
+#scrM .card{width:min(100%,560px)}
+#scrMe{transform:scaleX(-1)}
 </style>
 </head>
 <body class="login">
@@ -341,11 +348,17 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
  <h2 id="cfT">🎉 Party Games</h2><div id="cfB"></div>
  <button id="cfX" style="margin-top:14px;width:100%">Close</button>
 </div></div>
+<div class="modal" id="scrM" role="dialog" aria-modal="true" aria-labelledby="scrT"><div class="card panel" style="text-align:center">
+ <h2 id="scrT">📺 Party Screen</h2><p id="scrS" style="color:var(--soft);margin:4px 0 10px"></p>
+ <div id="scrView"><img id="scrBig" alt="Live camera on the party screen" hidden><video id="scrMe" playsinline muted autoplay hidden></video></div>
+ <div class="row" style="justify-content:center;margin-top:12px"><button class="pri" id="scrGo">Share my camera</button><button id="scrFlip" hidden>Flip camera</button><button id="scrStop" hidden>Stop sharing</button><button id="scrX">Close</button></div>
+ <p style="color:var(--soft);font-size:13px;margin-top:8px">Video only, no sound. Everyone in the party sees it on the big screen next to the tree.</p>
+</div></div>
 <div id="toasts"></div>
 <script src="three.min.js"></script>
 <script src="mqtt.min.js"></script>
 <script src="music.js?v=5"></script>
-<script src="world3d.js?v=14"></script>
-<script src="game.js?v=14"></script>
+<script src="world3d.js?v=15"></script>
+<script src="game.js?v=15"></script>
 </body>
 </html>

@@ -39,7 +39,7 @@ function startNet(){
   c.on("message",(topic,payload)=>{let d;try{d=JSON.parse(new TextDecoder().decode(payload))}catch(e){return}onNet(topic.slice(NS.length+1),d)})}
  setTimeout(()=>{if(!synced){synced=true;loginReady()}},9000);
  netStatus()}
-function onNet(t,d){const k=t.split("/")[0];if(k==="pg"){cfNet(t,d);return}if(k==="cf")return;
+function onNet(t,d){const k=t.split("/")[0];if(k==="pg"){cfNet(t,d);return}if(k==="scr"){scrNet(t,d);return}if(k==="cf")return;
  if(k==="acct"){const eh=str(t.split("/")[1],40);if(eh&&d&&typeof d.h==="string"){const o=S.accts[eh];if(!o||num(d.ts)<num(o.ts)||!o.h)S.accts[eh]={h:d.h.slice(0,100),ts:num(d.ts)}}return}
  if(k==="player"){const p=cleanP(d);if(!p)return;const o=S.players[p.uid];if(o&&o.ts>=p.ts)return;S.players[p.uid]=p;dirty.people=dirty.gifts=dirty.chat=1;return}
  if(k==="pos"){const uid=str(t.split("/")[1],40);if(!uid||uid===S.uid||!d)return;const p=S.pos[uid]||(S.pos[uid]={x:num(d.x),y:num(d.y),dx:num(d.x),dy:num(d.y)});
@@ -104,7 +104,7 @@ addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select"))retu
 addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
 addEventListener("blur",()=>{for(const k in keys)keys[k]=0});
 cv.addEventListener("pointerdown",e=>{if(!has3d||!me()||$("screen").style.display!=="none")return;const h=A.pick(e.clientX,e.clientY);if(!h)return;
- if(h.kind==="music"){openMusic();return}if(h.kind==="char"&&h.uid==="npc-waiter"){if(nearBar())openOrder();else{S.tx=36*T;S.ty=7.3*T;toast("Walking to the bar… 🛎️")}return}if(h.kind==="char"&&h.uid!==S.uid){if(cfThrowAt(h.uid))return;openCard(h.uid);return}if(h.kind==="floor"){S.tx=h.x;S.ty=h.y;tapFx=1}});
+ if(h.kind==="music"){openMusic();return}if(h.kind==="screen"){openScreen();return}if(h.kind==="char"&&h.uid==="npc-waiter"){if(nearBar())openOrder();else{S.tx=36*T;S.ty=7.3*T;toast("Walking to the bar… 🛎️")}return}if(h.kind==="char"&&h.uid!==S.uid){if(cfThrowAt(h.uid))return;openCard(h.uid);return}if(h.kind==="floor"){S.tx=h.x;S.ty=h.y;tapFx=1}});
 let tapFx=0;
 const ACTS={sit:{e:"🪑",l:"Sit"},cheers:{e:"🥂",l:"Cheers",d:2.8},handshake:{e:"🤝",l:"Shake",d:2.8},wave:{e:"👋",l:"Wave",d:2.4},happy:{e:"😄",l:"Happy",d:3},dance:{e:"🎵",l:"Dance",d:4.5},gift:{e:"🎁",l:"Gift",d:2.8},eat:{e:"😋",l:"Eat",d:4.2},serve:{e:"🛎️",l:"Serve",d:2.6}};
 const ITEMS={cake:{n:"Christmas cake",e:"🍰"},cupcake:{n:"Cupcake",e:"🧁"},cookie:{n:"Cookie",e:"🍪"},roast:{n:"Roast turkey",e:"🍗"},juice:{n:"Orange juice",e:"🧃"},wine:{n:"Red wine",e:"🍷"},
@@ -348,6 +348,31 @@ setInterval(()=>{const ph=cfPhase();
  if(ph==="done"&&cfAnn!==cfG.id){cfAnn=cfG.id;pubMine(true);if(cfTeamOf(S.uid)!=null){setTimeout(()=>{cfOpen();burst(S.x,S.y-20)},1500)}
   if(cfG.by===S.uid&&Object.keys(cfTeams().map).length>=2)setTimeout(()=>{const{order,win,T}=finalOrder();const mem=i=>Object.keys(T.map).filter(u=>T.map[u]===i).map(u=>pname(u)).join(", ");sysMsg("lobby",(`🏆 Party Games: ${win.length>1?"it's a tie!":TEAMS[win[0].i].n+" win! Congrats "+mem(win[0].i)} `+order.slice(0,4).map(x=>`${TEAMS[x.i].e}${x.v}`).join(" ")).slice(0,200))},3000)}
  if($("cfM").classList.contains("on")&&(ph==="join"||ph==="fight"))renderCfModal();renderCf()},300);
+
+
+// ---------- party screen: share your camera ----------
+let scrState={by:"",on:0,ts:0},scrLast={by:"",at:0,img:""},myCam=null,camTimer=null,camFacing="user";const camCv=document.createElement("canvas");camCv.width=320;camCv.height=180;
+function scrNet(t,d){const k=t.split("/")[1];if(!d||typeof d!=="object")return;
+ if(k==="s"){const ts=num(d.ts);if(ts<=scrState.ts)return;scrState={by:str(d.by,40),on:d.on?1:0,ts};if(scrState.on&&scrState.by!==S.uid&&myCam)stopCam(true);if(scrState.on&&scrState.by!==S.uid&&Date.now()-ts<10000)toast(`📺 ${pname(scrState.by)} is live on the Party Screen!`,3500,openScreen);renderScr();return}
+ if(k==="f"){if(str(d.by,40)===S.uid)return;const img=str(d.img,90000);if(!img.startsWith("data:image/jpeg;base64,"))return;const by=str(d.by,40);if(scrState.on&&by!==scrState.by)return;const was=scrIsLive();scrLast={by,at:Date.now(),img};if(!was)renderScr();A.setScreen&&has3d&&A.setScreen(img,pname(by));if($("scrM").classList.contains("on")&&by!==S.uid){$("scrBig").src=img;$("scrBig").hidden=false}}}
+function scrIsLive(){return scrState.on&&Date.now()-scrLast.at<6000}
+async function startCam(){if(!me())return;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("This browser can't share a camera. Try Safari or Chrome.",3500);return}
+ try{myCam=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing,width:{ideal:640},height:{ideal:360}},audio:false})}catch(e){toast("Camera not allowed. Check your browser's camera permission.",4000);myCam=null;return}
+ const v=$("scrMe");v.srcObject=myCam;v.hidden=false;$("scrBig").hidden=true;try{await v.play()}catch(e){}
+ scrState={by:S.uid,on:1,ts:Date.now()};pub("scr/s",scrState,true);sysMsg("lobby",`${me().name} is live on the 📺 Party Screen`);
+ clearInterval(camTimer);camTimer=setInterval(sendFrame,320);renderScr()}
+function sendFrame(){const v=$("scrMe");if(!myCam||!v.videoWidth)return;const g=camCv.getContext("2d");const r=Math.max(320/v.videoWidth,180/v.videoHeight),w=v.videoWidth*r,h=v.videoHeight*r;
+ g.save();if(camFacing==="user"){g.translate(320,0);g.scale(-1,1)}g.drawImage(v,(320-w)/2,(180-h)/2,w,h);g.restore();const img=camCv.toDataURL("image/jpeg",.55);
+ pub("scr/f",{by:S.uid,ts:Date.now(),img},false);scrLast={by:S.uid,at:Date.now(),img};if(has3d)A.setScreen(img,pname(S.uid)+" (you)")}
+function stopCam(silent){clearInterval(camTimer);camTimer=null;if(myCam){for(const t of myCam.getTracks())t.stop();myCam=null}$("scrMe").hidden=true;$("scrMe").srcObject=null;
+ if(!silent&&scrState.by===S.uid){scrState={by:S.uid,on:0,ts:Date.now()};pub("scr/s",scrState,true);if(has3d)A.setScreen(null)}renderScr()}
+function openScreen(){renderScr();if(scrIsLive()&&scrLast.by!==S.uid){$("scrBig").src=scrLast.img;$("scrBig").hidden=false}$("scrM").classList.add("on")}
+function renderScr(){const mine=!!myCam,live=scrIsLive();$("scrS").textContent=mine?"You're live! Everyone can see your camera.":live?`${pname(scrState.by)} is sharing their camera right now.`:"Nobody is on the screen. Share your camera with the whole party!";
+ $("scrGo").hidden=mine;$("scrGo").textContent=live&&!mine?"Take over the screen":"Share my camera";$("scrStop").hidden=!mine;$("scrFlip").hidden=!mine;if(!mine&&!live)$("scrBig").hidden=true}
+$("scrGo").onclick=startCam;$("scrStop").onclick=()=>stopCam(false);$("scrX").onclick=()=>$("scrM").classList.remove("on");
+$("scrFlip").onclick=async()=>{camFacing=camFacing==="user"?"environment":"user";$("scrMe").style.transform=camFacing==="user"?"scaleX(-1)":"none";if(myCam){for(const t of myCam.getTracks())t.stop();try{myCam=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing,width:{ideal:640},height:{ideal:360}},audio:false});$("scrMe").srcObject=myCam;await $("scrMe").play()}catch(e){stopCam(false)}}};
+setInterval(()=>{if(!scrIsLive()&&scrLast.at&&Date.now()-scrLast.at>6000&&!myCam){scrLast.at=0;if(has3d)A.setScreen(null);$("scrBig").hidden=true;if($("scrM").classList.contains("on"))renderScr()}},1000);
+addEventListener("pagehide",()=>{if(myCam)stopCam(false)});
 
 // ---------- music ----------
 let musicState={tr:-1,ts:0,by:""};let myVol=.6;try{myVol=+(localStorage.getItem("xp-vol")??.6)}catch(e){}
