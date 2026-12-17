@@ -26,7 +26,7 @@ function cleanM(m){if(!m||typeof m!=="object")return null;const id=str(m.id,40),
 function cleanG(g){if(!g||typeof g!=="object")return null;const id=str(g.id,40);if(!id)return null;return{id,from:str(g.from,40),to:str(g.to,40),item:Math.max(0,Math.min(GIFTS.length-1,num(g.item)|0)),wrap:Math.max(0,Math.min(WRAP.length-1,num(g.wrap)|0)),note:str(g.note,80),ts:num(g.ts,Date.now()),opened:!!g.opened,openedAt:num(g.openedAt)}}
 
 // ---------- network (two public MQTT brokers, de-duplicated) ----------
-const clients=[];let anyUp=false,synced=false,firstUp=0;
+const clients=[];let anyUp=false,synced=false,firstUp=0,fails=0;
 function netStatus(){const up=clients.filter(c=>c.connected).length;$("net").textContent=up?`已连线 ✓`:"连接服务器中…";$("net").classList.toggle("bad",!up);anyUp=up>0}
 function pub(sub,obj,retain){const s=JSON.stringify(obj);for(const c of clients)if(c.connected)c.publish(NS+"/"+sub,s,{qos:0,retain:!!retain})}
 function startNet(){
@@ -34,7 +34,7 @@ function startNet(){
  for(const url of BROKERS){let c;try{c=mqtt.connect(url,{clientId:"xp_"+rid(),clean:true,reconnectPeriod:4000,connectTimeout:10000,keepalive:30})}catch(e){continue}
   clients.push(c);
   c.on("connect",()=>{c.subscribe(NS+"/#",{qos:0});if(!firstUp){firstUp=Date.now();setTimeout(()=>{synced=true;loginReady()},2500)}netStatus();if(S.uid&&me()){pub("player/"+S.uid,me(),true);sendPos(true)}});
-  c.on("close",netStatus);c.on("offline",netStatus);c.on("error",()=>{});
+  c.on("close",()=>{netStatus();if(!firstUp&&++fails>=BROKERS.length&&!synced){synced=true;loginReady();$("net").textContent="离线预览"}});c.on("offline",netStatus);c.on("error",()=>{});
   c.on("message",(topic,payload)=>{let d;try{d=JSON.parse(new TextDecoder().decode(payload))}catch(e){return}onNet(topic.slice(NS.length+1),d)})}
  setTimeout(()=>{if(!synced){synced=true;loginReady()}},9000);
  netStatus()}
