@@ -354,7 +354,7 @@ function frame(t,dt,st){
   const k=f.k;f.m.position.set((f.x0+(f.x1-f.x0)*k)/PX,1.5+Math.sin(k*Math.PI)*2.2-(f.hit?0:k*1.2),(f.y0+(f.y1-f.y0)*k)/PX);f.m.rotation.x+=dt*9;f.m.rotation.z+=dt*5}
  // camera
  const inA=st.follow&&st.follow.y>ARENA.y0-40;
- if(st.follow){if(inA)tmpV.set((ARENA.x0+ARENA.w/2)/PX,0,(ARENA.y0+ARENA.h*.36)/PX);else tmpV.set(Math.max(8,Math.min(32,st.follow.x/PX)),0,Math.max(9,Math.min(21,st.follow.y/PX)));
+ if(st.follow){if(inA)tmpV.set((ARENA.x0+ARENA.w/2)/PX,0,(ARENA.y0+ARENA.h*.36)/PX);else tmpV.set(Math.max(6,Math.min(34,st.follow.x/PX)),0,Math.max(9,Math.min(21,st.follow.y/PX)));
   const snap=camTarget.distanceTo(tmpV)>12;if(snap)camTarget.copy(tmpV);else camTarget.lerp(tmpV,Math.min(1,dt*4));
   const a=camera.aspect;let dist=(a<.8?19:a<1.3?17:15.5)*(inA?1:.84);if(inA){const hf=Math.atan(Math.tan(18*Math.PI/180)*a);dist=Math.max(dist*.9,(ARENA.w/PX/2+2.5)/Math.tan(hf)/1.23,(ARENA.h/PX)*1.05)}scene.fog.near=inA?dist*1.3:30;scene.fog.far=inA?dist*1.3+50:60;const want=tmpV.set(camTarget.x,camTarget.y+dist*.78,camTarget.z+dist*.95);if(snap)camPos.copy(want);else camPos.lerp(want,Math.min(1,dt*3));camera.position.copy(camPos);camera.lookAt(camTarget.x,.6,camTarget.z-.5)}
  else{orbit+=dt*.07;camPos.set(20+Math.sin(orbit)*7,17,31+Math.cos(orbit)*2);camera.position.copy(camPos);camera.lookAt(20,0,11)}
@@ -483,7 +483,7 @@ function buildEntrance(){
  eggGrp=new T3.Group();eggGrp.position.set(2.5,0,17.9);scene.add(eggGrp);
  mesh(cyl(.55,.65,.9,20),M("#7a1424",{r:.6}),0,.45,0,eggGrp);mesh(cyl(.6,.6,.08,20),gold,0,.92,0,eggGrp);mesh(cyl(.68,.68,.08,20),gold,0,.04,0,eggGrp);
  mesh(cyl(.35,.42,.12,18),M("#d81e32",{r:.5}),0,1.02,0,eggGrp);
- eggMesh=mesh(sph(.42,28,20),new T3.MeshStandardMaterial({color:"#f6c443",metalness:.85,roughness:.22,emissive:"#7a4a08",emissiveIntensity:.35}),0,1.55,0,eggGrp);eggMesh.scale.set(1,1.3,1);
+ eggMesh=mesh(sph(.42,28,20),new T3.MeshStandardMaterial({color:"#ffd055",metalness:.35,roughness:.28,emissive:"#b07812",emissiveIntensity:.6}),0,1.55,0,eggGrp);eggMesh.scale.set(1,1.3,1);
  const gl=new T3.Sprite(new T3.SpriteMaterial({map:giftGlow(),color:"#ffd56a",transparent:true,opacity:.55,blending:T3.AdditiveBlending,depthWrite:false}));gl.scale.setScalar(2.4);gl.position.y=1.55;eggGrp.add(gl);eggGrp.userData.glow=gl;
  const es=mesh(new T3.PlaneGeometry(1.4,.7),new T3.MeshBasicMaterial({map:signTex("🥚 SMASH ME","Golden Egg Blessing"),transparent:true,toneMapped:false}),0,2.6,.0,eggGrp);es.castShadow=false;eggGrp.userData.sign=es}
 function entranceTick(t){if(!eggGrp)return;eggMesh.rotation.y=t/900;eggMesh.position.y=1.55+Math.sin(t/500)*.05;eggGrp.userData.glow.material.opacity=.45+.2*Math.sin(t/300);

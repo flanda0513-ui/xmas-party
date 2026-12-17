@@ -389,6 +389,16 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
 .photocard{width:min(760px,100%)}#photoImg{display:block;width:100%;border-radius:12px;border:3px solid #f3c95a;margin:6px 0}
 @media(max-height:520px) and (orientation:landscape){#eggArt svg{width:min(150px,32vh)}#eggMsg{font-size:17px}.bless{padding:10px 14px}#sigPad{height:110px}#eggHint{font-size:16px}}
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 95% at 50% 45%,rgba(0,0,0,0) 55%,rgba(20,6,10,.42) 100%),linear-gradient(180deg,rgba(255,190,120,.06),rgba(0,0,0,0) 40%)}
+.card.pgdark label{color:#ffe6a0}.card.pgdark .note,.card.pgdark [style*="var(--soft)"]{color:#e8cdb8!important}.card.pgdark .note b{color:#fff}
+.card.pgdark #title{background:linear-gradient(180deg,#fff7d0,#f3c95a 55%,#d98a20);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(40,6,16,.9))}
+.card.pgdark #subtitle{color:#f2dccb}.card.pgdark h2{color:var(--gold2)}
+.card.pgdark #pv{background:radial-gradient(circle at 50% 35%,#7e1a36,#2a0c1e)}
+.card.pgdark button.pri,.card.pgdark .pri{background:linear-gradient(180deg,#fff1b8,#f3c95a);color:#4a1408;box-shadow:inset 0 -4px 0 rgba(150,90,10,.35),0 6px 16px rgba(0,0,0,.25)}
+.card.pgdark .track{background:rgba(255,255,255,.08);color:#fff3dc;box-shadow:none;border:1px solid rgba(243,201,90,.35)}.card.pgdark .track span{background:rgba(243,201,90,.25);color:#ffe6a0}.card.pgdark .track.on{background:linear-gradient(180deg,#fff1b8,#f3c95a);color:#4a1408}
+.card.pgdark .pick{background:rgba(255,255,255,.08);color:#fff3dc;box-shadow:none;border-color:rgba(243,201,90,.25)}.card.pgdark .pick[aria-pressed=true]{border-color:var(--gold);background:rgba(243,201,90,.22)}
+.card.pgdark .avpick{border-color:rgba(255,243,220,.6)}.card.pgdark .avpick[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(243,201,90,.45),0 0 18px rgba(243,201,90,.6)}
+.card.pgdark .chipbtn{background:rgba(255,255,255,.1);color:#fff3dc}.card.pgdark .chipbtn[aria-pressed=true]{background:var(--gold);color:#4a1408}
+.card.pgdark .err{color:#ff9aa5}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
 @media(max-height:520px) and (orientation:landscape){.trophy{font-size:40px}.pod-win{font-size:24px}.pcol.r1 .pblock{height:62px}.pcol.r2 .pblock{height:46px}.pcol.r3 .pblock{height:34px}.pblock{font-size:22px}.pav img{width:28px;height:28px}.pcol.r1 .pav img{width:34px;height:34px}.podium{margin:6px 0 4px}#pgIntro h2{font-size:24px}#pgIntro .pgc{width:44px;height:44px;font-size:22px}#bellN{font-size:30px}}
 </style>
@@ -431,7 +441,7 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
 </div>
 
 <div id="screen">
- <form class="card panel" id="loginForm">
+ <form class="card panel pgdark" id="loginForm">
   <h1 id="title">Christmas Party Town</h1>
   <p id="subtitle">Before dinner at 6 PM, drop into the party hall to chat and swap gifts</p>
   <label for="em">Gmail address</label><input id="em" type="email" placeholder="yourname@gmail.com" autocomplete="username" required>
@@ -440,7 +450,7 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
   <div class="err" id="loginErr"></div>
   <button class="pri" type="submit" id="loginBtn" style="width:100%">Log in / Sign up</button>
  </form>
- <form class="card panel" id="createForm" hidden>
+ <form class="card panel pgdark" id="createForm" hidden>
   <h2>Create your character</h2>
   <label style="margin-top:4px">Character <span class="note">· swipe to see all 30</span></label><div id="avRow"></div>
   <div id="creator">
@@ -458,25 +468,25 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
  </form>
 </div>
 
-<div class="modal" id="reveal" role="dialog" aria-modal="true"><div class="card panel" style="text-align:center">
+<div class="modal" id="reveal" role="dialog" aria-modal="true"><div class="card panel pgdark" style="text-align:center">
  <div class="big" id="rvIc"></div><h2 id="rvTitle"></h2><p id="rvFrom"></p><p id="rvMsg" style="font-size:18px"></p>
  <div class="row" style="justify-content:center"><button class="gold" id="rvThanks">Send one back</button><button id="rvClose">Thanks!</button></div>
 </div></div>
-<div class="modal" id="pcard" role="dialog" aria-modal="true"><div class="card panel">
+<div class="modal" id="pcard" role="dialog" aria-modal="true"><div class="card panel pgdark">
  <div class="row"><img id="pcSp" alt="" style="width:96px;height:96px;border-radius:24px;background:#f3e3c3;object-fit:contain"><div><h2 id="pcName"></h2><div id="pcWhere" style="color:var(--soft)"></div></div></div>
  <div class="row" style="margin-top:16px"><button class="gold" id="pcGift">Send a gift</button><button id="pcGo">Walk over</button><button id="pcClose">Close</button></div>
 </div></div>
-<div class="modal" id="music" role="dialog" aria-modal="true"><div class="card panel">
+<div class="modal" id="music" role="dialog" aria-modal="true"><div class="card panel pgdark">
  <h2>Jukebox</h2><p style="color:var(--soft);margin:4px 0 14px">Pick a song for the whole party. Everyone hears the same one.</p>
  <div id="trackList"></div><p id="mBy" style="color:var(--soft);font-size:14px;min-height:20px"></p>
  <label for="vol">My volume</label><input id="vol" type="range" min="0" max="1" step="0.05">
  <button id="mClose" style="margin-top:14px;width:100%">Close</button>
 </div></div>
-<div class="modal" id="menuM" role="dialog" aria-modal="true"><div class="card panel">
+<div class="modal" id="menuM" role="dialog" aria-modal="true"><div class="card panel pgdark">
  <h2 id="menuT"></h2><p id="menuS" style="color:var(--soft);margin:4px 0 14px"></p><div id="menuB"></div>
  <button id="menuX" style="margin-top:14px;width:100%">Close</button>
 </div></div>
-<div class="modal" id="cfM" role="dialog" aria-modal="true" aria-labelledby="cfT"><div class="card panel" style="text-align:center">
+<div class="modal" id="cfM" role="dialog" aria-modal="true" aria-labelledby="cfT"><div class="card panel pgdark" style="text-align:center">
  <h2 id="cfT">🎉 Party Games</h2><div id="cfB"></div>
  <button id="cfX" style="margin-top:14px;width:100%">Close</button>
 </div></div>
@@ -500,7 +510,7 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
  <h2>📸 Group Photo</h2><p id="photoBusy" class="sub">Developing the photo… 🎞️</p><img id="photoImg" alt="Group photo of everyone at the party" hidden>
  <p class="sub small">On a phone, press and hold the photo to save it.</p>
  <div class="row2"><a id="photoDl" class="pri btnlike" hidden>⬇️ Download</a><button type="button" id="photoX" class="ghost">Close</button></div></div></div>
-<div class="modal" id="scrM" role="dialog" aria-modal="true" aria-labelledby="scrT"><div class="card panel" style="text-align:center">
+<div class="modal" id="scrM" role="dialog" aria-modal="true" aria-labelledby="scrT"><div class="card panel pgdark" style="text-align:center">
  <h2 id="scrT">📺 Party Screen</h2><p id="scrS" style="color:var(--soft);margin:4px 0 10px"></p>
  <div id="scrView"><img id="scrBig" alt="Live camera on the party screen" hidden><video id="scrMe" playsinline muted autoplay hidden></video></div>
  <div class="row" style="justify-content:center;margin-top:12px"><button class="pri" id="scrGo">Share my camera</button><button id="scrFlip" hidden>Flip camera</button><button id="scrStop" hidden>Stop sharing</button><button id="scrX">Close</button></div>
