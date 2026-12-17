@@ -46,6 +46,9 @@ const SFX={
  go(){const t=ctx.currentTime;tone(t,523,0,.12,"square",.12);tone(t+.12,784,0,.12,"square",.12);tone(t+.24,1046,0,.35,"square",.14)},
  cake(){const t=ctx.currentTime;tone(t,660,990,.12,"triangle",.18)},
  win(){const t=ctx.currentTime;const n=[523.3,659.3,784,1046.5,784,1046.5];const d=[.12,.12,.12,.3,.12,.6];let k=t;n.forEach((f,i)=>{tone(k,f,0,d[i]+.25,"square",.1);tone(k,f/2,0,d[i]+.25,"triangle",.14);k+=d[i]});for(let i=0;i<8;i++)tone(k+i*.07,2000+i*180,0,.3,"sine",.05)},
+ drum(){const t=ctx.currentTime;for(let i=0;i<34;i++){const k=t+i*.062;noise(k,.07,"bandpass",180+i*6,120,.18+i*.012,1.2);tone(k,95,60,.07,"sine",.12+i*.006)}noise(t+2.15,.5,"lowpass",3000,400,.7,.7);tone(t+2.15,70,40,.5,"sine",.6)},
+ crack(){const t=ctx.currentTime;noise(t,.09,"highpass",2500,1200,.8,1.5);tone(t,320,120,.08,"square",.15);noise(t+.02,.12,"bandpass",900,500,.4,4)},
+ shatter(){const t=ctx.currentTime;noise(t,.4,"highpass",3000,800,.9,1);for(let i=0;i<10;i++)tone(t+.05+i*.04,1800+Math.random()*2400,0,.3,"sine",.07);[784,988,1175,1568].forEach((f,i)=>tone(t+.3+i*.09,f,0,.6,"triangle",.14))},
  hurt(){const t=ctx.currentTime;tone(t,420,160,.35,"sawtooth",.12);noise(t,.3,"lowpass",1800,200,.6,.8)}};
 function sfx(name){try{if(!bus())return;if(ctx.state==="suspended")ctx.resume();SFX[name]&&SFX[name]()}catch(e){console.log("SFXERR",name,e.message)}}
 window.MUSIC={TRACKS,play,stop,setVol,sfx,unlock:ensure,get playing(){return cur}};
