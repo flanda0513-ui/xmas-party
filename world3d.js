@@ -55,6 +55,7 @@ function animAvatar(c,moving,dt,t,st){const u=c.userData;st=st||{};const act=st.
  if(act==="dance"){rz=Math.sin(at*8)*.13;y+=Math.abs(Math.sin(at*8))*.14}
  if(act==="wave"||act==="cheers"||act==="handshake"){rz=Math.sin(at*9)*.05;y+=Math.abs(Math.sin(at*9))*.05}
  if(act==="eat"){sy=1+Math.sin(at*9)*.02}
+ if(act==="pick"){const q=Math.min(1,at/.6),b=Math.sin(q*Math.PI);sy*=1-.16*b;rz+=(st.side||1)*.22*b;y=Math.max(y,0)}
  const k=Math.min(1,dt*12);u.lean+=((st.lean||0)-u.lean)*k;
  u.body.position.y+=(y-u.body.position.y)*(moving||act==="happy"||act==="dance"?1:k);u.body.rotation.z=rz-u.lean*.06;u.body.scale.set(sx,sy,1);
  u.shadow.scale.setScalar(1-Math.min(.4,u.body.position.y*.6))}
@@ -333,7 +334,8 @@ function frame(t,dt,st){
   let lean=0;if(u.av){const fy=Math.atan2(camera.position.x-c.position.x,camera.position.z-c.position.z);c.rotation.y=fy;const ex=camera.position.y-c.position.y-1.2,ez=Math.hypot(camera.position.x-c.position.x,camera.position.z-c.position.z);u.tilt.rotation.x=-Math.atan2(ex,ez)*.45;
    if(p.mv&&sp>.05){const rx=Math.cos(fy),rz=-Math.sin(fy);lean=Math.max(-1,Math.min(1,(dx*rx+dy*rz)/Math.max(sp,.01)))}}
   else{let dyaw=u.yaw-c.rotation.y;dyaw=Math.atan2(Math.sin(dyaw),Math.cos(dyaw));c.rotation.y+=dyaw*Math.min(1,dt*12)}
-  animChar(c,p.mv,dt,t,{sit:p.sit,act:p.act,actT:p.actT,item:p.item,lean});
+  let pside=1;if(p.act==="pick"){let bd=1e9;for(let k=0;k<ARENA.n;k++){const tb=arenaTable(k),d=Math.abs(tb.x-p.x);if(d<bd){bd=d;pside=tb.x<p.x?1:-1}}}
+  animChar(c,p.mv,dt,t,{sit:p.sit,act:p.act,actT:p.actT,item:p.item,lean,side:pside});
   if(u.av){const hn=p.held|0;if(hn!==u.heldN){u.heldN=hn;if(!u.hc){u.hc=[];for(let k=0;k<2;k++){const ck=makeWholeCake(k+1);ck.scale.setScalar(.55);ck.position.set(k?-.42:.42,1.15,.25);u.body.add(ck);u.hc.push(ck)}}u.hc.forEach((ck,k)=>ck.visible=k<hn)}
    if(u.hc)u.hc.forEach((ck,k)=>{ck.rotation.y=t/600+k;ck.position.y=1.15+Math.sin(t/220+k)*.04})}
   if(p.team){if(!u.ring){u.ring=new T3.Mesh(new T3.RingGeometry(.42,.6,28),new T3.MeshBasicMaterial({color:p.team,transparent:true,opacity:.85,side:T3.DoubleSide}));u.ring.rotation.x=-Math.PI/2;u.ring.position.y=.03;c.add(u.ring)}if(u.ringC!==p.team){u.ring.material.color.set(p.team);u.ringC=p.team}u.ring.visible=true;u.ring.scale.setScalar(1+.08*Math.sin(t/200))}else if(u.ring)u.ring.visible=false}
@@ -388,7 +390,8 @@ function makeWholeCake(v){const g=new T3.Group();const flav=[["#ffd6de","#ffffff
  for(let k=0;k<8;k++){const a=k/8*Math.PI*2;mesh(sph(.06,8,6),M(flav[1],{r:.4}),Math.cos(a)*.38,.38,Math.sin(a)*.38,g)}
  for(let k=0;k<5;k++){const a=k/5*Math.PI*2;mesh(sph(.055,8,6),M(flav[2],{r:.3}),Math.cos(a)*.18,.68,Math.sin(a)*.18,g)}
  mesh(sph(.07,10,8),M("#d81e32",{r:.25}),0,.72,0,g);g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
-function setTableCakes(team,n){const a=arenaCakes[team];if(!a)return;a.forEach((c,k)=>{const want=k<n;if(c.visible!==want){c.visible=want;if(want){c.scale.setScalar(.2);c.userData.pop=performance.now()}}})}
+function setTableCakes(team,n){const a=arenaCakes[team];if(!a)return;a.forEach((c,k)=>{const want=k<n;if(c.visible!==want){c.visible=want;if(want){c.scale.setScalar(.2*(c.userData.bs||1));c.userData.pop=performance.now()}}})}
+function arenaTable(i){const n=ARENA.n,side=(i+.5)<n/2?-1:1,zx0=ARENA.x0+i*SW,w=1.45*PX,x=side<0?zx0+4+w/2:zx0+SW-4-w/2,z0=ARENA.y0+ARENA.h*.16,z1=ARENA.y0+ARENA.h*.84;return{side,x,w,z0,z1}}
 function setArena(n,cols){n=Math.max(2,n|0);ARENA.n=n;ARENA.w=n*SW;ARENA.x0=320-ARENA.w/2;if(!scene)return;if(n===arenaN&&arenaDyn)return;arenaN=n;arenaCakes.length=0;if(arenaDyn)scene.remove(arenaDyn);const g=arenaDyn=new T3.Group();scene.add(g);arenaBulbs=[];arenaCones=[];
  const cx=(ARENA.x0+ARENA.w/2)/PX,cz=(ARENA.y0+ARENA.h/2)/PX,W=ARENA.w/PX,H=ARENA.h/PX,z0=ARENA.y0/PX,x0=ARENA.x0/PX,sw=SW/PX;
  // snowy ground all around
@@ -408,12 +411,29 @@ function setArena(n,cols){n=Math.max(2,n|0);ARENA.n=n;ARENA.w=n*SW;ARENA.x0=320-
    x.globalAlpha=.13;x.font="150px serif";x.textAlign="center";x.textBaseline="middle";x.fillText(T.e||"⭐",w/2,h*.55);x.globalAlpha=1;
    x.font="700 30px Fredoka, Nunito, sans-serif";x.fillStyle="rgba(255,246,220,.92)";x.fillText((T.n||"").toUpperCase(),w/2,150)});
   const zm=mesh(new T3.PlaneGeometry(sw-.12,H-.1),new T3.MeshStandardMaterial({map:zt,roughness:.85}),scx,.015,cz,g);zm.rotation.x=-Math.PI/2;zm.castShadow=false;
-  // long dessert table piled with whole cakes
-  const tw=sw*.9,td=1.9,tz=z0+1.35,th=1.05;mesh(box(tw,.1,td),M("#fffaf0",{r:.55}),scx,th,tz,g);
-  const skirt=canvasTex(256,64,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,shade(c,.1));gr.addColorStop(1,shade(c,-.35));x.fillStyle=gr;x.fillRect(0,0,w,h);for(let k=0;k<w;k+=16){x.fillStyle="rgba(0,0,0,.12)";x.fillRect(k,0,3,h)}x.fillStyle="#f3c95a";x.fillRect(0,4,w,6);x.fillRect(0,h-8,w,4)});
-  skirt.wrapS=T3.RepeatWrapping;skirt.repeat.set(2,1);mesh(box(tw-.04,th,td-.04),new T3.MeshStandardMaterial({map:skirt,roughness:.8}),scx,th/2,tz,g);
-  const cakes=[];const nc=3;for(let j=0;j<6;j++){const r=j<nc?0:1,k=j%nc;const px=scx-tw/2+tw*(k+.5)/nc,pz=tz+(r?.42:-.42);
-   const ck=makeWholeCake(j+i);ck.position.set(px+(r?.35:-.15),th+.05,pz);g.add(ck);cakes.push(ck)}
+  // side dessert table (outer side of the zone) with cakes on gold stands
+  {const tb=arenaTable(i),side=tb.side,L=(tb.z1-tb.z0)/PX,td=tb.w/PX,tx=tb.x/PX,tz=(tb.z0+tb.z1)/2/PX,th=.95;
+   const tg=new T3.Group();tg.position.set(tx,0,tz);g.add(tg);
+   const skirt=canvasTex(512,128,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,shade(c,.12));gr.addColorStop(1,shade(c,-.4));x.fillStyle=gr;x.fillRect(0,0,w,h);
+    for(let k=0;k<w;k+=22){const sg=x.createLinearGradient(k,0,k+22,0);sg.addColorStop(0,"rgba(0,0,0,.18)");sg.addColorStop(.5,"rgba(255,255,255,.08)");sg.addColorStop(1,"rgba(0,0,0,.18)");x.fillStyle=sg;x.fillRect(k,0,22,h)}
+    x.fillStyle="#fffaf0";for(let k=0;k<w;k+=32){x.beginPath();x.arc(k+16,0,16,0,Math.PI);x.fill()}x.fillStyle="#f3c95a";x.fillRect(0,18,w,5);x.fillRect(0,h-10,w,6);
+    x.fillStyle="#f3c95a";for(let k=48;k<w;k+=128){x.beginPath();x.moveTo(k,48);x.lineTo(k+10,64);x.lineTo(k,80);x.lineTo(k-10,64);x.fill()}});
+   skirt.wrapS=T3.RepeatWrapping;skirt.repeat.set(Math.max(1,Math.round(L/2.6)),1);
+   const sm=new T3.MeshStandardMaterial({map:skirt,roughness:.75});
+   mesh(box(td,th,L),sm,0,th/2,0,tg);
+   mesh(rbox(td+.14,.09,L+.14,.04),M("#fffaf0",{r:.5}),0,th+.03,0,tg);
+   mesh(box(td+.16,.04,L+.16),M("#e7b84a",{r:.3,m:.6}),0,th-.02,0,tg);
+   // garland + bulbs along the inner (player) edge
+   const ie=-side*(td/2+.1);const gm=M("#2f7d46",{r:.9});
+   for(let k=0;k<=Math.round(L/.3);k++){const zz=-L/2+k*.3;const sag=Math.abs(Math.sin(k*Math.PI/4))*.18;mesh(sph(.11,7,5),gm,ie,th-.12-sag,zz,tg).castShadow=false;
+    if(k%2===0){const b=mesh(sph(.055,6,5),new T3.MeshBasicMaterial({color:["#ff4b5c","#ffd45e","#5ed1ff","#7dff9a"][k/2%4]}),ie-side*.06,th-.2-sag,zz,tg);b.castShadow=false;arenaBulbs.push(b)}}
+   // candles in glass at both ends
+   for(const e of[-1,1]){mesh(cyl(.09,.09,.24,10),M("#fff4e0",{r:.4}),0,th+.2,e*(L/2-.3),tg);const fl=mesh(G("flame",()=>new T3.ConeGeometry(.05,.13,8)),new T3.MeshStandardMaterial({color:"#ffcf5a",emissive:"#ffb43a",emissiveIntensity:1.6}),0,th+.39,e*(L/2-.3),tg);fl.castShadow=false;
+    const gl=new T3.Sprite(new T3.SpriteMaterial({map:giftGlow(),color:"#ffcf7a",transparent:true,blending:T3.AdditiveBlending,depthWrite:false,opacity:.55}));gl.scale.setScalar(.7);gl.position.set(0,th+.4,e*(L/2-.3));tg.add(gl)}
+   var cakes=[];const nCk=6,span=L-1.1;for(let j=0;j<nCk;j++){const zz=-span/2+span*j/(nCk-1);
+    const st=new T3.Group();st.position.set(0,th+.07,zz);tg.add(st);
+    mesh(cyl(.14,.2,.05,14),M("#e7b84a",{r:.3,m:.6}),0,.03,0,st);mesh(cyl(.05,.07,.22,10),M("#e7b84a",{r:.3,m:.6}),0,.16,0,st);mesh(cyl(.42,.4,.04,22),M("#e7b84a",{r:.3,m:.6}),0,.28,0,st);
+    const ck=makeWholeCake(j+i);ck.scale.setScalar(.78);ck.userData.bs=.78;ck.position.set(tx,th+.07+.3,tz+zz);g.add(ck);cakes.push(ck)}}
   arenaCakes[i]=cakes;
   // soft light pool on the carpet
   const pool=mesh(new T3.PlaneGeometry(sw*.95,sw*.95),new T3.MeshBasicMaterial({map:giftGlow(),color:"#fff2d0",transparent:true,opacity:.22,blending:T3.AdditiveBlending,depthWrite:false}),scx,.03,cz+1,g);pool.rotation.x=-Math.PI/2;pool.castShadow=pool.receiveShadow=false;arenaCones.push(pool);
@@ -449,7 +469,7 @@ function setArena(n,cols){n=Math.max(2,n|0);ARENA.n=n;ARENA.w=n*SW;ARENA.x0=320-
  const sg=new T3.BufferGeometry();sg.setAttribute("position",new T3.BufferAttribute(pos,3));arenaSnow=new T3.Points(sg,new T3.PointsMaterial({map:softDot(),size:.22,transparent:true,depthWrite:false,color:"#ffffff",opacity:.9}));arenaSnow.userData={cx,cz,W,H};g.add(arenaSnow)}
 function arenaTick(dt,t){for(let i=decals.length-1;i>=0;i--){const d=decals[i],k=(performance.now()-d.born)/1000;d.m.scale.setScalar(Math.min(1,k*6));if(k>3){d.m.material.opacity=Math.max(0,1-(k-3)/1.5);if(k>4.5){scene.remove(d.m);d.m.material.dispose();decals.splice(i,1)}}}if(!arenaDyn)return;if(arenaSnow){const p=arenaSnow.geometry.attributes.position,a=p.array,{cz,H}=arenaSnow.userData;for(let k=0;k<a.length;k+=3){a[k+1]-=dt*(.8+(k%7)*.08);a[k]+=Math.sin(t/900+k)*dt*.25;if(a[k+1]<0)a[k+1]=12}p.needsUpdate=true}
  for(let k=0;k<arenaBulbs.length;k++){const b=arenaBulbs[k];const on=Math.sin(t/260+k*1.7)>-.3;b.scale.setScalar(on?1:.55)}
- for(const a of arenaCakes)if(a)for(const c of a)if(c.userData.pop){const k=(performance.now()-c.userData.pop)/350;c.scale.setScalar(k>=1?1:.2+.8*Math.sin(k*Math.PI/2)*1.1);if(k>=1){c.scale.setScalar(1);c.userData.pop=0}}
+ for(const a of arenaCakes)if(a)for(const c of a)if(c.userData.pop){const k=(performance.now()-c.userData.pop)/350,B=c.userData.bs||1;c.scale.setScalar(B*(k>=1?1:.2+.8*Math.sin(k*Math.PI/2)*1.1));if(k>=1){c.scale.setScalar(B);c.userData.pop=0}}
  for(let k=0;k<arenaCones.length;k++)arenaCones[k].material.opacity=.18+.06*Math.sin(t/700+k)}
 function arenaView(){return{x:(ARENA.x0+ARENA.w/2),y:ARENA.y0+ARENA.h/2}}
 
@@ -547,5 +567,5 @@ const FOOD_MAX={cake:8,cupcake:3,cookie:6,roast:4,juice:4,wine:6};
 function setFood(tid,c){const F=FOOD[tid];if(!F)return;for(const k in FOOD_MAX){const n=Math.max(0,Math.min(FOOD_MAX[k],c[k]??FOOD_MAX[k]));const arr=F[k];
  if(k==="cake"||k==="roast"){const sc=n?(.45+.55*n/FOOD_MAX[k]):0;arr[0].visible=n>0;arr[0].scale.set(sc||1,n?(k==="cake"?.6+.4*n/FOOD_MAX[k]:sc):1,sc||1)}
  else arr.forEach((m,i)=>m.visible=i<n)}}
-window.W3={DESK:{x:2.7*PX,y:13.9*PX},EGG:{x:2.5*PX,y:17.9*PX},AVATARS,floatText,setTableCakes,arenaTick,setScreen,setMusic(on){musicOn=on},setFood,FOOD_MAX,CHAIRS,ROLES,SKIN,HAIRC,HAIRS,TABLES,SOLID,WW,WH,PX,init,frame,pick,burst,thumb,preview,throwCake,splatAt,setPickups,setArena,ARENA};
+window.W3={DESK:{x:2.7*PX,y:13.9*PX},EGG:{x:2.5*PX,y:17.9*PX},AVATARS,floatText,setTableCakes,arenaTick,setScreen,setMusic(on){musicOn=on},setFood,FOOD_MAX,CHAIRS,ROLES,SKIN,HAIRC,HAIRS,TABLES,SOLID,WW,WH,PX,init,frame,pick,burst,thumb,preview,throwCake,splatAt,setPickups,setArena,arenaTable,ARENA};
 })();

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--cream:#fffaf0;--cream2:#f6ecd8;--cocoa:#5a3a22;--soft:#9a7a5a;--coral:#ef5b5b;--coral2:#c9403f;--mint:#5fb98a;--butter:#ffd45e;--sky:#7cc4ec}
+:root{--cream:#fffaf0;--cream2:#f6ecd8;--cocoa:#5a3a22;--soft:#3b2c20;--coral:#ef5b5b;--coral2:#c9403f;--mint:#5fb98a;--butter:#ffd45e;--sky:#7cc4ec}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}@supports(height:100dvh){html,body{height:100dvh}}
 body{margin:0;background:#2b1d18;color:var(--cocoa);font:16px/1.5 "Nunito",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
@@ -345,7 +345,7 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
 @keyframes rise{0%{opacity:0;transform:translateY(40px) scale(.8)}100%{opacity:1;transform:none}}
 .pod-win,.trophy,.podium+.pgames{opacity:0;animation:fadeIn .5s ease forwards 2.4s}
 .trophy{animation:fadeIn .5s ease forwards 2.3s,float 1.4s ease-in-out 2.8s infinite alternate}
-#cfB>.cfI>p:first-of-type{opacity:0;animation:fadeIn .5s ease forwards 2.5s}
+
 @keyframes fadeIn{to{opacity:1}}
 .awards{display:flex;gap:8px;justify-content:center;margin:10px 0 4px;opacity:0;animation:fadeIn .6s ease forwards 3s}
 .award{flex:1;max-width:150px;background:rgba(255,255,255,.08);border:1px solid rgba(243,201,90,.45);border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -401,6 +401,22 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
 .card.pgdark .err{color:#ff9aa5}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
 @media(max-height:520px) and (orientation:landscape){.trophy{font-size:40px}.pod-win{font-size:24px}.pcol.r1 .pblock{height:62px}.pcol.r2 .pblock{height:46px}.pcol.r3 .pblock{height:34px}.pblock{font-size:22px}.pav img{width:28px;height:28px}.pcol.r1 .pav img{width:34px;height:34px}.podium{margin:6px 0 4px}#pgIntro h2{font-size:24px}#pgIntro .pgc{width:44px;height:44px;font-size:22px}#bellN{font-size:30px}}
+
+/* readable light cards: black text everywhere (v2) */
+.card.pgdark,#cfM .card.pgdark,#pgIntro{background:linear-gradient(180deg,#fffdf7 0%,#fbf1dc 100%)!important;color:#141010!important;border:2.5px solid #d9a93a!important;box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 0 0 4px #fffdf7,inset 0 0 0 5.5px rgba(217,169,58,.55)!important}
+.card.pgdark h2,#cfM .card.pgdark h2,.card.pgdark h3,#pgIntro h2,#pgIntro h3{color:#8e1a2c!important}
+.card.pgdark #title{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:#8e1a2c!important;filter:none!important}
+.card.pgdark p,.card.pgdark small,.card.pgdark label,.card.pgdark .note,.card.pgdark .sub,.card.pgdark .pgsub,.card.pgdark #subtitle,.card.pgdark [style*="var(--soft)"],.card.pgdark .pgg small,#cfM .card.pgdark p,#cfM .card.pgdark .pgg small,#pgIntro p,#pgIntro small,#pgIntro .pgn,#pgIntro .stand,.pname,.award b,.award small,.pyou,.blessing{color:#1f1712!important}
+.card.pgdark .note b,.card.pgdark b{color:#141010}
+.card.pgdark .pgg,#cfM .card.pgdark .pgg,.card.pgdark .track,.card.pgdark .pick,#pgIntro .ctl span,.card.pgdark .chipbtn,.award,.pyou{background:#fff!important;color:#141010!important;border:1px solid rgba(190,140,50,.45)!important;box-shadow:0 2px 6px rgba(120,80,20,.08)!important}
+.card.pgdark .track span{background:#f6e7c0!important;color:#5a3a10!important}
+.card.pgdark .track.on,.card.pgdark .chipbtn[aria-pressed=true],.card.pgdark .pick[aria-pressed=true]{background:linear-gradient(180deg,#fff1b8,#f3c95a)!important;color:#3a1408!important;border-color:#d9a93a!important}
+.card.pgdark .ghost,#cfM .card.pgdark #cfX,.card.pgdark button:not(.pri):not(.track):not(.pick):not(.chipbtn):not(.avpick){background:#f3e6cc!important;color:#141010!important;border:1px solid rgba(190,140,50,.55)!important;box-shadow:none!important}
+.card.pgdark input,.card.pgdark textarea{color:#141010;background:#fff}
+.card.pgdark .err{color:#c0182c!important}
+.card.pgdark #pv{background:radial-gradient(circle at 50% 35%,#fff3d6,#efd9a8)!important}
+.pod-h,.ppts,.prow .rk,.prow .pts{color:#8e1a2c!important}.pgames,.prow{color:#1f1712!important}
+.pod-win{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:#8e1a2c!important;-webkit-text-fill-color:#8e1a2c!important;filter:none!important}
 </style>
 </head>
 <body class="login">
@@ -519,8 +535,8 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
 <div id="toasts"></div>
 <script src="three.min.js"></script>
 <script src="mqtt.min.js"></script>
-<script src="music.js?v=8"></script>
-<script src="world3d.js?v=26"></script>
-<script src="game.js?v=25"></script>
+<script src="music.js?v=9"></script>
+<script src="world3d.js?v=27"></script>
+<script src="game.js?v=26"></script>
 </body>
 </html>
