@@ -188,6 +188,7 @@ function setFood(tid,c){if(!FOOD[tid])return;for(const k in FOOD_MAX)FOOD[tid][k
 // ---------- arena ----------
 let arenaBg=null,arenaN=0;const arenaCakes=[];
 function arenaTable(i){const n=ARENA.n,side=(i+.5)<n/2?-1:1,zx0=ARENA.x0+i*SW,w=1.45*PX,x=side<0?zx0+4+w/2:zx0+SW-4-w/2,z0=ARENA.y0+ARENA.h*.16,z1=ARENA.y0+ARENA.h*.84;return{side,x,w,z0,z1}}
+function throwZone(i){const tb=arenaTable(i),zx0=ARENA.x0+i*SW,zx1=zx0+SW,mid=(zx0+zx1)/2+(tb.side<0?6:-6);return tb.side<0?{x0:mid,x1:zx1}:{x0:zx0,x1:mid}}
 function setArena(n,cols){n=Math.max(2,n|0);ARENA.n=n;ARENA.w=n*SW;ARENA.x0=320-ARENA.w/2;if(n===arenaN&&arenaBg)return;arenaN=n;arenaCols=cols;buildArena(n,cols)}
 let arenaCols=null;
 function buildArena(n,cols){const W=ARENA.w/PX,H=ARENA.h/PX,u0=ARENA.x0/PX-5,bw=(W+10)*S,wall=6.5*S,bh=wall+H*S*K+S*1.6;arenaInfo={u0,wall,w:bw,h:bh};
@@ -211,6 +212,8 @@ function buildArena(n,cols){const W=ARENA.w/PX,H=ARENA.h/PX,u0=ARENA.x0/PX-5,bw=
   g.strokeStyle="#e0b04a";g.lineWidth=5;rr(g,x+12,sz0+10,w-24,sh2-20,14);g.stroke();
   const nx=x+w/2-arenaTable(i).side*S*.8;g.globalAlpha=.16;g.font=`${S*3}px serif`;g.textAlign="center";g.textBaseline="middle";g.fillText(tm.e||"⭐",nx,sz0+sh2*.58);g.globalAlpha=1;
   g.font=`700 ${S*.52}px Fredoka, Nunito, sans-serif`;g.fillStyle="rgba(255,246,220,.95)";g.fillText((tm.n||"").toUpperCase(),nx,sz0+S*1.1);
+  {const tz=throwZone(i),zx=sx0+(tz.x0-ARENA.x0)/PX*S,zw=(tz.x1-tz.x0)/PX*S;g.fillStyle="rgba(255,236,170,.13)";g.fillRect(zx+4,sz0+S*1.7,zw-8,sh2-S*2.1);g.setLineDash([10,8]);g.strokeStyle="rgba(255,226,140,.95)";g.lineWidth=3;g.strokeRect(zx+4,sz0+S*1.7,zw-8,sh2-S*2.1);g.setLineDash([]);
+   g.fillStyle="rgba(58,14,28,.85)";const lw=S*2.2;rr(g,zx+zw/2-lw/2,sz0+S*1.5,lw,S*.5,S*.25);g.fill();g.fillStyle="#ffe9b0";g.font=`800 ${S*.3}px Fredoka, Nunito, sans-serif`;g.fillText("🎯 THROW ZONE",zx+zw/2,sz0+S*1.76)}
   if(i>0){g.fillStyle="#fff2c8";g.fillRect(x-2,sz0,4,sh2)}}
  // lamps & pines outside stage
  for(const s of[-1,1]){for(let k=0;k<3;k++){const lx=s<0?sx0-S*1.6:sx0+sw+S*1.6,ly=sz0+sh2*(.2+k*.35);g.fillStyle="#2a2a30";g.fillRect(lx-3,ly-S*2.4,6,S*2.4);g.fillStyle="#fff3c0";g.beginPath();g.arc(lx,ly-S*2.5,S*.22,0,7);g.fill();glow(g,lx,ly-S*2.5,S,"rgba(255,220,140,A)",.55)}
@@ -393,5 +396,5 @@ function preview(canvas){let look=null;const g=canvas.getContext("2d");let last=
   g.save();g.translate(canvas.width/2,canvas.height*.96);g.scale(1,1+Math.sin(t*2.2)*.008);g.rotate(Math.sin(t*1.3)*.015);g.drawImage(im,-w/2,-h,w,h);g.restore()}
  requestAnimationFrame(loop);return{set(l){look=l}}}
 
-window.W3={DESK:{x:2.7*PX,y:13.9*PX},EGG:{x:2.5*PX,y:17.9*PX},AVATARS,floatText,setTableCakes,arenaTick(){},setScreen,setMusic(on){musicOn=on},setFood,FOOD_MAX,CHAIRS,ROLES,SKIN,HAIRC,HAIRS,TABLES,SOLID,WW,WH,PX,init,frame,pick,burst,thumb,preview,throwCake,splatAt,setPickups,setArena,arenaTable,ARENA,is2D:true};
+window.W3={DESK:{x:2.7*PX,y:13.9*PX},EGG:{x:2.5*PX,y:17.9*PX},AVATARS,floatText,setTableCakes,arenaTick(){},setScreen,setMusic(on){musicOn=on},setFood,FOOD_MAX,CHAIRS,ROLES,SKIN,HAIRC,HAIRS,TABLES,SOLID,WW,WH,PX,init,frame,pick,burst,thumb,preview,throwCake,splatAt,setPickups,setArena,arenaTable,throwZone,ARENA,is2D:true};
 })();
