@@ -77,7 +77,9 @@ $("logout").onclick=()=>{S.uid=null;save();location.reload()};
 // ---------- character creator ----------
 const AVS=A.AVATARS||[];let look={av:AVS.length?AVS[Math.floor(Math.random()*AVS.length)]:undefined,role:"teacher",skin:0,hair:0,hairc:0};let pvr=null;
 $("avRow").innerHTML=`<button type="button" class="avpick classic" data-av="" aria-label="Classic 3D character"><span>🧸</span><small>Classic</small></button>`+AVS.map(id=>`<button type="button" class="avpick" data-av="${id}" aria-label="Character ${id}"><img src="avatars/${id}_t.jpg" alt="" loading="lazy" width="56" height="56"></button>`).join("");
-$("avRow").onclick=e=>{const b=e.target.closest("[data-av]");if(!b)return;if(b.dataset.av)look.av=b.dataset.av;else delete look.av;syncCreator()};
+function twins(id){if(!id)return[];return Object.values(S.players).filter(p=>p&&p.uid!==S.uid&&p.look&&p.look.av===id).map(p=>p.name)}
+function twinLine(names){if(!names.length)return"";const who=names.length===1?names[0]:names.length===2?names[0]+" and "+names[1]:names[0]+" and "+(names.length-1)+" others";return`👯 You're twinning with ${who}! Same look, double the style ✨`}
+$("avRow").onclick=e=>{const b=e.target.closest("[data-av]");if(!b)return;if(b.dataset.av)look.av=b.dataset.av;else delete look.av;syncCreator();const tw=twins(look.av);if(tw.length)toast(twinLine(tw),3500)};
 $("roleGrid").innerHTML=A.ROLES.map(r=>`<button type="button" class="pick" data-r="${r.id}"><img alt="" width="48" height="48">${r.name}</button>`).join("");
 $("skinRow").innerHTML=A.SKIN.map((c,i)=>`<button type="button" class="sw" data-i="${i}" style="background:${c}" aria-label="Skin tone ${i+1}"></button>`).join("");
 $("hairRow").innerHTML=A.HAIRS.map(h=>`<button type="button" class="chipbtn" data-i="${h.id}">${h.name}</button>`).join("");
@@ -95,7 +97,7 @@ $("hairRow").onclick=e=>{const b=e.target.closest("[data-i]");if(b){look.hair=+b
 $("haircRow").onclick=e=>{const b=e.target.closest("[data-i]");if(b){look.hairc=+b.dataset.i;syncCreator()}};
 function showCreator(){const p=me();if(p){look={...p.look};$("nm").value=p.name}document.body.classList.add("login");$("screen").style.display="";$("loginForm").hidden=true;$("createForm").hidden=false;syncCreator();$("nm").focus()}
 $("createForm").onsubmit=e=>{e.preventDefault();const n=$("nm").value.trim();if(!n){$("createErr").textContent="Give yourself a name";return}
- const first=!me();const p={uid:S.uid,name:n.slice(0,12),look:cleanLook(look),ts:Date.now()};S.players[S.uid]=p;pub("player/"+S.uid,p,true);enterGame(first)};
+ const first=!me();const p={uid:S.uid,name:n.slice(0,12),look:cleanLook(look),ts:Date.now()};S.players[S.uid]=p;pub("player/"+S.uid,p,true);enterGame(first);const tw=twins(p.look.av);if(tw.length)setTimeout(()=>{toast(twinLine(tw),4500);const o=online().filter(x=>x.look&&x.look.av===p.look.av);if(o.length)sysMsg(S.ch,`👯 ${p.name} and ${o[0].name} are twinning tonight!`)},first?2500:600)};
 $("editMe").onclick=showCreator;
 function enterGame(first){if(matchMedia("(max-width:820px),(max-height:520px) and (orientation:landscape)").matches)document.body.classList.add("mini");$("screen").style.display="none";document.body.classList.remove("login");sendPos(true);dirty.chat=dirty.gifts=dirty.people=1;
  setTimeout(()=>{if(me()&&!S.signs[S.uid]&&!first)toast("Don't forget to sign the guest book ✍️ and smash your golden egg 🥚",6000,()=>openGB())},7000);if(first){toast("Welcome! Sign the guest book ✍️ and smash your golden egg 🥚 by the entrance",6000,()=>openGB());sysMsg("lobby",`${me().name} (${roleName(me().look.role)}) joined the party`)}}
@@ -257,7 +259,7 @@ window.PG_TEAMS=TEAMS;
 const PTS=[10,10,.5];
 const CFQ=location.hash==="#fast";
 const TOUCH=matchMedia("(pointer:coarse)").matches;
-const GAMES=[{id:"cake",n:"Cake Fight",e:"🎂",tc:["👆 Tap the floor to walk","🍰 Grab cakes at your table","🎯 Tap a rival to throw"],kc:["⌨️ WASD / arrows to walk","🍰 Grab cakes at your table","🎯 Click a rival or press F"],d:CFQ?20000:90000,how:"Each team gets its own zone in the Cake Arena. Walk to the cake table at the side of your zone to pick up 2 cakes, throw them at rivals (tap them, 🎯, or F on a keyboard), then run back for more. Keep moving to dodge! 1 point per splat."},
+const GAMES=[{id:"cake",n:"Cake Fight",e:"🎂",tc:["👆 Tap the floor to walk","🍰 Grab 2 cakes at your table","🎯 Throw from the THROW ZONE"],kc:["⌨️ WASD / arrows to walk","🍰 Grab 2 cakes at your table","🎯 Throw from the THROW ZONE (F)"],d:CFQ?20000:90000,how:"Each team gets its own zone in the Cake Arena. Walk to the cake table at the side of your zone to pick up 2 cakes, step into your 🎯 THROW ZONE, and throw them at rivals (tap them, 🎯, or F on a keyboard). Then run back for more. Keep moving to dodge! 1 point per splat."},
  {id:"gift",n:"Gift Rush",e:"🎁",tc:["👆 Tap the floor to walk","🎁 Walk over glowing presents"],kc:["⌨️ WASD / arrows to walk","🎁 Walk over glowing presents"],d:CFQ?20000:75000,how:"Presents pop up all over the hall. Walk over them to grab them. 1 point per present!"},
  {id:"bell",n:"Jingle Bell Tap",e:"🔔",tc:["👆 Tap the golden bell fast!"],kc:["🖱️ Click the bell","⌨️ or hammer Space"],d:CFQ?10000:30000,how:"Tap the big bell as fast as you can! Every ring scores for your team. FINAL ROUND: points are doubled, so any team can still come back!"}];
 const CF_JOIN=CFQ?15000:30000,PG_INTRO=CFQ?5000:8000,CF_FIGHT=GAMES.reduce((a,g)=>a+g.d+PG_INTRO,0),CF_SHOW=60000,CF_RANGE=190,GIFT_MAX=120;const giftN=()=>Math.max(24,Math.min(GIFT_MAX,cfJoiners().length*3));
@@ -293,9 +295,11 @@ function cfJoin(){if(!me()||cfPhase()!=="join")return;const j={g:cfG.id,ts:Date.
 function cfEnemies(){const T=cfTeams(),mine=T.map[S.uid];return online().filter(o=>T.map[o.uid]!=null&&T.map[o.uid]!==mine&&o.y>WH)}
 function cfThrowAt(uid){if(!inGame())return false;const sg=pgSeg();if(sg.intro||GAMES[sg.i].id!=="cake")return false;const T=cfTeams();if(T.map[uid]==null){toast("They're not playing",1600);return true}if(T.map[uid]===T.map[S.uid]){toast("That's your teammate! 🤝",1600);return true}
  const now=Date.now();if(now-cfLast<550)return true;if(cfAmmo<=0){toast("No cake! Run to the cake table at your side to grab more 🍰",2000);return true}
+ if(!inThrowZone()){toast("Step into your ✨ THROW ZONE to throw!",1600);return true}
  const o=online().find(x=>x.uid===uid);if(!o||o.y<WH)return true;const d=Math.hypot(o.x-S.x,o.y-S.y);
  cfLast=now;cfAmmo--;const hit=Math.random()<Math.max(.2,.95-d/1100-(o.mv?.3:0));if(S.sit<0)S.yaw=Math.atan2(o.x-S.x,o.y-S.y);
  if(hit){my[0]++;pubMine(true)}const id=rid();cfSeen[id]=1;pub("pg/t/"+id,{g:cfG.id,from:S.uid,to:uid,hit,ts:now},false);cfShow(S.uid,uid,hit);renderCf();return true}
+function inThrowZone(){const b=arenaB();if(!b.tb||!A.throwZone)return true;const z=A.throwZone(cfTeams().map[S.uid]||0);return S.x>=z.x0&&S.x<=z.x1}
 function cfThrowNearest(){let best=null,bd=1e9;for(const o of cfEnemies()){const d=Math.hypot(o.x-S.x,o.y-S.y);if(d<bd){bd=d;best=o}}if(!best){toast("No rivals around. Go find one! 🏃",1600);return}cfThrowAt(best.uid)}
 function sfx(n){try{if(audioOK&&window.MUSIC&&MUSIC.sfx)MUSIC.sfx(n)}catch(e){}}
 function cfShow(from,to,hit){const a=where(from),b=where(to);if(!a||!b)return;if(from===S.uid)sfx("whoosh");if(has3d)try{A.throwCake(a.x,a.y,b.x,b.y,hit)}catch(e){}
@@ -340,7 +344,7 @@ $("cfX").onclick=()=>$("cfM").classList.remove("on");$("cfBtn").onclick=cfOpen;
 function setParts(el,i,a){if(!el.firstChild||el.dataset.p!=="1"){el.dataset.p="1";el.innerHTML='<span class="cfI"></span><span class="cfA"></span>'}const I=el.querySelector(".cfI"),Aa=el.querySelector(".cfA");if(I.dataset.h!==i){I.dataset.h=i;I.innerHTML=i}if(Aa.dataset.h!==a){Aa.dataset.h=a;Aa.innerHTML=a}}
 function setBar(i,a=""){setParts($("cfBar"),i,a)}
 function renderCf(){const ph=cfPhase(),bar=$("cfBar");const sg=ph==="fight"?pgSeg():null,gid=sg&&!sg.intro?GAMES[sg.i].id:"";const playing=inGame();
- const tb=$("acts").querySelector('[data-a="throw"]');if(tb)tb.hidden=!(playing&&gid==="cake");{const bt=$("throwBtn");bt.hidden=!(playing&&gid==="cake");const k=String(cfAmmo);if(bt.dataset.n!==k){bt.dataset.n=k;bt.innerHTML=`<span>🎯</span><b>${cfAmmo?"THROW":"GET CAKE"}</b><i>${"🍰".repeat(cfAmmo)||"⬆️"}</i>`;bt.classList.toggle("empty",!cfAmmo)}}
+ const tb=$("acts").querySelector('[data-a="throw"]');if(tb)tb.hidden=!(playing&&gid==="cake");{const bt=$("throwBtn");bt.hidden=!(playing&&gid==="cake");const inZ=!(playing&&gid==="cake"&&S.inArena)||inThrowZone(),k=cfAmmo+":"+inZ;if(bt.dataset.n!==k){bt.dataset.n=k;bt.innerHTML=`<span>🎯</span><b>${!cfAmmo?"GET CAKE":inZ?"THROW":"TO ZONE"}</b><i>${"🍰".repeat(cfAmmo)||"⬆️"}</i>`;bt.classList.toggle("empty",!cfAmmo||!inZ)}}
  $("bell").hidden=!(playing&&gid==="bell");
  const intro=$("pgIntro");if(ph==="fight"&&sg.intro){const g=GAMES[sg.i];const mt=cfTeams().map[S.uid];{const sec=Math.ceil(sg.left/1000),k=sg.i+":"+sec;if(mt!=null&&sec<=3&&sec>0&&renderCf.tk!==k){renderCf.tk=k;sfx("tick")}}const h=(mt!=null?`<div class="pgt" style="background:${TEAMS[mt].c}">You're on the ${TEAMS[mt].e} ${TEAMS[mt].n}</div>`:"")+`<div class="pgn">Game ${sg.i+1} of 3${sg.i===2?` · <span class="x2">×2 POINTS</span>`:""}</div><div class="pge">${g.e}</div><h2>${g.n}</h2><p>${g.how}</p><div class="ctl">${(TOUCH?g.tc:g.kc).map(c=>`<span>${c}</span>`).join("")}</div>${sg.i>0?standLine():""}<div class="pgc">${Math.ceil(sg.left/1000)}</div>`;if(intro.dataset.h!==h){intro.dataset.h=h;intro.innerHTML=h}intro.hidden=false}else intro.hidden=true;
  if(has3d)try{A.setPickups(playing||cfTeamOf(S.uid)!=null||ph==="fight"?giftList():[])}catch(e){}
