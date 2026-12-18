@@ -190,7 +190,8 @@ function renderWho(){const here=[...(me()?[me().name+" (me)"]:[]),...online().fi
 let selGift=0,selWrap=0;
 $("giftGrid").innerHTML=GIFTS.map((x,i)=>`<button type="button" class="pick gpick" data-i="${i}" aria-pressed="${i===0}">${giftIc(i)}<b>${x[1]}</b><small>✦ ${x[2].toLocaleString("en")}</small></button>`).join("");
 $("wrapRow").innerHTML=WRAP.map((w,i)=>`<button type="button" class="sw" data-i="${i}" style="background:${w[0]}" aria-label="${w[1]} wrapping" aria-pressed="${i===0}"></button>`).join("");
-$("giftGrid").onclick=e=>{const b=e.target.closest(".pick");if(!b)return;selGift=+b.dataset.i;for(const x of $("giftGrid").children)x.setAttribute("aria-pressed",x===b)};
+$("giftGrid").onclick=e=>{const b=e.target.closest(".pick");if(!b)return;selGift=+b.dataset.i;for(const x of $("giftGrid").children)x.setAttribute("aria-pressed",x===b);sendLabel()};
+function sendLabel(){$("giftSend").textContent=`🎁 Send the ${GIFTS[selGift][1]}`}sendLabel();
 $("wrapRow").onclick=e=>{const b=e.target.closest(".sw");if(!b)return;selWrap=+b.dataset.i;for(const x of $("wrapRow").children)x.setAttribute("aria-pressed",x===b)};
 $("giftSend").onclick=()=>{const to=$("giftTo").value;if(!to||!me()){toast("Pick a colleague first");return}
  const gg={id:rid(),from:S.uid,to,item:selGift,wrap:selWrap,note:$("giftMsg").value.trim().slice(0,80),ts:Date.now(),opened:false,openedAt:0};
@@ -516,11 +517,11 @@ const galaQ=[];let galaOn=false,galaT=0;const galaSeen=new Set();
 const GMOVES={drive:['translateX(-105vw)','translateX(5vw)','translateX(0)','translateX(0)','translateX(105vw)'],sail:['translateX(-90vw)','rotate(-3deg)','translateY(-3%) rotate(2deg)','rotate(-2deg)','translateX(100vw)'],fly:['translate(-95vw,40vh)','translate(-8vw,5vh)','scale(1.07)','translate(6vw,-3vh)','translate(100vw,-52vh)'],rise:['translateY(85vh) scale(.35)','scale(.9)','scale(1)','scale(1.06)','scale(.85)'],crown:['translateY(-90vh)','scale(1.1)','scale(.95)','scale(1.06)','scale(1)'],snow:['scale(.1) rotate(-30deg)','rotate(12deg)','rotate(-9deg)','rotate(5deg)','rotate(0)'],simple:['scale(.2)','scale(1.12)','scale(1)','scale(1.04)','scale(.9)']};
 function announceGift(g){if(!g||galaSeen.has(g.id))return;galaSeen.add(g.id);if(!me()||$("screen").style.display!=="none")return;
  if(cfPhase()==="fight"){return}galaQ.push(g);galaNext()}
-function galaNext(){if(galaOn||!galaQ.length)return;if(cfPhase()==="fight"){galaQ.length=0;return}const g=galaQ.shift(),G=GIFTS[g.item],big=G[3]!=="simple",ms=big?4200:2800;galaOn=true;
+function galaNext(){if(galaOn||!galaQ.length)return;if(cfPhase()==="fight"){galaQ.length=0;return}const g=galaQ.shift(),G=GIFTS[g.item],big=G[3]!=="simple",ms=big?4200:2800;galaOn=true;clearTimeout(galaT);galaT=setTimeout(galaDone,ms);
  const el=$("gala");$("galaT").textContent="✦ "+G[1]+" ✦";$("galaL").textContent=`${pname(g.from)} → ${pname(g.to)}`;$("galaC").textContent="✦ "+G[2].toLocaleString("en");const h=$("galaH");h.src=giftSrc(g.item);el.hidden=false;el.classList.toggle("big",big);
  try{h.animate(GMOVES[G[3]].map((transform,i)=>({transform,opacity:i===0||i===4?0:1,offset:[0,.22,.5,.8,1][i]})),{duration:ms,easing:"ease-in-out",fill:"both"})}catch(e){}
  const n=big?60:26;for(let k=0;k<n;k++){const st=document.createElement("i");st.textContent=G[3]==="snow"||G[3]==="rise"?"❄":"✦";st.style.left=Math.random()*100+"%";st.style.fontSize=10+Math.random()*20+"px";el.appendChild(st);try{st.animate([{transform:"translateY(0)"},{transform:"translateY(115vh) rotate(260deg)"}],{duration:1800+Math.random()*2000,delay:Math.random()*1400})}catch(e){}}
- sfx("win");galaT=setTimeout(galaDone,ms)}
+ try{sfx("win")}catch(e){}}
 function galaDone(){clearTimeout(galaT);const el=$("gala");el.hidden=true;$("galaH").getAnimations&&$("galaH").getAnimations().forEach(a=>a.cancel());el.querySelectorAll("i").forEach(i=>i.remove());galaOn=false;setTimeout(galaNext,300)}
 $("gala").onclick=galaDone;
 
