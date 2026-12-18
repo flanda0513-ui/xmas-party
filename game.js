@@ -46,6 +46,9 @@ function startNet(){
  setTimeout(()=>{if(!synced){synced=true;loginReady()}},9000);
  netStatus()}
 function onNet(t,d){const k=t.split("/")[0];if(k==="pg"){cfNet(t,d);return}if(k==="scr"){scrNet(t,d);return}if(k==="sign"||k==="egg"){gbNet(t,d);return}if(k==="cf")return;
+ if(k==="hc"){if(d&&typeof d.id==="string"&&typeof d.x==="number"){const id=str(d.id,40);if(!hcs[id])hcs[id]={id,x:num(d.x),y:num(d.y),cv:Math.max(0,num(d.cv)|0),card:!!d.card,ts:num(d.ts)}}return}
+ if(k==="hcc"){if(d&&typeof d.uid==="string"){const id=str(t.split("/")[1],40),c={uid:str(d.uid,40),ts:num(d.ts)};const o=hcc[id];if(!o||c.ts<o.ts||(c.ts===o.ts&&c.uid<o.uid)){if(o&&o.uid===S.uid&&c.uid!==S.uid){const h=hcs[id];toast(`${pname(c.uid)} opened that chest first!`,1600);if(h&&h.cv)walAdd(-h.cv)}hcc[id]=c}}return}
+ if(k==="cardw"){const uid=str(t.split("/")[1],40);if(uid&&d&&typeof d.ts==="number"&&!cardW[uid]){cardW[uid]={id:str(d.id,40),ts:num(d.ts)};const ks=Object.keys(cardW).sort((x,y)=>cardW[x].ts-cardW[y].ts);for(const x of ks.slice(HC_CARDS))delete cardW[x];if(cardW[uid]&&Date.now()-d.ts<30000&&cfPhase()!=="fight")prizeShow(uid===S.uid?"🧰 JACKPOT! You found the Gift Card!":"🧰 Treasure jackpot!",[uid],(uid===S.uid?"You win a ":"found a ")+PRIZE.n+" 🎉",9000)}return}
  if(k==="draw"){if(d&&typeof d.w==="string"&&Array.isArray(d.pool))drawPlay({id:str(d.id,40),w:str(d.w,40),pool:d.pool.slice(0,60).map(x=>str(x,40)),ts:num(d.ts)});return}
  if(k==="wal"){const uid=str(t.split("/")[1],40);if(uid&&d&&typeof d.c==="number"){const o=S.wals[uid];if(!o||num(d.ts)>=o.ts){S.wals[uid]={c:Math.max(0,Math.round(d.c)),ts:num(d.ts)};walUI()}}return}
  if(k==="acct"){const eh=str(t.split("/")[1],40);if(eh&&d&&typeof d.h==="string"){const o=S.accts[eh];if(!o||num(d.ts)<num(o.ts)||!o.h)S.accts[eh]={h:d.h.slice(0,100),ts:num(d.ts)}}return}
@@ -356,18 +359,31 @@ function renderCfModal(){const ph=cfPhase();let h="";$("cfM").querySelector(".ca
 const POSES=[[["party",0,260],["party",1,260],["party",0,260],["party",1,260],["party",2,500],["party",3,1400]],[["react",2,1600],["party",2,900]],[["react",3,1200],["party",1,700]]];
 function startPoses(root){if(!has3d||!A.posePreview)return;root.querySelectorAll("canvas[data-av]:not([data-on])").forEach(c=>{c.dataset.on=1;A.posePreview(c,c.dataset.av,POSES[+c.dataset.k||0])})}
 function avIdOf(uid){const p=S.players[uid];return p&&p.look&&p.look.av||"M01"}
+const hcs={},hcc={},cardW={},HC_CARDS=1,HC_CARD_P=CFQ?.5:.05,HC_EVERY=CFQ?[3000,4000]:[40000,80000],HC_LIFE=180000,HC_MAX=3;
 const PRIZE={n:"$50 Eftpos Gift Card",img:"assets/gifts/G19.webp?v=1"};
-function topPlayers(per){const hu=cfG&&cfG.by;return Object.keys(per).filter(u=>u!==hu).map(u=>({u,v:Math.round(per[u].reduce((a,x,gi)=>a+x*PTS[gi],0))})).sort((a,b)=>b.v-a.v||(a.u<b.u?-1:1)).slice(0,3)}
+function topPlayers(per){const hu=cfG&&cfG.by;return Object.keys(per).filter(u=>u!==hu&&!cardW[u]).map(u=>({u,v:Math.round(per[u].reduce((a,x,gi)=>a+x*PTS[gi],0))})).sort((a,b)=>b.v-a.v||(a.u<b.u?-1:1)).slice(0,3)}
 // prize / lucky draw overlay
 function prizeShow(title,people,sub,ms){const el=$("prize");$("przT").textContent=title;$("przS").textContent=sub||"";$("przP").innerHTML=people.map(u=>{const src=avatarImg(u);return`<div class="pz-p">${src?`<img src="${src}" alt="">`:""}<b>${esc(pname(u))}</b></div>`}).join("");$("przR").hidden=true;el.hidden=false;try{confetti();sfx("win")}catch(e){}clearTimeout(prizeShow.t);prizeShow.t=setTimeout(()=>el.hidden=true,ms||9000)}
 let drawSeen=new Set();const drawWon=new Set();
-function drawPool(){const done=new Set(drawWon);try{if(cfG&&cfPhase()!=="none"||cfG){const{per}=finalOrder();topPlayers(per).forEach(o=>done.add(o.u))}}catch(e){}const ids=[...(me()?[S.uid]:[]),...online().map(o=>o.uid)];return[...new Set(ids)].filter(u=>!done.has(u)&&S.players[u])}
-function luckyDraw(){if(!isHost())return;const pool=drawPool();if(!pool.length){toast("Nobody left to draw 🎰",2500);return}const w=pool[Math.floor(Math.random()*pool.length)];const d={id:rid(),w,pool:pool.slice(0,40),ts:Date.now(),by:S.uid};pub("draw/"+d.id,d,true);drawPlay(d)}
+function drawPool(){const done=new Set([...drawWon,...Object.keys(cardW)]);try{if(cfG&&cfPhase()!=="none"||cfG){const{per}=finalOrder();topPlayers(per).forEach(o=>done.add(o.u))}}catch(e){}const ids=[...(me()?[S.uid]:[]),...online().map(o=>o.uid)];return[...new Set(ids)].filter(u=>!done.has(u)&&S.players[u])}
+function luckyDraw(){if(!isHost())return;if(drawWon.size){toast("The Lucky Draw is done 🎰 (1 prize only)",2500);return}const pool=drawPool();if(!pool.length){toast("Nobody left to draw 🎰",2500);return}const w=pool[Math.floor(Math.random()*pool.length)];const d={id:rid(),w,pool:pool.slice(0,40),ts:Date.now(),by:S.uid};pub("draw/"+d.id,d,true);drawPlay(d)}
 function drawPlay(d){if(drawSeen.has(d.id))return;drawSeen.add(d.id);drawWon.add(d.w);if(Date.now()-d.ts>30000)return;const el=$("prize"),R_=$("przR");$("przT").textContent="🎰 Lucky Draw";$("przS").textContent="";$("przP").innerHTML="";R_.hidden=false;el.hidden=false;clearTimeout(prizeShow.t);
  const pool=d.pool.filter(u=>S.players[u]);if(!pool.includes(d.w))pool.push(d.w);let i=0,delay=60,t0=performance.now();try{sfx("drum")}catch(e){}
  const tick=()=>{const u=pool[i++%pool.length];const src=avatarImg(u);R_.innerHTML=`${src?`<img src="${src}" alt="">`:""}<b>${esc(pname(u))}</b>`;if(performance.now()-t0<4200){delay*=1.09;setTimeout(tick,delay)}else{const src2=avatarImg(d.w);R_.innerHTML=`${src2?`<img src="${src2}" alt="">`:""}<b>${esc(pname(d.w))}</b>`;R_.classList.add("win");setTimeout(()=>{R_.classList.remove("win");prizeShow(d.w===S.uid?"🎉 You won the Lucky Draw!":"🎉 Lucky Draw winner!",[d.w],"wins a "+PRIZE.n,9000)},900)}};tick()}
 $("prize").onclick=()=>{$("prize").hidden=true};
 $("drawBtn").onclick=luckyDraw;
+// ---- Hall treasure chests (during the party, outside the games) ----
+function hcPaused(){const ph=cfPhase();return ph==="join"||ph==="fight"}
+function hcList(){if(hcPaused())return[];const now=Date.now();return Object.values(hcs).filter(c=>!hcc[c.id]&&now-c.ts<HC_LIFE&&now>=c.ts-5000).map(c=>({id:"h"+c.id,hid:c.id,x:c.x,y:c.y,c:0,chest:true}))}
+function hcSpawner(){const ids=[...(me()?[S.uid]:[]),...online().map(o=>o.uid)].filter(Boolean).sort();return ids[0]===S.uid}
+function hcCoins(){const q=Math.random(),v=Math.random();return q<.6?Math.round((100+v*700)/10)*10:q<.88?Math.round((1000+v*5000)/100)*100:q<.98?Math.round((8000+v*22000)/100)*100:Math.round((50000+v*70000)/1000)*1000}
+let hcNext=Date.now()+HC_EVERY[0]/2;if(CFQ){window.__hc=()=>hcList();window.__go=(x,y)=>{S.x=x;S.y=y;S.tx=null;S.wp=null;sendPos(true)}}
+setInterval(()=>{try{if(!me()||hcPaused())return;const now=Date.now();
+ // spawn
+ if(now>hcNext&&hcSpawner()){hcNext=now+HC_EVERY[0]+Math.random()*(HC_EVERY[1]-HC_EVERY[0]);if(hcList().length<HC_MAX){const pendingCards=Object.values(hcs).filter(c=>c.card&&!hcc[c.id]&&now-c.ts<HC_LIFE).length;const left=HC_CARDS-Object.keys(cardW).length-pendingCards;let x=0,y=0;for(let i=0;i<40;i++){x=2*T+Math.random()*(WW-4*T);y=3.5*T+Math.random()*(WH-5.5*T);if(!blocked(x,y))break}const card=left>0&&Math.random()<HC_CARD_P;const c={id:rid(),x:Math.round(x),y:Math.round(y),cv:card?0:hcCoins(),card,ts:now};hcs[c.id]=c;pub("hc/"+c.id,c,true)}}
+ // pick up
+ for(const h of hcList()){if(Math.hypot(h.x-S.x,h.y-S.y)<24){const c=hcs[h.hid],cl={uid:S.uid,ts:Date.now()};hcc[c.id]=cl;pub("hcc/"+c.id,cl,true);burst(c.x,c.y-10);sfx("gift");if(c.card){toast("🧰 Opening the chest…",1500);setTimeout(()=>{const o=hcc[c.id];if(o&&o.uid===S.uid&&!cardW[S.uid]){const w={id:c.id,ts:Date.now()};pub("cardw/"+S.uid,w,true);onNet("cardw/"+S.uid,w)}},2000)}else{walAdd(c.cv);toast(`🧰 Treasure! +${c.cv.toLocaleString("en")} 🪙`,1800);try{A.floatText&&A.floatText(c.x,c.y-30,"+"+c.cv.toLocaleString("en")+" 🪙","#ffd84a")}catch(e){}}}}
+}catch(e){}},400);
 function finalOrder(){const{sc,tot,size,per,T}=cfScores();const order=tot.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v);const win=order.filter(o=>o.v===order[0].v);return{order,win,sc,size,per,T}}
 function cfResultsHTML(){const{order,win,sc,size,per,T}=finalOrder();const ids=i=>Object.keys(T.map).filter(u=>T.map[u]===i);const mem=i=>ids(i).map(u=>esc(pname(u))).join(", ");if(!Object.keys(T.map).length)return"<p>Not enough players joined.</p>";
  const me_=per[S.uid];const avs=i=>ids(i).slice(0,4).map(u=>{const src=avatarImg(u);return src?`<img src="${src}" alt="" title="${esc(pname(u))}">`:""}).join("");
@@ -395,7 +411,7 @@ function renderCf(){const ph=cfPhase(),bar=$("cfBar");const sg=ph==="fight"?pgSe
  const tb=$("acts").querySelector('[data-a="throw"]');if(tb)tb.hidden=true;{const bt=$("throwBtn");bt.hidden=true;const inZ=!(playing&&gid==="cake"&&S.inArena)||inThrowZone(),k=cfAmmo+":"+inZ;if(bt.dataset.n!==k){bt.dataset.n=k;bt.innerHTML=`<span>🎯</span><b>${!cfAmmo?"GET CAKE":inZ?"THROW":"TO ZONE"}</b><i>${"🍰".repeat(cfAmmo)||"⬆️"}</i>`;bt.classList.toggle("empty",!cfAmmo||!inZ)}}
  $("bell").hidden=!(playing&&gid==="bell");
  const intro=$("pgIntro");if(ph==="fight"&&sg.intro){const g=GAMES[sg.i];const mt=cfTeams().map[S.uid];{const sec=Math.ceil(sg.left/1000),k=sg.i+":"+sec;if(mt!=null&&sec<=3&&sec>0&&renderCf.tk!==k){renderCf.tk=k;sfx("tick")}}const h=(mt!=null?`<div class="pgt" style="background:${TEAMS[mt].c}">You're on the ${TEAMS[mt].e} ${TEAMS[mt].n}</div>`:"")+`<div class="pgn">Game ${sg.i+1} of 3${sg.i===2?` · <span class="x2">×2 POINTS</span>`:""}</div><div class="pge">${g.e}</div><h2>${g.n}</h2><p>${g.how}</p><div class="ctl">${(TOUCH?g.tc:g.kc).map(c=>`<span>${c}</span>`).join("")}</div>${sg.i>0?standLine():""}<div class="pgc">${Math.ceil(sg.left/1000)}</div>`;if(intro.dataset.h!==h){intro.dataset.h=h;intro.innerHTML=h}intro.hidden=false}else intro.hidden=true;
- if(has3d)try{A.setPickups(playing||cfTeamOf(S.uid)!=null||ph==="fight"?giftList():[])}catch(e){}
+ if(has3d)try{A.setPickups(playing||cfTeamOf(S.uid)!=null||ph==="fight"?giftList():hcList())}catch(e){}
  if(ph==="none"||!me()){bar.hidden=true;$("cfBtn").textContent="🎉 Party Games";return}bar.hidden=false;
  if(ph==="join"){const inn=cfJ[S.uid]&&cfJ[S.uid].g===cfG.id,js=cfJoiners().length;$("cfBtn").textContent="🎉 Join";setBar(`🎉 Party Games start in <span class="tl">${Math.ceil((cfG.t0-Date.now())/1000)}s</span> · ${js} joined`,inn?`✅ You're in`:`<button class="pri" data-cf="join">Join</button>`)}
  else if(ph==="fight"){const{sc,stars,T}=cfScores(),mine=T.map[S.uid];$("cfBtn").textContent="🎉 Scores";const g=GAMES[sg.i];
@@ -561,5 +577,5 @@ function galaDone(){clearTimeout(galaT);const el=$("gala");el.hidden=true;$("gal
 $("gala").onclick=galaDone;
 
 (async()=>{try{const u=new URL(location.href),c=u.searchParams.get("host");if(!c)return;const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(c));const hx=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("");if(hx===HOST_H){localStorage.setItem("xmhost2","1");toast("🎅 Host mode on: you can start the Party Games",4000)}u.searchParams.delete("host");history.replaceState(null,"",u)}catch(e){}})();
-setInterval(()=>{walUI();$("drawBtn").hidden=!isHost()},1500);
+setInterval(()=>{walUI();$("drawBtn").hidden=!isHost()||drawWon.size>0},1500);
 })();
