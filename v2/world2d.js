@@ -267,17 +267,17 @@ function walkMul(id){return KM[id]?KM[id].spd||1:/^F/.test(id)?.8:1}
 // ---------- characters ----------
 const chars=new Map();
 function charState(uid){let u=chars.get(uid);if(!u){u={phase:Math.random()*6,fx:1,face:1,px:null,py:null,lean:0,dust:0};chars.set(uid,u)}return u}
+function sitFull(row){return row<0?S*1.55:S*1.38}
 function sitRow(x,y){let bd=1e9,r=1;for(const tb of TABLES){const d=Math.abs(tb.cx-x)+Math.abs(tb.cy-y);if(d<bd){bd=d;r=y<tb.cy?-1:1}}return r}
 function kitPose(p,u,id,dt){const K2=KIT_AX[id]||{side:[.5,.5,.5,.5],front:[.5,.5,.5,.5],cake:[.4,.45,.5,.35],cakeZ:[.85,1,1,1],react3:.55},now=performance.now()/1000,act=p.act,at=p.actT||0;
  if(u.throwT!=null){const tt=now-u.throwT;if(tt<1.1){const j=tt<.12?1:tt<.47?2:3;return{sheet:"cake",j,z:K2.cakeZ[j],ax:K2.cake[j],d:u.throwD||1,cake:1}}u.throwT=null}
  if(u.hitT!=null){const tt=now-u.hitT;if(tt<2.05){const j=tt<.5?0:tt<1.18?1:2;return{sheet:"react",j,z:1,ax:.5,d:1}}u.hitT=null}
- const sitF=(j,d,full)=>({sheet:"sit",j,z:SIT_Z[j],ax:SIT_AX[j],d,drop:full*[0,.3,.65,1][j]});
- const sitD=()=>{let bd=1e9,dd=1;for(const tb of TABLES){const q=Math.abs(tb.cx-p.x)+Math.abs(tb.cy-p.y);if(q<bd){bd=q;dd=p.x<=tb.cx?1:-1}}return dd};
- if(p.sit){const row=sitRow(p.x,p.y),full=row<0?S*.9:S*.32;if(u.sitT==null){u.sitT=now;u.sitD=sitD();u.sitRow=row}u.standT=null;const k=(now-u.sitT)/.215;
-  if(k<4)return sitF(Math.min(3,Math.floor(k)),u.sitD,full);
-  return row<0?{sheet:"idle",j:0,z:1,ax:.5,d:1,drop:full}:{sheet:"back",j:0,z:1,ax:.5,d:1,drop:full}}
- if(u.sitT!=null){if(!p.mv&&!act){u.standT=now;u.standFull=u.sitRow<0?S*.9:S*.32}u.sitT=null}
- if(u.standT!=null){const k=(now-u.standT)/.2;if(k<4&&!p.mv)return sitF(3-Math.floor(k),u.sitD||1,u.standFull||0);u.standT=null}
+ // sit facing the table: far row faces the camera (front), near row shows the back; lower smoothly onto the seat
+ const ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
+ const sitPose=(row,k)=>({sheet:row<0?"idle":"back",j:0,z:1,ax:.5,d:1,drop:sitFull(row)*ease(k),sitK:ease(k),row});
+ if(p.sit){const row=sitRow(p.x,p.y);if(u.sitT==null){u.sitT=now;u.sitRow=row}u.standT=null;return sitPose(row,(now-u.sitT)/.55)}
+ if(u.sitT!=null){if(!p.mv&&!act)u.standT=now;u.sitT=null}
+ if(u.standT!=null){const k=1-(now-u.standT)/.4;if(k>0&&!p.mv)return sitPose(u.sitRow,k);u.standT=null}
  if(p.mv){u.walkT=(u.walkT||0)+dt;const side=Math.abs(u.mvx)>Math.abs(u.mvy)*1.3,dir=side?"side":u.mvy>0?"front":"back";const j=Math.floor(u.walkT*(side?7.5:6.5)*(.15+.85*walkMul(id)))%4;
   return{sheet:dir,j,z:1,ax:side?K2.side[j]:dir==="front"?K2.front[j]:.5,d:side?(u.mvx<0?-1:1):1,walk:1}}u.walkT=0;
  if(act==="pick")return{sheet:"cake",j:at<.32?0:1,z:at<.32?K2.cakeZ[0]:1,ax:at<.32?K2.cake[0]:K2.cake[1],d:-(p._side||1),cake:1};
@@ -297,20 +297,20 @@ function drawChar(g,P,p,u,dt,t){const id=avOf(p.look,p.uid),im=avImg(id),r=AVR[i
  if(act==="dance"){rot=Math.sin(at*8)*.14;y-=Math.abs(Math.sin(at*8))*S*.16}
  if(act==="wave"||act==="cheers"||act==="handshake"){rot=Math.sin(at*9)*.05;y-=Math.abs(Math.sin(at*9))*S*.05}
  if(act==="pick"){const q=Math.min(1,at/.6),b=Math.sin(q*Math.PI);syk*=1-.16*b;rot+=(p._side||1)*-.22*b}
- if(p.sit){sy+=S*(sitRow(p.x,p.y)<0?.9:.32);syk*=.97}
+ if(p.sit&&!hasKit(id)){sy+=sitFull(sitRow(p.x,p.y));syk*=.97}
  // shadow
  const ws=AVH*r*.75*(1+y/(S*2));g.fillStyle="rgba(20,8,6,.32)";g.beginPath();g.ellipse(sx,sy,Math.max(12,ws*.55),S*.16,0,0,7);g.fill();
  if(p.team){g.strokeStyle=p.team;g.lineWidth=4;g.globalAlpha=.85;g.beginPath();g.ellipse(sx,sy,S*.62*(1+.06*Math.sin(t/200)),S*.62*K*.8,0,0,7);g.stroke();g.globalAlpha=1}
  if(mv&&Math.sin(u.phase)*Math.sin(u.phase-dt*11)<0&&Math.random()<.7)parts.push({x:p.x,y:p.y,h:2,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*6,vh:20,c:"rgba(230,215,190,.8)",s:3+Math.random()*3,life:.45,dust:1});
  const h=AVH,w=h*r;let kp=null;
  if(hasKit(id)){kp=kitPose(p,u,id,dt);const ki=kitImg(id,kp.sheet);if(!ok(ki))kp=null;else{const m=KM[id];if(m&&!KIT_ATLAS[id]){kp.z=m.z[kp.sheet][kp.j];kp.ax=m.ax[kp.sheet][kp.j]}const b=kitRect(id,kp.sheet,kp.j),H=AVH*kp.z,W=H*b[2]/b[3];
-  const yy=kp.walk||kp.sheet!=="idle"?0:y;g.save();g.translate(sx,sy+yy-(p.sit?S*(sitRow(p.x,p.y)<0?.9:.32):0)+(kp.drop||0));if(kp.sheet==="idle")g.scale(1,syk);g.scale(kp.d,1);{const sc=scaled(ki,b[0],b[1],b[2],b[3],W,H);if(sc)g.drawImage(sc,-kp.ax*W,-H,W,H);else g.drawImage(ki,b[0],b[1],b[2],b[3],-kp.ax*W,-H,W,H)}g.restore()}}
+  const yy=kp.walk||kp.sheet!=="idle"?0:y;g.save();if(kp.row>0&&kp.drop>0){g.beginPath();g.rect(sx-S*4,sy0-S*12,S*8,S*12-S*.82*kp.sitK);g.clip()}g.translate(sx,sy+yy+(kp.drop||0));if(kp.sheet==="idle")g.scale(1,syk);g.scale(kp.d,1);{const sc=scaled(ki,b[0],b[1],b[2],b[3],W,H);if(sc)g.drawImage(sc,-kp.ax*W,-H,W,H);else g.drawImage(ki,b[0],b[1],b[2],b[3],-kp.ax*W,-H,W,H)}g.restore()}}
  if(!kp){g.save();g.translate(sx,sy+y);g.rotate(rot);g.scale(Math.max(.15,Math.abs(u.fx))*Math.sign(u.fx||1)*sxk,syk);
  if(ok(im)){const sc=scaled(im,0,0,im.naturalWidth,im.naturalHeight,w,h);g.drawImage(sc||im,-w/2,-h,w,h)}else{g.fillStyle="#e7d6c0";rr(g,-w*.3,-h,w*.6,h,w*.3);g.fill()}
  g.restore()}
  // held cakes
  const hn=kp&&kp.cake?0:p.held|0;for(let k=0;k<Math.min(2,hn);k++){const cx=sx+(k?-1:1)*w*.42,cy=sy+y-h*.38+Math.sin(t/220+k)*3;g.drawImage(CAKES[(k+hash(p.uid))%4],cx-S*.45,cy-S*.7,S*.9,S*.9)}
- return{x:sx,top:sy+y-h*syk,w,h}}
+ return{x:sx,top:sy+y-h*syk+(kp&&kp.drop||0),w,h}}
 
 // ---------- canvas / camera ----------
 let cv,cx2,ov,og,DPR=1,view={z:1,ox:0,oy:0,mode:"hall"},hitboxes=[];

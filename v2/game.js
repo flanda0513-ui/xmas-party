@@ -132,10 +132,11 @@ function sendPos(force){if(!S.uid||!me())return;const now=Date.now();const k=[Ma
 function nearest(maxd){let best=null,bd=maxd;for(const o of online()){const d=Math.hypot(o.x-S.x,o.y-S.y);if(d<bd){bd=d;best=o}}return best}
 function doAct(a,faceUid,item){if(!me())return;S.item=item||"";
  if(a==="sit"){if(S.sit>=0){standUp();sendPos(true);return}const taken=new Set(online().map(o=>o.chair));let bi=-1,bd=48;A.CHAIRS.forEach((c,i)=>{const d=Math.hypot(c.x-S.x,c.y-S.y);if(d<bd&&!taken.has(i)){bd=d;bi=i}});
-  if(bi<0){toast("Walk up next to an empty chair first 🪑");return}const c=A.CHAIRS[bi];S.sit=bi;S.x=c.x;S.y=c.y;S.yaw=c.yaw;S.tx=null;const ch=tableAt(S.x,S.y);if(ch!==S.ch){S.ch=ch;onChannel()}sendPos(true);return}
+  if(bi<0){let fd=360;A.CHAIRS.forEach((c,i)=>{const d=Math.hypot(c.x-S.x,c.y-S.y);if(d<fd&&!taken.has(i)){fd=d;bi=i}});if(bi<0){toast("No empty chair nearby 🪑");return}const c=A.CHAIRS[bi];S.tx=c.x;S.ty=c.y+c.side*14;S.wp=null;S.pendingSit=bi;toast("Walking to a chair… 🪑",1500);return}sitOn(bi);return}
  let o=faceUid?online().find(x=>x.uid===faceUid&&Math.hypot(x.x-S.x,x.y-S.y)<90):null;if(!o&&!["happy","dance","wave","eat"].includes(a))o=nearest(70);
  if(o&&S.sit<0)S.yaw=Math.atan2(o.x-S.x,o.y-S.y);
  S.act=a;S.actAt=Date.now();S.actStart=performance.now();sendPos(true)}
+function sitOn(bi){S.pendingSit=null;const c=A.CHAIRS[bi];S.sit=bi;S.act=null;S.x=c.x;S.y=c.y;S.yaw=c.yaw;S.tx=null;S.wp=null;const ch=tableAt(S.x,S.y);if(ch!==S.ch){S.ch=ch;onChannel()}sendPos(true)}
 function standUp(){if(S.sit<0)return;const c=A.CHAIRS[S.sit];S.sit=-1;S.y=c.y+c.side*16}
 setInterval(()=>{if(S.uid&&me()&&$("screen").style.display==="none"){lastSent="";sendPos(true)}},5000);
 addEventListener("pagehide",()=>{if(S.uid)pub("pos/"+S.uid,{x:Math.round(S.x),y:Math.round(S.y),off:1,ts:Date.now()},true)});
@@ -152,6 +153,7 @@ function step(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
    if(!moved){if(auto&&!S.wp){const ax=[3,14.5,26.5,37.5].map(v=>v*T).sort((a,b)=>Math.abs(a-S.x)-Math.abs(b-S.x))[0];S.wp={x:S.tx,y:S.ty};
      if(Math.abs(ax-S.x)>4){S.tx=ax;S.ty=S.y}else{S.tx=S.x;S.ty=S.wp.y}}else if(auto&&S.wp){const w=S.wp;S.wp=null;S.tx=S.x;S.ty=w.y;S.wp=w}else{S.tx=null;S.wp=null}S.moving=false}}
   if(S.inArena){const b=arenaB(),cl=(v,a,z)=>Math.max(a,Math.min(z,v));S.x=cl(S.x,b.x0,b.x1);S.y=cl(S.y,b.y0,b.y1);if(S.tx!=null){S.tx=cl(S.tx,b.x0,b.x1);S.ty=cl(S.ty,b.y0,b.y1)}}else if(S.y>WH){S.x=20*T;S.y=16*T}
+  if(S.pendingSit!=null){const c=A.CHAIRS[S.pendingSit];if(S.moving&&!auto)S.pendingSit=null;else if(S.tx==null){if(Math.hypot(c.x-S.x,c.y-S.y)<40&&!online().some(o=>o.chair===S.pendingSit))sitOn(S.pendingSit);else S.pendingSit=null}}
   const ch=tableAt(S.x,S.y);if(ch!==S.ch){S.ch=ch;onChannel()}
   sendPos(false)}
  for(const uid in S.pos){const p=S.pos[uid];if(p.tx==null)continue;const d=Math.hypot(p.tx-p.x,p.ty-p.y);if(d>120){p.x=p.tx;p.y=p.ty}else{const k=Math.min(1,dt*8);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}
