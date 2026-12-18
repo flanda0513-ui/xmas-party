@@ -284,7 +284,7 @@ function cfTeams(){const js=cfJoiners();if(cfTeamCache.g===cfG.id+":"+js.length)
 function cfTeamOf(uid){const ph=cfPhase();if(ph!=="fight"&&ph!=="done")return null;const t=cfTeams().map[uid];return t==null?null:t}
 function inGame(){return cfPhase()==="fight"&&cfTeamOf(S.uid)!=null}
 function cakeOn(){return cfPhase()==="fight"&&pgSeg().i===0}
-function arenaB(){const T_=cfTeams(),n=T_.n||2;if(A.ARENA.n!==n)A.setArena(n,TEAMS.map(t=>t.c));const AR=A.ARENA,i=T_.map[S.uid]||0,sw=AR.w/n,tb=A.arenaTable?A.arenaTable(i):null;let x0=AR.x0+i*sw+12,x1=AR.x0+(i+1)*sw-12;if(tb){if(tb.side<0)x0=tb.x+tb.w/2+9;else x1=tb.x-tb.w/2-9}return{x0,x1,y0:AR.y0+34,y1:AR.y0+AR.h-14,tb}}
+function arenaB(){const T_=cfTeams(),n=T_.n||2;if(A.ARENA.n!==n)A.setArena(n,TEAMS.map(t=>t.c));const AR=A.ARENA,i=T_.map[S.uid]||0,sw=AR.w/n,tb=A.arenaTable?A.arenaTable(i):null;let x0=AR.x0+i*sw+12,x1=AR.x0+(i+1)*sw-12;if(tb){if(tb.side<0)x0=tb.x+tb.w/2+9;else x1=tb.x-tb.w/2-9;if(A.throwZone){const z=A.throwZone(i);if(tb.side<0)x1=z.x1;else x0=z.x0}}return{x0,x1,y0:AR.y0+34,y1:AR.y0+AR.h-14,tb}}
 function enterArena(){const b=arenaB();S.sit=-1;S.act=null;S.tx=null;S.wp=null;S.x=b.x0+(b.x1-b.x0)*(.25+Math.random()*.5);S.y=b.y0+(b.y1-b.y0)*(.45+Math.random()*.3);S.yaw=Math.PI;S.inArena=true;cfAmmo=0;cfPick=0;lastSent="";sendPos(true)}
 function leaveArena(){S.inArena=false;S.tx=null;S.wp=null;S.x=20*T+(Math.random()-.5)*120;S.y=15.5*T+(Math.random()-.5)*30;lastSent="";sendPos(true)}
 function playerScores(u){const giftN=Object.values(pgC).filter(c=>c.uid===u).length;const a=u===S.uid?my:(cfS[u]&&cfS[u].g===cfG.id?cfS[u].a:[0,0,0]);return[a[0],giftN,a[2]]}

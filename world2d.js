@@ -19,7 +19,7 @@ const AVR={"M01":0.297,"M02":0.304,"M03":0.311,"M04":0.332,"M05":0.308,"M06":0.3
 const AVATARS=Object.keys(AVR);
 const CHAIRS=[];TABLES.forEach(t=>{for(const side of[-1,1])for(let i=0;i<3;i++)CHAIRS.push({x:t.cx+(-2+i*2)*PX,y:t.cy+side*1.75*PX,yaw:side<0?0:Math.PI,side})});
 const FOOD_MAX={cake:8,cupcake:3,cookie:6,roast:4,juice:4,wine:6};
-const ARENA={x0:208,y0:544,w:224,h:288,n:2};const SW=112;
+const ARENA={x0:208,y0:544,w:224,h:288,n:2};const SW=136,ZGAP=30;
 
 // ---------- projection ----------
 const S=40,K=.6,WALL=7*S,AVH=3.8*S;           // bg px per unit, depth squash, wall height, avatar height
@@ -202,7 +202,7 @@ function setFood(tid,c){if(!FOOD[tid])return;for(const k in FOOD_MAX)FOOD[tid][k
 // ---------- arena ----------
 let arenaBg=null,arenaN=0;const arenaCakes=[];
 function arenaTable(i){const n=ARENA.n,side=(i+.5)<n/2?-1:1,zx0=ARENA.x0+i*SW,w=1.45*PX,x=side<0?zx0+4+w/2:zx0+SW-4-w/2,z0=ARENA.y0+ARENA.h*.16,z1=ARENA.y0+ARENA.h*.84;return{side,x,w,z0,z1}}
-function throwZone(i){const tb=arenaTable(i),zx0=ARENA.x0+i*SW,zx1=zx0+SW,mid=(zx0+zx1)/2+(tb.side<0?6:-6);return tb.side<0?{x0:mid,x1:zx1}:{x0:zx0,x1:mid}}
+function throwZone(i){const tb=arenaTable(i),zx0=ARENA.x0+i*SW,zx1=zx0+SW;return tb.side<0?{x0:zx0+SW*.42,x1:zx1-ZGAP}:{x0:zx0+ZGAP,x1:zx1-SW*.42}}
 function setArena(n,cols){n=Math.max(2,n|0);ARENA.n=n;ARENA.w=n*SW;ARENA.x0=320-ARENA.w/2;if(n===arenaN&&arenaBg)return;arenaN=n;arenaCols=cols;buildArena(n,cols)}
 let arenaCols=null;
 function buildArena(n,cols){const W=ARENA.w/PX,H=ARENA.h/PX,u0=ARENA.x0/PX-5,bw=(W+10)*S,wall=6.5*S,bh=wall+H*S*K+S*1.6;arenaInfo={u0,wall,w:bw,h:bh};
@@ -226,7 +226,8 @@ function buildArena(n,cols){const W=ARENA.w/PX,H=ARENA.h/PX,u0=ARENA.x0/PX-5,bw=
   g.strokeStyle="#e0b04a";g.lineWidth=5;rr(g,x+12,sz0+10,w-24,sh2-20,14);g.stroke();
   const nx=x+w/2-arenaTable(i).side*S*.8;g.globalAlpha=.16;g.font=`${S*3}px serif`;g.textAlign="center";g.textBaseline="middle";g.fillText(tm.e||"⭐",nx,sz0+sh2*.58);g.globalAlpha=1;
   g.font=`700 ${S*.52}px Fredoka, Nunito, sans-serif`;g.fillStyle="rgba(255,246,220,.95)";g.fillText((tm.n||"").toUpperCase(),nx,sz0+S*1.1);
-  {const tz=throwZone(i),zx=sx0+(tz.x0-ARENA.x0)/PX*S,zw=(tz.x1-tz.x0)/PX*S;g.fillStyle="rgba(255,236,170,.13)";g.fillRect(zx+4,sz0+S*1.7,zw-8,sh2-S*2.1);g.setLineDash([10,8]);g.strokeStyle="rgba(255,226,140,.95)";g.lineWidth=3;g.strokeRect(zx+4,sz0+S*1.7,zw-8,sh2-S*2.1);g.setLineDash([]);
+  {const tz=throwZone(i),zx=sx0+(tz.x0-ARENA.x0)/PX*S,zw=(tz.x1-tz.x0)/PX*S;const gx0=tz.x0-ARENA.x0<=i*SW+ZGAP+1?i*SW:tz.x1-ARENA.x0,gxs=sx0+gx0/PX*S,gw=ZGAP/PX*S;g.fillStyle="rgba(25,6,14,.42)";g.fillRect(gxs,sz0+S*1.2,gw,sh2-S*1.2);g.strokeStyle="rgba(255,255,255,.12)";g.lineWidth=2;for(let yy=sz0+S*1.2;yy<sz0+sh2;yy+=S*.5){g.beginPath();g.moveTo(gxs,yy);g.lineTo(gxs+gw,yy+S*.5);g.stroke()}
+   g.fillStyle="rgba(255,236,170,.13)";g.fillRect(zx+4,sz0+S*1.7,zw-8,sh2-S*2.1);g.setLineDash([10,8]);g.strokeStyle="rgba(255,226,140,.95)";g.lineWidth=3;g.strokeRect(zx+4,sz0+S*1.7,zw-8,sh2-S*2.1);g.setLineDash([]);
    g.fillStyle="rgba(58,14,28,.85)";const lw=S*2.2;rr(g,zx+zw/2-lw/2,sz0+S*1.5,lw,S*.5,S*.25);g.fill();g.fillStyle="#ffe9b0";g.font=`800 ${S*.3}px Fredoka, Nunito, sans-serif`;g.fillText("🎯 THROW ZONE",zx+zw/2,sz0+S*1.76)}
   if(i>0){g.fillStyle="#fff2c8";g.fillRect(x-2,sz0,4,sh2)}}
  // lamps & pines outside stage
