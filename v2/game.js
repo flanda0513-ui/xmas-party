@@ -20,6 +20,9 @@ const KEY="xmas-party-town-v1";
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
 const TESTU=/[?&]room=[a-z0-9]/.test(location.search)&&(/[?&]tu=([a-z0-9]{1,12})/.exec(location.search)||[])[1];if(TESTU)saved={};
 const S={food:{},item:"",sit:-1,act:null,actAt:0,actStart:0,yaw:0,uid:saved.uid||null,accts:{},players:{},msgs:{},gifts:{},pos:{},x:20*T,y:16*T,dir:0,moving:false,tx:null,ty:null,ch:"lobby",tab:"chat",anim:0};
+S.wals={};const WAL0=500;function wal(){const w=S.wals[S.uid];return w?w.c:WAL0}
+function walAdd(n){if(!S.uid)return;const v=Math.max(0,wal()+n);S.wals[S.uid]={c:v,ts:Date.now()};pub("wal/"+S.uid,S.wals[S.uid],true);walUI()}
+function walUI(){const e=$("wal");if(e)e.textContent="🪙 "+wal().toLocaleString("en");const w=wal();document.querySelectorAll("#giftGrid .gpick").forEach(b=>b.classList.toggle("poor",GIFTS[+b.dataset.i][2]>w));if(typeof sendLabel==="function")sendLabel()}
 function save(){if(TESTU)return;try{localStorage.setItem(KEY,JSON.stringify({uid:S.uid}))}catch(e){}}
 const me=()=>S.uid?S.players[S.uid]:null;
 const pname=uid=>S.players[uid]?.name||"Mystery guest";
@@ -43,6 +46,7 @@ function startNet(){
  setTimeout(()=>{if(!synced){synced=true;loginReady()}},9000);
  netStatus()}
 function onNet(t,d){const k=t.split("/")[0];if(k==="pg"){cfNet(t,d);return}if(k==="scr"){scrNet(t,d);return}if(k==="sign"||k==="egg"){gbNet(t,d);return}if(k==="cf")return;
+ if(k==="wal"){const uid=str(t.split("/")[1],40);if(uid&&d&&typeof d.c==="number"){const o=S.wals[uid];if(!o||num(d.ts)>=o.ts){S.wals[uid]={c:Math.max(0,Math.round(d.c)),ts:num(d.ts)};walUI()}}return}
  if(k==="acct"){const eh=str(t.split("/")[1],40);if(eh&&d&&typeof d.h==="string"){const o=S.accts[eh];if(!o||num(d.ts)<num(o.ts)||!o.h)S.accts[eh]={h:d.h.slice(0,100),ts:num(d.ts)}}return}
  if(k==="player"){const p=cleanP(d);if(!p)return;const o=S.players[p.uid];if(o&&o.ts>=p.ts)return;S.players[p.uid]=p;dirty.people=dirty.gifts=dirty.chat=1;return}
  if(k==="pos"){const uid=str(t.split("/")[1],40);if(!uid||uid===S.uid||!d)return;const p=S.pos[uid]||(S.pos[uid]={x:num(d.x),y:num(d.y),dx:num(d.x),dy:num(d.y)});
@@ -188,12 +192,12 @@ function renderWho(){const here=[...(me()?[me().name+" (me)"]:[]),...online().fi
 
 // ---------- gifts ----------
 let selGift=0,selWrap=0;
-$("giftGrid").innerHTML=GIFTS.map((x,i)=>`<button type="button" class="pick gpick" data-i="${i}" aria-pressed="${i===0}">${giftIc(i)}<b>${x[1]}</b><small>✦ ${x[2].toLocaleString("en")}</small></button>`).join("");
+$("giftGrid").innerHTML=GIFTS.map((x,i)=>`<button type="button" class="pick gpick" data-i="${i}" aria-pressed="${i===0}">${giftIc(i)}<b>${x[1]}</b><small>🪙 ${x[2].toLocaleString("en")}</small></button>`).join("");
 $("wrapRow").innerHTML=WRAP.map((w,i)=>`<button type="button" class="sw" data-i="${i}" style="background:${w[0]}" aria-label="${w[1]} wrapping" aria-pressed="${i===0}"></button>`).join("");
 $("giftGrid").onclick=e=>{const b=e.target.closest(".pick");if(!b)return;selGift=+b.dataset.i;for(const x of $("giftGrid").children)x.setAttribute("aria-pressed",x===b);sendLabel()};
-function sendLabel(){$("giftSend").textContent=`🎁 Send the ${GIFTS[selGift][1]}`}sendLabel();
+function sendLabel(){const c=GIFTS[selGift][2];$("giftSend").textContent=`🎁 Send the ${GIFTS[selGift][1]} · 🪙 ${c.toLocaleString("en")}`;$("giftSend").classList.toggle("poor",c>wal())}sendLabel();
 $("wrapRow").onclick=e=>{const b=e.target.closest(".sw");if(!b)return;selWrap=+b.dataset.i;for(const x of $("wrapRow").children)x.setAttribute("aria-pressed",x===b)};
-$("giftSend").onclick=()=>{const to=$("giftTo").value;if(!to||!me()){toast("Pick a colleague first");return}
+$("giftSend").onclick=()=>{const to=$("giftTo").value;if(!to||!me()){toast("Pick a colleague first");return}const cost=GIFTS[selGift][2];if(cost>wal()){toast(`Not enough coins 🪙 You have ${wal().toLocaleString("en")}, this costs ${cost.toLocaleString("en")}. Open treasure chests in Gift Rush to earn more!`,4500);return}walAdd(-cost);
  const gg={id:rid(),from:S.uid,to,item:selGift,wrap:selWrap,note:$("giftMsg").value.trim().slice(0,80),ts:Date.now(),opened:false,openedAt:0};
  S.gifts[gg.id]=gg;pub("gift/"+gg.id,gg,true);doAct("gift",to);$("giftMsg").value="";toast(`🎁 Sent to ${pname(to)}! Waiting for them to open it.`);burst(S.x,S.y-20);
  sysMsg("lobby",`${me().name} sent ${pname(to)} a ${GIFTS[gg.item][1]} 🎁`);announceGift(gg);renderGifts()};
@@ -268,7 +272,7 @@ const PTS=[10,10,.5];
 const CFQ=location.hash==="#fast";
 const TOUCH=matchMedia("(pointer:coarse)").matches;
 const GAMES=[{id:"cake",n:"Cake Fight",e:"🎂",tc:["👆 Tap the floor to walk","🍰 Grab 2 cakes at your table","🎯 Throw from the THROW ZONE","🛡️ Outside the zone = safe, no points"],kc:["⌨️ WASD / arrows to walk","🍰 Grab 2 cakes at your table","🎯 Throw from the THROW ZONE (F)","🛡️ Outside the zone = safe, no points"],d:CFQ?20000:90000,how:"Each team gets its own zone in the Cake Arena. Walk to the cake table at the side of your zone to pick up 2 cakes, step into your 🎯 THROW ZONE, and throw them at rivals (tap them, 🎯, or F on a keyboard). Then run back for more. Only players inside a THROW ZONE can be hit, so you are safe while reloading at your table, but you can't score there either. Keep moving to dodge! 1 point per splat."},
- {id:"gift",n:"Gift Rush",e:"🎁",tc:["👆 Tap the floor to walk","🎁 Walk over glowing presents"],kc:["⌨️ WASD / arrows to walk","🎁 Walk over glowing presents"],d:CFQ?20000:45000,how:"Presents pop up all over the hall. Walk over them to grab them. 1 point per present!"},
+ {id:"gift",n:"Gift Rush",e:"🎁",tc:["👆 Tap the floor to walk","🎁 Walk over glowing presents","🧰 Chests = coins 🪙"],kc:["⌨️ WASD / arrows to walk","🎁 Walk over glowing presents","🧰 Chests = coins 🪙"],d:CFQ?20000:45000,how:"Presents pop up all over the hall. Walk over them to grab them. 1 point per present! Golden 🧰 treasure chests burst into a random pile of coins 🪙 for your wallet, spend them on gifts."},
  {id:"bell",n:"Jingle Bell Tap",e:"🔔",tc:["👆 Tap the golden bell fast!"],kc:["🖱️ Click the bell","⌨️ or hammer Space"],d:CFQ?10000:30000,how:"Tap the big bell as fast as you can! Every ring scores for your team. FINAL ROUND: points are doubled, so any team can still come back!"}];
 const CF_JOIN=CFQ?15000:30000,PG_INTRO=CFQ?5000:8000,CF_FIGHT=GAMES.reduce((a,g)=>a+g.d+PG_INTRO,0),CF_SHOW=60000,CF_RANGE=190,GIFT_MAX=120;const giftN=()=>Math.max(24,Math.min(GIFT_MAX,cfJoiners().length*3));
 let cfG=null;const cfJ={},cfS={},cfSplat={},cfSeen={},pgC={};let cfPick=0,cfAmmo=3,cfLast=0,cfReload=0,cfShown=new Set(),cfAnn="",my=[0,0,0],cfTeamCache={g:"",n:0,map:null},myPubAt=0,myDirty=false,bellLast=0;
@@ -282,7 +286,7 @@ function cfNet(t,d){const parts=t.split("/"),k=parts[1];if(!d||typeof d!=="objec
  const uid=str(parts[2],40);if(!uid)return;
  if(k==="j"){const o=cfJ[uid];if(o&&o.ts>=num(d.ts))return;cfJ[uid]={g:str(d.g,20),ts:num(d.ts)};return}
  if(k==="s"){const g=str(d.g,20),a=Array.isArray(d.a)?d.a.slice(0,3).map(v=>Math.max(0,Math.min(9999,num(v)|0))):[0,0,0];while(a.length<3)a.push(0);const o=cfS[uid];if(o&&o.g===g&&o.ts>=num(d.ts))return;cfS[uid]={g,a,ts:num(d.ts)};return}
- if(k==="c"){if(!cfG||str(d.g,20)!==cfG.id)return;const idx=num(+uid,-1)|0;if(idx<0||idx>=GIFT_MAX)return;const c={uid:str(d.uid,40),ts:num(d.ts)};const o=pgC[idx];if(!o||c.ts<o.ts||(c.ts===o.ts&&c.uid<o.uid)){if(o&&o.uid===S.uid&&c.uid!==S.uid)toast(`${pname(c.uid)} grabbed that one first!`,1500);pgC[idx]=c}return}
+ if(k==="c"){if(!cfG||str(d.g,20)!==cfG.id)return;const idx=num(+uid,-1)|0;if(idx<0||idx>=GIFT_MAX)return;const c={uid:str(d.uid,40),ts:num(d.ts)};const o=pgC[idx];if(!o||c.ts<o.ts||(c.ts===o.ts&&c.uid<o.uid)){if(o&&o.uid===S.uid&&c.uid!==S.uid){toast(`${pname(c.uid)} grabbed that one first!`,1500);const cv=chestOf(idx);if(cv)walAdd(-cv)}pgC[idx]=c}return}
  if(k==="t"){const id=uid;if(cfSeen[id])return;cfSeen[id]=1;const from=str(d.from,40),to=str(d.to,40);if(from===S.uid)return;if(!cfG||str(d.g,20)!==cfG.id)return;cfShow(from,to,!!d.hit)}}
 function cfPhase(){if(!cfG)return"none";const n=Date.now();if(n<cfG.t0)return"join";if(n<cfG.t1)return"fight";if(n<cfG.t1+CF_SHOW)return"done";return"none"}
 function cfJoiners(){if(!cfG)return[];return Object.keys(cfJ).filter(u=>cfJ[u].g===cfG.id&&cfJ[u].ts<=cfG.t0+1500&&S.players[u])}
@@ -293,12 +297,12 @@ function cakeOn(){return cfPhase()==="fight"&&pgSeg().i===0}
 function arenaB(){const T_=cfTeams(),n=T_.n||2;if(A.ARENA.n!==n)A.setArena(n,TEAMS.map(t=>t.c));const AR=A.ARENA,i=T_.map[S.uid]||0,sw=AR.w/n,tb=A.arenaTable?A.arenaTable(i):null;let x0=AR.x0+i*sw+12,x1=AR.x0+(i+1)*sw-12;if(tb){if(tb.side<0)x0=tb.x+tb.w/2+9;else x1=tb.x-tb.w/2-9;if(A.throwZone){const z=A.throwZone(i);if(tb.side<0)x1=z.x1;else x0=z.x0}}return{x0,x1,y0:AR.y0+34,y1:AR.y0+AR.h-14,tb}}
 function enterArena(){const b=arenaB();S.sit=-1;S.act=null;S.tx=null;S.wp=null;S.x=b.x0+(b.x1-b.x0)*(.25+Math.random()*.5);S.y=b.y0+(b.y1-b.y0)*(.45+Math.random()*.3);S.yaw=Math.PI;S.inArena=true;cfAmmo=0;cfPick=0;lastSent="";sendPos(true)}
 function leaveArena(){S.inArena=false;S.tx=null;S.wp=null;S.x=20*T+(Math.random()-.5)*120;S.y=15.5*T+(Math.random()-.5)*30;lastSent="";sendPos(true)}
-function playerScores(u){const giftN=Object.values(pgC).filter(c=>c.uid===u).length;const a=u===S.uid?my:(cfS[u]&&cfS[u].g===cfG.id?cfS[u].a:[0,0,0]);return[a[0],giftN,a[2]]}
+function playerScores(u){const giftN=Object.entries(pgC).filter(([k,c])=>c.uid===u&&!chestOf(+k)).length;const a=u===S.uid?my:(cfS[u]&&cfS[u].g===cfG.id?cfS[u].a:[0,0,0]);return[a[0],giftN,a[2]]}
 function cfScores(){const T=cfTeams();const raw=GAMES.map(()=>new Array(T.n).fill(0)),size=new Array(T.n).fill(0),per={};for(const u in T.map){const p=playerScores(u);per[u]=p;size[T.map[u]]++;p.forEach((v,gi)=>raw[gi][T.map[u]]+=v*PTS[gi])}
  const sc=raw.map(row=>row.map((v,ti)=>size[ti]?Math.round(v*4/size[ti]):0));const tot=new Array(T.n).fill(0);sc.forEach(row=>row.forEach((v,ti)=>tot[ti]+=v));return{sc,tot,size,per,T,stars:tot}}
 function pubMine(force){if(!cfG||!inGame())return;const n=Date.now();if(!force&&n-myPubAt<500){myDirty=true;return}myPubAt=n;myDirty=false;pub("pg/s/"+S.uid,{g:cfG.id,a:my,ts:n},true)}
 setInterval(()=>{if(myDirty)pubMine(true)},600);
-function cfStart(){if(!me())return;const ph=cfPhase();if(ph==="join"||ph==="fight"){cfOpen();return}const now=Date.now();const g={id:rid(),by:S.uid,t0:now+CF_JOIN,t1:now+CF_JOIN+CF_FIGHT,ts:now};cfG=g;for(const x in pgC)delete pgC[x];pub("pg/game",g,true);cfJoin();sysMsg("lobby",`${me().name} started the 🎉 Party Games (teams of 4, 3 mini-games, about 5 minutes)! Tap “Join” in the next 30 seconds`)}
+function cfStart(){if(!me())return;const ph=cfPhase();if(ph==="join"||ph==="fight"){cfOpen();return}if(!isHost()){toast("Only the host can start the Party Games 🎅 You'll get a notice to join!",3500);return}const now=Date.now();const g={id:rid(),by:S.uid,t0:now+CF_JOIN,t1:now+CF_JOIN+CF_FIGHT,ts:now};cfG=g;for(const x in pgC)delete pgC[x];pub("pg/game",g,true);cfJoin();sysMsg("lobby",`${me().name} started the 🎉 Party Games (teams of 4, 3 mini-games, about 5 minutes)! Tap “Join” in the next 30 seconds`)}
 function cfJoin(){if(!me()||cfPhase()!=="join")return;const j={g:cfG.id,ts:Date.now()};cfJ[S.uid]=j;pub("pg/j/"+S.uid,j,true);my=[0,0,0];cfAmmo=3;toast("You're in! Teams are picked when the games start 🎉",3000);renderCf()}
 const DUMMY="npc-dummy";function soloOn(){return cfG&&cakeOn()&&!pgSeg().intro&&cfJoiners().length===1&&inGame()}
 function dummyPos(){const AR=A.ARENA,n=cfTeams().n||2,sw=AR.w/n,t=performance.now()/1000,i=(cfTeams().map[S.uid]||0)===0?1:0;let cx=AR.x0+(i+.5)*sw,hw=sw*.2;if(A.throwZone){const z=A.throwZone(i);cx=(z.x0+z.x1)/2;hw=(z.x1-z.x0)*.35}return{x:cx+Math.sin(t*.8)*hw,y:AR.y0+AR.h*.62+Math.cos(t*.55)*AR.h*.18,mv:true}}
@@ -317,8 +321,9 @@ function cfShow(from,to,hit){const a=where(from),b=where(to);if(!a||!b)return;if
  if(!hit)setTimeout(()=>sfx("miss"),550);if(hit)setTimeout(()=>{cfSplat[to]=Date.now()+2200;sfx("splat");if(has3d)try{const tb=where(to),ft=cfTeamOf(from);A.floatText(tb.x,tb.y,"SPLAT!","#fff3c4");const fa=where(from);if(fa)A.floatText(fa.x,fa.y,"+1",ft!=null?TEAMS[ft].c:"#ffd45e")}catch(e){}if(to===S.uid){const st=$("stage");st.classList.remove("shake");void st.offsetWidth;st.classList.add("shake")}if(to===S.uid)setTimeout(()=>sfx("hurt"),60);if(to===S.uid){const s=$("splat");s.classList.remove("on");void s.offsetWidth;s.classList.add("on");toast(`💥 ${pname(from)} caked you!`,1600)}else if(from===S.uid)toast(`🎯 Splat! You hit ${pname(to)}`,1300)},550)}
 // gift rush
 function giftList(){if(!cfG)return[];const s0=gameStart(1),now=Date.now(),d=GAMES[1].d;if(now<s0||now>=s0+d)return[];const out=[];
- const N=giftN(),B=Math.max(6,Math.ceil(N/8));for(let k=0;k<N;k++){const at=s0+Math.floor(k/B)*((d-6000)/Math.ceil(N/B));if(at>now)break;if(pgC[k])continue;const r=rng(hstr(cfG.id+"#"+k));let x=0,y=0;for(let tries=0;tries<30;tries++){x=2*T+r()*(WW-4*T);y=3.5*T+r()*(WH-5.5*T);if(!blocked(x,y))break}out.push({id:k,x,y,c:k%4})}return out}
-function giftTick(){if(!inGame())return;const sg=pgSeg();if(sg.intro||GAMES[sg.i].id!=="gift")return;for(const g of giftList()){if(Math.hypot(g.x-S.x,g.y-S.y)<22){const c={uid:S.uid,ts:Date.now()};pgC[g.id]=c;pub("pg/c/"+g.id,{g:cfG.id,...c},true);burst(g.x,g.y-10);sfx("gift");toast("+1 🎁",900)}}}
+ const N=giftN(),B=Math.max(6,Math.ceil(N/8));for(let k=0;k<N;k++){const at=s0+Math.floor(k/B)*((d-6000)/Math.ceil(N/B));if(at>now)break;if(pgC[k])continue;const r=rng(hstr(cfG.id+"#"+k));let x=0,y=0;for(let tries=0;tries<30;tries++){x=2*T+r()*(WW-4*T);y=3.5*T+r()*(WH-5.5*T);if(!blocked(x,y))break}out.push({id:k,x,y,c:k%4,chest:chestOf(k)>0})}return out}
+function chestOf(k){if(!cfG)return 0;const r=rng(hstr(cfG.id+"$"+k));if(r()>=.24)return 0;const q=r(),v=r();return q<.6?Math.round((100+v*700)/10)*10:q<.88?Math.round((1000+v*5000)/100)*100:q<.98?Math.round((8000+v*22000)/100)*100:Math.round((50000+v*70000)/1000)*1000}
+function giftTick(){if(!inGame())return;const sg=pgSeg();if(sg.intro||GAMES[sg.i].id!=="gift")return;for(const g of giftList()){if(Math.hypot(g.x-S.x,g.y-S.y)<22){const c={uid:S.uid,ts:Date.now()};pgC[g.id]=c;pub("pg/c/"+g.id,{g:cfG.id,...c},true);burst(g.x,g.y-10);sfx("gift");const cv=chestOf(g.id);if(cv){walAdd(cv);toast(`🧰 Treasure! +${cv.toLocaleString("en")} 🪙`,1600);try{A.floatText&&A.floatText(g.x,g.y-30,"+"+cv.toLocaleString("en")+" 🪙","#ffd84a")}catch(e){}}else toast("+1 🎁",900)}}}
 // bell tap
 function bellTap(){if(!inGame())return;const sg=pgSeg();if(sg.intro||GAMES[sg.i].id!=="bell")return;const n=performance.now();if(n-bellLast<55)return;bellLast=n;my[2]++;pubMine(false);sfx("bell");const b=$("bellBtn");b.classList.remove("ring");void b.offsetWidth;b.classList.add("ring");$("bellN").textContent=my[2]}
 $("throwBtn").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(cfAmmo)cfThrowNearest();else toast("Run to the cake table at your side! 🍰",1400)});
@@ -326,10 +331,12 @@ $("bellBtn").addEventListener("pointerdown",e=>{e.preventDefault();bellTap()});
 addEventListener("keydown",e=>{if(e.code==="Space"&&!e.target.matches("input,textarea,select")&&!$("bell").hidden){e.preventDefault();bellTap()}});
 addEventListener("keydown",e=>{if(e.code==="KeyF"&&!e.repeat&&!e.target.matches("input,textarea,select")&&inGame()){const sg=pgSeg();if(!sg.intro&&GAMES[sg.i].id==="cake"){e.preventDefault();cfThrowNearest()}}});
 function standLine(){const{tot}=cfScores();const o=tot.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v);if(!o.length||!o[0].v)return"";const mt=cfTeams().map[S.uid];const mine=o.findIndex(x=>x.i===mt);return`<div class="stand">👑 Leading: <b style="color:${TEAMS[o[0].i].c}">${TEAMS[o[0].i].e} ${TEAMS[o[0].i].n}</b> ${o[0].v}${mine>0?` · You're #${mine+1} with ${o[mine].v}`:""}</div>`}
+const HOST_H="a8c78c84f2fea9936f5aeede9d97dae56c53ae08f676a17155cd50d206d225f5";function isHost(){try{return localStorage.getItem("xmhost2")==="1"}catch(e){return false}}
 function cfOpen(){renderCfModal();$("cfM").classList.add("on")}
 const gameList=()=>GAMES.map((g,i)=>`<div class="pgg"><span>${g.e}</span><div><b>${i+1}. ${g.n}</b><small>${g.how}</small></div></div>`).join("");
 function renderCfModal(){const ph=cfPhase();let h="";$("cfM").querySelector(".card").classList.add("pgdark");$("cfT").hidden=ph==="done";
- if(ph==="none")h=`<p style="color:#1f1712;margin-bottom:8px">Everyone who joins is split into teams for 3 quick mini-games (about 5 minutes). Teams of about 4. Your team's points from all 3 games are added up, and the highest total wins! (Smaller teams are scaled up so it stays fair.)</p>${gameList()}<button class="pri" id="cfGo" style="width:100%;margin-top:12px">Start the Party Games</button>`;
+ if(ph==="none"&&!isHost())h=`<p style="color:#1f1712;margin-bottom:8px">The host will start the Party Games soon. When it starts you'll get a notice, tap <b>Join</b> within 30 seconds!</p>${gameList()}`;
+ else if(ph==="none")h=`<p style="color:#1f1712;margin-bottom:8px">Everyone who joins is split into teams for 3 quick mini-games (about 5 minutes). Teams of about 4. Your team's points from all 3 games are added up, and the highest total wins! (Smaller teams are scaled up so it stays fair.)</p>${gameList()}<button class="pri" id="cfGo" style="width:100%;margin-top:12px">Start the Party Games</button>`;
  else if(ph==="join"){const js=cfJoiners(),inn=cfJ[S.uid]&&cfJ[S.uid].g===cfG.id;h=`<p>Starting in <b>${Math.ceil((cfG.t0-Date.now())/1000)}s</b> · ${js.length} joined</p><p style="color:#1f1712;font-size:14px">${js.map(u=>esc(pname(u))).join(", ")}</p>${gameList()}`+(inn?`<p style="margin-top:8px">You're in! 🎉</p>`:`<button class="pri" id="cfJn" style="width:100%;margin-top:10px">Join</button>`)}
  else if(ph==="fight"){const{stars,T}=cfScores();h=`<p>Games in progress. ${T.map[S.uid]==null?"You can join the next match.":""}</p>`+stars.map((v,i)=>`<div class="cfrow" style="background:${TEAMS[i].c}">${TEAMS[i].e} ${TEAMS[i].n}<b>${v} pts</b></div>`).join("")}
  else h=cfResultsHTML();
@@ -518,11 +525,13 @@ const GMOVES={drive:['translateX(-105vw)','translateX(5vw)','translateX(0)','tra
 function announceGift(g){if(!g||galaSeen.has(g.id))return;galaSeen.add(g.id);if(!me()||$("screen").style.display!=="none")return;
  if(cfPhase()==="fight"){return}galaQ.push(g);galaNext()}
 function galaNext(){if(galaOn||!galaQ.length)return;if(cfPhase()==="fight"){galaQ.length=0;return}const g=galaQ.shift(),G=GIFTS[g.item],big=G[3]!=="simple",ms=big?4200:2800;galaOn=true;clearTimeout(galaT);galaT=setTimeout(galaDone,ms);
- const el=$("gala");$("galaT").textContent="✦ "+G[1]+" ✦";$("galaL").textContent=`${pname(g.from)} → ${pname(g.to)}`;$("galaC").textContent="✦ "+G[2].toLocaleString("en");const h=$("galaH");h.src=giftSrc(g.item);el.hidden=false;el.classList.toggle("big",big);
+ const el=$("gala");$("galaT").textContent="✦ "+G[1]+" ✦";$("galaL").textContent=`${pname(g.from)} → ${pname(g.to)}`;$("galaC").textContent="🪙 "+G[2].toLocaleString("en");const h=$("galaH");h.src=giftSrc(g.item);el.hidden=false;el.classList.toggle("big",big);
  try{h.animate(GMOVES[G[3]].map((transform,i)=>({transform,opacity:i===0||i===4?0:1,offset:[0,.22,.5,.8,1][i]})),{duration:ms,easing:"ease-in-out",fill:"both"})}catch(e){}
  const n=big?60:26;for(let k=0;k<n;k++){const st=document.createElement("i");st.textContent=G[3]==="snow"||G[3]==="rise"?"❄":"✦";st.style.left=Math.random()*100+"%";st.style.fontSize=10+Math.random()*20+"px";el.appendChild(st);try{st.animate([{transform:"translateY(0)"},{transform:"translateY(115vh) rotate(260deg)"}],{duration:1800+Math.random()*2000,delay:Math.random()*1400})}catch(e){}}
  try{sfx("win")}catch(e){}}
 function galaDone(){clearTimeout(galaT);const el=$("gala");el.hidden=true;$("galaH").getAnimations&&$("galaH").getAnimations().forEach(a=>a.cancel());el.querySelectorAll("i").forEach(i=>i.remove());galaOn=false;setTimeout(galaNext,300)}
 $("gala").onclick=galaDone;
 
+(async()=>{try{const u=new URL(location.href),c=u.searchParams.get("host");if(!c)return;const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(c));const hx=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("");if(hx===HOST_H){localStorage.setItem("xmhost2","1");toast("🎅 Host mode on: you can start the Party Games",4000)}u.searchParams.delete("host");history.replaceState(null,"",u)}catch(e){}})();
+setInterval(()=>walUI(),1500);
 })();

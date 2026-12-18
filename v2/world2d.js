@@ -248,6 +248,14 @@ function setPickups(list){const seen=new Set();for(const p of list){seen.add(p.i
 let musicOn=false;
 const SPLAT=(()=>{const c=mk(128,128),x=c.getContext("2d");x.translate(64,64);const blob=(r,col)=>{x.fillStyle=col;x.beginPath();for(let a=0;a<=24;a++){const t=a/24*Math.PI*2,rr=r*(.75+.35*Math.abs(Math.sin(t*3.3+1)));x.lineTo(Math.cos(t)*rr,Math.sin(t)*rr)}x.fill()};
  blob(44,"#ffd6de");blob(34,"#fffaf4");for(let i=0;i<9;i++){const a=i*.7,r=46+((i*13)%14);x.fillStyle=i%2?"#fffaf4":"#ffb3c2";x.beginPath();x.arc(Math.cos(a)*r,Math.sin(a)*r,4+(i%3)*2,0,7);x.fill()}x.fillStyle="#e8505a";x.beginPath();x.arc(6,-4,6,0,7);x.fill();return c})();
+function drawChest(g,x,y,t){const b=Math.sin(t/240+x)*3,w=S*1.25,h=S*.95,top=y-h+b,mid=top+h*.42;glow(g,x,mid,S*1.6,"rgba(255,215,90,A)",.6+.2*Math.sin(t/180));
+ g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(x,y,w*.6,7,0,0,7);g.fill();
+ g.lineWidth=3;g.strokeStyle="#3a1a08";
+ const bd=g.createLinearGradient(0,mid,0,y+b);bd.addColorStop(0,"#c47a34");bd.addColorStop(1,"#7a4018");g.fillStyle=bd;rr(g,x-w/2,mid,w,y+b-mid,5);g.fill();g.stroke();
+ const ld=g.createLinearGradient(0,top,0,mid);ld.addColorStop(0,"#d98c40");ld.addColorStop(1,"#9a5424");g.fillStyle=ld;g.beginPath();g.moveTo(x-w/2,mid);g.lineTo(x-w/2,top+h*.18);g.quadraticCurveTo(x,top-h*.22,x+w/2,top+h*.18);g.lineTo(x+w/2,mid);g.closePath();g.fill();g.stroke();
+ g.fillStyle="#f3c94a";g.strokeStyle="#8a6010";g.lineWidth=1.5;for(const dx of[-.33,.33]){g.fillRect(x+dx*w-4,top+h*.02,8,y+b-top-h*.02);g.strokeRect(x+dx*w-4,top+h*.02,8,y+b-top-h*.02)}
+ g.fillRect(x-w/2,mid-3,w,6);g.strokeRect(x-w/2,mid-3,w,6);g.fillStyle="#ffe58a";rr(g,x-8,mid-6,16,16,3);g.fill();g.stroke();g.fillStyle="#3a1a08";g.fillRect(x-2,mid,4,6);
+ for(let i=0;i<4;i++){const a=t/300+i*1.6;const cx=x+Math.cos(a)*w*.5,cy=top-6-Math.abs(Math.sin(a*1.3))*14;g.fillStyle="#ffd84a";g.strokeStyle="#a07010";g.beginPath();g.arc(cx,cy,5,0,7);g.fill();g.stroke()}}
 function drawGift(g,x,y,c,t){const cols=["#e8505a","#3fa860","#d9a514","#3b8fd8"],col=cols[c%4],b=Math.sin(t/260+x)*4,w=S*.8,h=S*.7;glow(g,x,y-h*.6+b,S*1.1,"rgba(255,240,170,A)",.55);
  g.fillStyle="rgba(0,0,0,.22)";g.beginPath();g.ellipse(x,y,w*.55,6,0,0,7);g.fill();g.fillStyle=col;g.fillRect(x-w/2,y-h+b,w,h);g.fillStyle=shade(col,-.25);g.fillRect(x-w/2,y-h+b,w,h*.2);
  g.fillStyle="#fff6d8";g.fillRect(x-4,y-h+b,8,h);g.beginPath();g.ellipse(x-9,y-h-5+b,10,6,-.4,0,7);g.ellipse(x+9,y-h-5+b,10,6,.4,0,7);g.fill()}
@@ -359,7 +367,7 @@ function frame2(t,dt,st){const[cw,ch]=resize();const g=cx2;dt=Math.min(.05,dt||.
  }else{
   for(let i=0;i<ARENA.n;i++)items.push({k:-1,d:()=>drawArenaTable(g,i,t)});
  }
- for(const[id,p]of pickups)items.push({k:p.y,d:()=>{const[x,y]=P(p.x,p.y);drawGift(g,x,y,p.c,t)}});
+ for(const[id,p]of pickups)items.push({k:p.y,d:()=>{const[x,y]=P(p.x,p.y);if(p.chest)drawChest(g,x,y,t);else drawGift(g,x,y,p.c,t)}});
  const seen=new Set(),drawn=new Map();
  for(const p of st.list){seen.add(p.uid);const u=charState(p.uid);if(p.act==="pick"&&inA){let bd=1e9;for(let k=0;k<ARENA.n;k++){const tb=arenaTable(k),d=Math.abs(tb.x-p.x);if(d<bd){bd=d;p._side=tb.x<p.x?1:-1}}}
   items.push({k:p.y+(p.sit?(sitRow(p.x,p.y)<0?.1:-.1):0),d:()=>{drawn.set(p.uid,drawChar(g,P,p,u,dt,t))}})}
