@@ -271,7 +271,13 @@ function sitRow(x,y){let bd=1e9,r=1;for(const tb of TABLES){const d=Math.abs(tb.
 function kitPose(p,u,id,dt){const K2=KIT_AX[id]||{side:[.5,.5,.5,.5],front:[.5,.5,.5,.5],cake:[.4,.45,.5,.35],cakeZ:[.85,1,1,1],react3:.55},now=performance.now()/1000,act=p.act,at=p.actT||0;
  if(u.throwT!=null){const tt=now-u.throwT;if(tt<1.1){const j=tt<.12?1:tt<.47?2:3;return{sheet:"cake",j,z:K2.cakeZ[j],ax:K2.cake[j],d:u.throwD||1,cake:1}}u.throwT=null}
  if(u.hitT!=null){const tt=now-u.hitT;if(tt<2.05){const j=tt<.5?0:tt<1.18?1:2;return{sheet:"react",j,z:1,ax:.5,d:1}}u.hitT=null}
- if(p.sit){const row=sitRow(p.x,p.y);return row<0?{sheet:"idle",j:0,z:1,ax:.5,d:1,drop:S*.9}:{sheet:"back",j:0,z:1,ax:.5,d:1,drop:S*.32}}u.sitT=null;
+ const sitF=(j,d,full)=>({sheet:"sit",j,z:SIT_Z[j],ax:SIT_AX[j],d,drop:full*[0,.3,.65,1][j]});
+ const sitD=()=>{let bd=1e9,dd=1;for(const tb of TABLES){const q=Math.abs(tb.cx-p.x)+Math.abs(tb.cy-p.y);if(q<bd){bd=q;dd=p.x<=tb.cx?1:-1}}return dd};
+ if(p.sit){const row=sitRow(p.x,p.y),full=row<0?S*.9:S*.32;if(u.sitT==null){u.sitT=now;u.sitD=sitD();u.sitRow=row}u.standT=null;const k=(now-u.sitT)/.215;
+  if(k<4)return sitF(Math.min(3,Math.floor(k)),u.sitD,full);
+  return row<0?{sheet:"idle",j:0,z:1,ax:.5,d:1,drop:full}:{sheet:"back",j:0,z:1,ax:.5,d:1,drop:full}}
+ if(u.sitT!=null){if(!p.mv&&!act){u.standT=now;u.standFull=u.sitRow<0?S*.9:S*.32}u.sitT=null}
+ if(u.standT!=null){const k=(now-u.standT)/.2;if(k<4&&!p.mv)return sitF(3-Math.floor(k),u.sitD||1,u.standFull||0);u.standT=null}
  if(p.mv){u.walkT=(u.walkT||0)+dt;const side=Math.abs(u.mvx)>Math.abs(u.mvy)*1.3,dir=side?"side":u.mvy>0?"front":"back";const j=Math.floor(u.walkT*(side?7.5:6.5)*(.15+.85*walkMul(id)))%4;
   return{sheet:dir,j,z:1,ax:side?K2.side[j]:dir==="front"?K2.front[j]:.5,d:side?(u.mvx<0?-1:1):1,walk:1}}u.walkT=0;
  if(act==="pick")return{sheet:"cake",j:at<.32?0:1,z:at<.32?K2.cakeZ[0]:1,ax:at<.32?K2.cake[0]:K2.cake[1],d:-(p._side||1),cake:1};
