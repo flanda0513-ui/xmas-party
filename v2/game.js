@@ -148,7 +148,7 @@ const bubbles={};
 let lastT=performance.now(),yawMe=0;
 function step(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
  const playing=me()&&$("screen").style.display==="none";
- if(playing){let dx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),dy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
+ if(playing){let dx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),dy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);if(joyV&&Math.hypot(joyV.x,joyV.y)>.25){dx=joyV.x;dy=joyV.y;S.tx=null;S.wp=null}
   if(!dx&&!dy&&S.tx!=null){const ddx=S.tx-S.x,ddy=S.ty-S.y,d=Math.hypot(ddx,ddy);if(d<2){if(S.wp){S.tx=S.wp.x;S.ty=S.wp.y;S.wp=null}else S.tx=null}else{dx=ddx/d;dy=ddy/d}}
   const auto=S.tx!=null&&!(keys.arrowright||keys.d||keys.arrowleft||keys.a||keys.arrowdown||keys.s||keys.arrowup||keys.w);
   S.moving=!!(dx||dy);if(!auto)S.wp=null;
@@ -279,6 +279,12 @@ let cfG=null;const cfJ={},cfS={},cfSplat={},cfSeen={},pgC={};let cfPick=0,cfAmmo
 function hstr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // coins for each finished mini-game, based on your own result
+// virtual joystick (touch devices, during Cake Fight and Gift Rush)
+let joyV=null;{const J=$("joy"),K=$("joyK");let pid=null;const R=46;
+ const mv=e=>{const r=J.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=e.clientX-cx,y=e.clientY-cy;const d=Math.hypot(x,y);if(d>R){x=x/d*R;y=y/d*R}K.style.transform=`translate(${x}px,${y}px)`;joyV={x:x/R,y:y/R}};
+ J.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();pid=e.pointerId;J.setPointerCapture(pid);J.classList.add("on");mv(e)});
+ J.addEventListener("pointermove",e=>{if(e.pointerId===pid)mv(e)});
+ const up=e=>{if(e.pointerId!==pid)return;pid=null;joyV=null;K.style.transform="";J.classList.remove("on")};J.addEventListener("pointerup",up);J.addEventListener("pointercancel",up)}
 function roundPay(){if(!cfG||!S.uid||cfTeamOf(S.uid)==null&&cfPhase()!=="done")return;if(cfTeams().map[S.uid]==null)return;let end=cfG.t0;const el=Date.now()-cfG.t0;
  for(let gi=0;gi<GAMES.length;gi++){end+=PG_INTRO+GAMES[gi].d;if(Date.now()<end+800)break;const key="xmpay:"+cfG.id+":"+gi;try{if(localStorage.getItem(key))continue;localStorage.setItem(key,"1")}catch(e){}
   const sc=playerScores(S.uid)[gi]||0,base=200,per=[300,150,10][gi],amt=base+Math.round(sc*per),lab=[`${sc} splat${sc===1?"":"s"}`,`${sc} present${sc===1?"":"s"}`,`${sc} ring${sc===1?"":"s"}`][gi];
@@ -398,6 +404,7 @@ setInterval(()=>{try{const ph=cfPhase();
  if(S.inArena&&!inGame())leaveArena();if(!cakeOn())S.watch=false;
  if(has3d&&ph==="fight")try{const T_=cfTeams();A.setArena(T_.n,TEAMS.map(t=>t.c));for(let i=0;i<T_.n;i++)A.setTableCakes(i,i===T_.map[S.uid]&&S.inArena?6-cfAmmo:6)}catch(e){}
  roundPay();
+ {const sg2=ph==="fight"?pgSeg():null,on=TOUCH&&inGame()&&sg2&&!sg2.intro&&GAMES[sg2.i].id!=="bell"&&S.sit<0;document.body.classList.toggle("joy",!!on);if(!on)joyV=null}
  if(ph==="fight"&&!cfShown.has(cfG.id+"t")){const tm=cfTeams().map[S.uid];if(tm!=null){cfShown.add(cfG.id+"t");toast(`You're on team ${TEAMS[tm].e} ${TEAMS[tm].n}!`,4000)}}
  if(soloOn()&&!cfShown.has(cfG.id+"s")){cfShown.add(cfG.id+"s");toast("Solo practice! Throw cakes at Practice Santa 🎯",3500)}
  if(ph==="fight"&&cfJoiners().length<1&&!cfShown.has(cfG.id+"x")&&Date.now()>cfG.t0+3000&&synced&&performance.now()>15000){cfShown.add(cfG.id+"x");if(cfJ[S.uid]?.g===cfG.id)toast("Not enough players joined the Party Games. Try again with a friend!",4000);cfG.t1=Date.now()-CF_SHOW-1;cfG.ts=Date.now();pub("pg/game",cfG,true)}
