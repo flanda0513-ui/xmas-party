@@ -102,7 +102,7 @@ img.av{width:40px;height:40px;border-radius:50%;background:#f3e3c3;flex:none;obj
 .track:disabled{opacity:.45}
 .track.on{background:var(--coral);color:#fff;box-shadow:0 3px 0 var(--coral2)}.track.on span{background:#fff;color:var(--coral)}
 input[type=range]{padding:0;border:0;accent-color:var(--coral)}
-#hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font-size:13px}
+#hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font-size:13px}#hint{top:auto;bottom:74px;animation:hintOut .8s ease 7s forwards}@keyframes hintOut{to{opacity:0;visibility:hidden}}
 #acts{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;background:rgba(255,250,240,.94);padding:6px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:calc(100% - 20px)}
 body.login #acts{display:none}
 #acts button{min-height:48px;padding:0 12px;background:transparent;box-shadow:none;display:flex;align-items:center;gap:6px;border-radius:999px}
@@ -563,6 +563,6 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
 <script src="mqtt.min.js"></script>
 <script src="music.js?v=9"></script>
 <script src="world2d.js?v=10"></script>
-<script src="game.js?v=30"></script>
+<script src="game.js?v=31"></script>
 </body>
 </html>
