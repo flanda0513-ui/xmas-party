@@ -390,7 +390,7 @@ function frame2(t,dt,st){const[cw,ch]=resize();const g=cx2;dt=Math.min(.05,dt||.
   if(mine){const gg=g.createLinearGradient(0,b-fs,0,b+fs);gg.addColorStop(0,"#fff1b8");gg.addColorStop(1,"#e9b949");g.fillStyle=gg}else g.fillStyle="rgba(58,14,28,.9)";rr(g,a-w/2,b-fs*.9,w,fs*1.8,fs*.9);g.fill();g.strokeStyle="#e9c15a";g.lineWidth=1.5;g.stroke();g.fillStyle=mine?"#4a1408":"#ffe9b0";g.fillText(lab,a,b+1);g.globalAlpha=1}
   {const[x,y]=hallP(24.3*PX,6.3*PX);const[a,b]=W2S(x,y-GRAMO.height-S*.3);pill(g,"Jukebox · click me",a,b,fs*.9)}}
  const lab=[];for(const p of st.list){const d=drawn.get(p.uid);if(!d)continue;const[a,b]=W2S(d.x,d.top);lab.push({p,x:a,y:b-fs*1.1,z:p.y})}
- lab.sort((a,b)=>a.z-b.z);
+ lab.sort((a,b)=>(a.p.me?1:0)-(b.p.me?1:0)||a.z-b.z);
  for(const{p,x,y}of lab){const nm=p.me?p.name+" (me)":p.name;g.font=font;const w=g.measureText(nm).width+fs*1.1;
   if(p.me){const gg=g.createLinearGradient(0,y-fs*.75,0,y+fs*.75);gg.addColorStop(0,"#fff1b8");gg.addColorStop(1,"#e9b949");g.fillStyle=gg}else g.fillStyle="rgba(34,12,20,.8)";rr(g,x-w/2,y-fs*.75,w,fs*1.5,fs*.75);g.fill();g.strokeStyle=p.team||(p.me?"rgba(120,70,10,.6)":"rgba(243,201,90,.55)");g.lineWidth=p.team?3:1.2;g.stroke();g.fillStyle=p.me?"#4a1408":"#fff3dc";g.fillText(nm,x,y+1);
   if(p.emo){const k=Math.min(1,(p.actT||0)*4),bob=Math.sin(t/160)*3;g.font=`${fs*2.2*k}px serif`;g.fillText(p.emo,x,y-fs*(st.bubbles[p.uid]&&st.bubbles[p.uid].until>Date.now()?4.2:2.4)+bob);g.font=font}
