@@ -176,7 +176,7 @@ function where(uid){if(uid===DUMMY)return dummyPos();if(uid===S.uid)return{x:S.x
 requestAnimationFrame(step);
 
 // ---------- chat ----------
-function onChannel(){$("where").textContent=CH[S.ch];dirty.chat=1;sendPos(true);if(S.ch!=="lobby")toast(`You joined the ${CH[S.ch]}. Only people at this table can see your chat.`,2500)}
+function onChannel(){$("where").textContent=CH[S.ch];dirty.chat=1;sendPos(true);if(S.ch!=="lobby"&&!(cfG&&cfPhase()==="fight"))toast(`You joined the ${CH[S.ch]}. Only people at this table can see your chat.`,2500)}
 function sysMsg(ch,text){const m={id:rid(),ch,from:S.uid,text,ts:Date.now(),sys:true};S.msgs[m.id]=m;pub("msg/"+m.id,m,true);dirty.chat=1}
 $("chatForm").onsubmit=e=>{e.preventDefault();const v=$("chatIn").value.trim();if(!v||!me())return;$("chatIn").value="";
  const m={id:rid(),ch:S.ch,from:S.uid,text:v.slice(0,200),ts:Date.now()};S.msgs[m.id]=m;bubbles[S.uid]={text:m.text,until:Date.now()+6000};pub("msg/"+m.id,m,true);renderChat()};
