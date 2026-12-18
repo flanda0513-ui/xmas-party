@@ -302,7 +302,7 @@ function cfThrowAt(uid){if(!inGame())return false;const sg=pgSeg();if(sg.intro||
 function inThrowZone(){const b=arenaB();if(!b.tb||!A.throwZone)return true;const z=A.throwZone(cfTeams().map[S.uid]||0);return S.x>=z.x0&&S.x<=z.x1}
 function cfThrowNearest(){let best=null,bd=1e9;for(const o of cfEnemies()){const d=Math.hypot(o.x-S.x,o.y-S.y);if(d<bd){bd=d;best=o}}if(!best){toast("No rivals around. Go find one! 🏃",1600);return}cfThrowAt(best.uid)}
 function sfx(n){try{if(audioOK&&window.MUSIC&&MUSIC.sfx)MUSIC.sfx(n)}catch(e){}}
-function cfShow(from,to,hit){const a=where(from),b=where(to);if(!a||!b)return;if(from===S.uid)sfx("whoosh");if(has3d)try{A.throwCake(a.x,a.y,b.x,b.y,hit)}catch(e){}
+function cfShow(from,to,hit){const a=where(from),b=where(to);if(!a||!b)return;if(from===S.uid)sfx("whoosh");if(has3d)try{A.throwCake(a.x,a.y,b.x,b.y,hit,from,to)}catch(e){}
  if(!hit)setTimeout(()=>sfx("miss"),550);if(hit)setTimeout(()=>{cfSplat[to]=Date.now()+2200;sfx("splat");if(has3d)try{const tb=where(to),ft=cfTeamOf(from);A.floatText(tb.x,tb.y,"SPLAT!","#fff3c4");const fa=where(from);if(fa)A.floatText(fa.x,fa.y,"+1",ft!=null?TEAMS[ft].c:"#ffd45e")}catch(e){}if(to===S.uid){const st=$("stage");st.classList.remove("shake");void st.offsetWidth;st.classList.add("shake")}if(to===S.uid)setTimeout(()=>sfx("hurt"),60);if(to===S.uid){const s=$("splat");s.classList.remove("on");void s.offsetWidth;s.classList.add("on");toast(`💥 ${pname(from)} caked you!`,1600)}else if(from===S.uid)toast(`🎯 Splat! You hit ${pname(to)}`,1300)},550)}
 // gift rush
 function giftList(){if(!cfG)return[];const s0=gameStart(1),now=Date.now(),d=GAMES[1].d;if(now<s0||now>=s0+d)return[];const out=[];

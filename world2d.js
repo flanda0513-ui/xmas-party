@@ -224,7 +224,7 @@ function setTableCakes(team,n){arenaCakes[team]=n}
 
 // ---------- dynamic things ----------
 const flying=[],decals=[],parts=[],floats=[],pickups=new Map();
-function throwCake(x0,y0,x1,y1,hit){flying.push({x0,y0,x1:hit?x1:x1+(Math.random()-.5)*40,y1:hit?y1:y1+(Math.random()-.5)*40,hit,k:0,dur:.55,v:(Math.random()*4)|0})}
+function throwCake(x0,y0,x1,y1,hit,from,to){const u=from&&chars.get(from);if(u){u.throwT=performance.now()/1000;u.throwD=x1<x0?-1:1}flying.push({x0,y0,x1:hit?x1:x1+(Math.random()-.5)*40,y1:hit?y1:y1+(Math.random()-.5)*40,hit,to,k:0,dur:.55,v:(Math.random()*4)|0})}
 function splatAt(x,y){decals.push({x,y,born:performance.now(),r:Math.random()*6});const cols=["#ffffff","#fff4f0","#ffd6de","#ff8fa3","#e03040"];for(let i=0;i<26;i++){const a=Math.random()*Math.PI*2,sp=60+Math.random()*160;parts.push({x,y,h:AVH*.55,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.5,vh:80+Math.random()*220,c:cols[i%5],s:3+Math.random()*4,life:1})}}
 function puff(x,y){decals.push({x,y,born:performance.now(),r:Math.random()*6,small:1})}
 function burst(x,y){const cols=["#ffd34d","#ff5a6a","#7ad0ff","#8dff9a","#ffffff"];for(let i=0;i<30;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*140;parts.push({x,y,h:S*1.2,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.5,vh:150+Math.random()*250,c:cols[i%5],s:4+Math.random()*4,life:1.4,conf:1,rot:Math.random()*6})}}
@@ -237,12 +237,34 @@ function drawGift(g,x,y,c,t){const cols=["#e8505a","#3fa860","#d9a514","#3b8fd8"
  g.fillStyle="rgba(0,0,0,.22)";g.beginPath();g.ellipse(x,y,w*.55,6,0,0,7);g.fill();g.fillStyle=col;g.fillRect(x-w/2,y-h+b,w,h);g.fillStyle=shade(col,-.25);g.fillRect(x-w/2,y-h+b,w,h*.2);
  g.fillStyle="#fff6d8";g.fillRect(x-4,y-h+b,8,h);g.beginPath();g.ellipse(x-9,y-h-5+b,10,6,-.4,0,7);g.ellipse(x+9,y-h-5+b,10,6,.4,0,7);g.fill()}
 
+
+// ---------- action kits (per-character animation sheets: avatars/kits/<ID>_<sheet>.webp) ----------
+// Add a character by adding its atlas here (same sheet names and frame order) and dropping its webp files in avatars/kits/.
+const KIT_ATLAS={"M01":{"idle":[[277,17,448,1494]],"side":[[123,10,403,605],[844,11,184,603],[123,638,418,604],[865,638,176,604]],"front":[[219,8,190,597],[845,7,188,597],[217,636,193,602],[846,636,191,603]],"back":[[214,8,189,595],[846,8,185,595],[219,636,187,594],[852,636,186,592]],"sit":[[260,13,115,603],[853,44,148,572],[208,705,207,538],[834,738,251,505]],"cake":[[192,118,303,494],[854,14,168,597],[158,643,316,591],[736,653,477,581]],"react":[[215,4,196,602],[844,5,191,603],[235,633,180,611],[795,629,240,616]],"party":[[231,9,165,573],[856,9,171,573],[217,628,193,620],[779,629,319,619]]},"F01":{"idle":[[163,21,670,1494]],"side":[[149,8,321,571],[808,8,236,571],[147,637,321,569],[816,637,222,569]],"front":[[158,7,286,600],[805,7,257,588],[178,635,279,597],[806,635,271,596]],"back":[[175,9,229,601],[826,9,205,593],[224,635,218,593],[838,635,211,593]],"sit":[[202,8,192,608],[819,37,193,580],[197,701,208,543],[824,743,227,502]],"cake":[[150,88,298,514],[794,7,253,594],[139,634,330,595],[737,644,464,584]],"react":[[167,9,277,597],[788,9,284,597],[168,639,286,606],[799,635,270,609]],"party":[[190,11,239,578],[816,11,244,578],[189,633,251,608],[811,628,257,613]]}};
+const KIT_AX={M01:{side:[.48,.55,.48,.55],front:[.5,.5,.5,.5],cake:[.36,.4,.55,.25],cakeZ:[.83,1,.99,.97],react3:.59},
+ F01:{side:[.53,.58,.53,.57],front:[.53,.51,.47,.51],cake:[.46,.49,.51,.34],cakeZ:[.86,1,.99,.97],react3:.55}};
+const SIT_Z=[1,.95,.89,.826],SIT_AX=[.62,.66,.70,.74];
+function kitImg(id,sheet){return img("avatars/kits/"+id+"_"+sheet+".webp?v=1")}
+function hasKit(id){return!!KIT_ATLAS[id]}
+
 // ---------- characters ----------
 const chars=new Map();
 function charState(uid){let u=chars.get(uid);if(!u){u={phase:Math.random()*6,fx:1,face:1,px:null,py:null,lean:0,dust:0};chars.set(uid,u)}return u}
+function kitPose(p,u,id,dt){const K2=KIT_AX[id]||{side:[.5,.5,.5,.5],front:[.5,.5,.5,.5],cake:[.4,.45,.5,.35],cakeZ:[.85,1,1,1],react3:.55},now=performance.now()/1000,act=p.act,at=p.actT||0;
+ if(u.throwT!=null){const tt=now-u.throwT;if(tt<1.1){const j=tt<.12?1:tt<.47?2:3;return{sheet:"cake",j,z:K2.cakeZ[j],ax:K2.cake[j],d:u.throwD||1,cake:1}}u.throwT=null}
+ if(u.hitT!=null){const tt=now-u.hitT;if(tt<2.05){const j=tt<.5?0:tt<1.18?1:2;return{sheet:"react",j,z:1,ax:.5,d:1}}u.hitT=null}
+ if(p.sit){if(u.sitT==null){u.sitT=now;let bd=1e9;for(const tb of TABLES){const d=Math.abs(tb.cx-p.x)+Math.abs(tb.cy-p.y);if(d<bd){bd=d;u.sitD=p.x<tb.cx?1:-1}}}const j=Math.min(3,Math.floor((now-u.sitT)/.215));return{sheet:"sit",j,z:SIT_Z[j],ax:SIT_AX[j],d:u.sitD||1}}u.sitT=null;
+ if(p.mv){u.walkT=(u.walkT||0)+dt;const side=Math.abs(u.mvx)>Math.abs(u.mvy)*1.3,dir=side?"side":u.mvy>0?"front":"back";const j=Math.floor(u.walkT*(side?7.5:6.5))%4;
+  return{sheet:dir,j,z:1,ax:side?K2.side[j]:dir==="front"?K2.front[j]:.5,d:side?(u.mvx<0?-1:1):1,walk:1}}u.walkT=0;
+ if(act==="pick")return{sheet:"cake",j:at<.32?0:1,z:at<.32?K2.cakeZ[0]:1,ax:at<.32?K2.cake[0]:K2.cake[1],d:-(p._side||1),cake:1};
+ if((p.held|0)>0)return{sheet:"cake",j:1,z:1,ax:K2.cake[1],d:1,cake:1};
+ if(act==="wave"||act==="handshake")return{sheet:"react",j:3,z:1,ax:K2.react3,d:1};
+ if(act==="happy")return{sheet:"react",j:2,z:1,ax:.5,d:1};
+ if(act==="cheers"||act==="dance"){const j=at<1.15?Math.floor(at*6)%2:at<1.6?2:3;return{sheet:"party",j,z:j>=2?1.095:1,ax:.5,d:1}}
+ return{sheet:"idle",j:0,z:1,ax:.5,d:1}}
 function drawChar(g,P,p,u,dt,t){const id=avOf(p.look,p.uid),im=avImg(id),r=AVR[id]||.3;const[sx,sy0]=P(p.x,p.y);let sy=sy0-(p.lift||0)*S;
  const mv=p.mv;u.phase+=dt*(mv?11:2.2);
- if(u.px!=null){const dx=p.x-u.px;if(Math.abs(dx)>.15)u.face=dx<0?-1:1}u.px=p.x;u.py=p.y;
+ if(u.px!=null){const dx=p.x-u.px,dy=p.y-u.py;if(Math.abs(dx)>.15)u.face=dx<0?-1:1;u.mvx=(u.mvx||0)*.75+dx*.25;u.mvy=(u.mvy||0)*.75+dy*.25}u.px=p.x;u.py=p.y;
  u.fx+=(u.face-u.fx)*Math.min(1,dt*10);
  let y=0,rot=0,sxk=1,syk=1;
  if(mv){y=-Math.abs(Math.sin(u.phase))*S*.16;rot=Math.sin(u.phase)*.06;syk=1-Math.abs(Math.cos(u.phase))*.03}else{syk=1+Math.sin(u.phase)*.008}
@@ -256,12 +278,14 @@ function drawChar(g,P,p,u,dt,t){const id=avOf(p.look,p.uid),im=avImg(id),r=AVR[i
  const ws=AVH*r*.75*(1+y/(S*2));g.fillStyle="rgba(20,8,6,.32)";g.beginPath();g.ellipse(sx,sy,Math.max(12,ws*.55),S*.16,0,0,7);g.fill();
  if(p.team){g.strokeStyle=p.team;g.lineWidth=4;g.globalAlpha=.85;g.beginPath();g.ellipse(sx,sy,S*.62*(1+.06*Math.sin(t/200)),S*.62*K*.8,0,0,7);g.stroke();g.globalAlpha=1}
  if(mv&&Math.sin(u.phase)*Math.sin(u.phase-dt*11)<0&&Math.random()<.7)parts.push({x:p.x,y:p.y,h:2,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*6,vh:20,c:"rgba(230,215,190,.8)",s:3+Math.random()*3,life:.45,dust:1});
- const h=AVH,w=h*r;
- g.save();g.translate(sx,sy+y);g.rotate(rot);g.scale(Math.max(.15,Math.abs(u.fx))*Math.sign(u.fx||1)*sxk,syk);
+ const h=AVH,w=h*r;let kp=null;
+ if(hasKit(id)){kp=kitPose(p,u,id,dt);const ki=kitImg(id,kp.sheet);if(!ok(ki))kp=null;else{const b=KIT_ATLAS[id][kp.sheet][kp.j],H=AVH*kp.z,W=H*b[2]/b[3];
+  const yy=kp.walk||kp.sheet!=="idle"?0:y;g.save();g.translate(sx,sy+yy);if(kp.sheet==="idle")g.scale(1,syk);g.scale(kp.d,1);g.drawImage(ki,b[0],b[1],b[2],b[3],-kp.ax*W,-H,W,H);g.restore()}}
+ if(!kp){g.save();g.translate(sx,sy+y);g.rotate(rot);g.scale(Math.max(.15,Math.abs(u.fx))*Math.sign(u.fx||1)*sxk,syk);
  if(ok(im))g.drawImage(im,-w/2,-h,w,h);else{g.fillStyle="#e7d6c0";rr(g,-w*.3,-h,w*.6,h,w*.3);g.fill()}
- g.restore();
+ g.restore()}
  // held cakes
- const hn=p.held|0;for(let k=0;k<Math.min(2,hn);k++){const cx=sx+(k?-1:1)*w*.42,cy=sy+y-h*.38+Math.sin(t/220+k)*3;g.drawImage(CAKES[(k+hash(p.uid))%4],cx-S*.45,cy-S*.7,S*.9,S*.9)}
+ const hn=kp&&kp.cake?0:p.held|0;for(let k=0;k<Math.min(2,hn);k++){const cx=sx+(k?-1:1)*w*.42,cy=sy+y-h*.38+Math.sin(t/220+k)*3;g.drawImage(CAKES[(k+hash(p.uid))%4],cx-S*.45,cy-S*.7,S*.9,S*.9)}
  return{x:sx,top:sy+y-h*syk,w,h}}
 
 // ---------- canvas / camera ----------
@@ -317,7 +341,7 @@ function frame(t,dt,st){if(!cv)return;const[cw,ch]=resize();const g=cx2;dt=Math.
  for(const id of[...chars.keys()])if(!seen.has(id))chars.delete(id);
  items.sort((a,b)=>a.k-b.k);for(const it of items)it.d();
  // flying cakes
- for(let i=flying.length-1;i>=0;i--){const f2=flying[i];f2.k+=dt/f2.dur;if(f2.k>=1){flying.splice(i,1);if(f2.hit)splatAt(f2.x1,f2.y1);else puff(f2.x1,f2.y1);continue}
+ for(let i=flying.length-1;i>=0;i--){const f2=flying[i];f2.k+=dt/f2.dur;if(f2.k>=1){flying.splice(i,1);if(f2.hit){splatAt(f2.x1,f2.y1);const v=f2.to&&chars.get(f2.to);if(v)v.hitT=performance.now()/1000}else puff(f2.x1,f2.y1);continue}
   const x=f2.x0+(f2.x1-f2.x0)*f2.k,y=f2.y0+(f2.y1-f2.y0)*f2.k;const[px,py]=P(x,y);const hgt=S*1.6+Math.sin(f2.k*Math.PI)*S*2.2-f2.k*S*(f2.hit?.2:1.6);
   g.fillStyle="rgba(0,0,0,.18)";g.beginPath();g.ellipse(px,py,S*.3,S*.1,0,0,7);g.fill();g.save();g.translate(px,py-hgt);g.rotate(f2.k*7);g.drawImage(CAKES[f2.v],-S*.5,-S*.5,S,S);g.restore()}
  // particles
