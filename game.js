@@ -95,7 +95,8 @@ $("roleGrid").onclick=e=>{const b=e.target.closest("[data-r]");if(b){look.role=b
 $("skinRow").onclick=e=>{const b=e.target.closest("[data-i]");if(b){look.skin=+b.dataset.i;syncCreator()}};
 $("hairRow").onclick=e=>{const b=e.target.closest("[data-i]");if(b){look.hair=+b.dataset.i;syncCreator()}};
 $("haircRow").onclick=e=>{const b=e.target.closest("[data-i]");if(b){look.hairc=+b.dataset.i;syncCreator()}};
-function showCreator(){const p=me();if(p){look={...p.look};$("nm").value=p.name}document.body.classList.add("login");$("screen").style.display="";$("loginForm").hidden=true;$("createForm").hidden=false;syncCreator();$("nm").focus()}
+function closeCreator(){if(!me())return;$("createForm").hidden=true;enterGame(false)}$("createX").onclick=$("createXt").onclick=closeCreator;
+function showCreator(){const p=me();$("createX").hidden=$("createXt").hidden=!p;if(p){look={...p.look};$("nm").value=p.name}document.body.classList.add("login");$("screen").style.display="";$("loginForm").hidden=true;$("createForm").hidden=false;syncCreator();$("nm").focus()}
 $("createForm").onsubmit=e=>{e.preventDefault();const n=$("nm").value.trim();if(!n){$("createErr").textContent="Give yourself a name";return}
  const first=!me();const p={uid:S.uid,name:n.slice(0,12),look:cleanLook(look),ts:Date.now()};S.players[S.uid]=p;pub("player/"+S.uid,p,true);enterGame(first);const tw=twins(p.look.av);if(tw.length)setTimeout(()=>{toast(twinLine(tw),4500);const o=online().filter(x=>x.look&&x.look.av===p.look.av);if(o.length)sysMsg(S.ch,`👯 ${p.name} and ${o[0].name} are twinning tonight!`)},first?2500:600)};
 $("editMe").onclick=showCreator;
@@ -104,7 +105,7 @@ function enterGame(first){if(matchMedia("(max-width:820px),(max-height:520px) an
 const roleName=r=>(A.ROLES.find(x=>x.id===r)||{}).name||"";
 
 // ---------- game world ----------
-const cv=$("cv");let has3d=true;try{A.init(cv,$("ov"))}catch(e){has3d=false;console.error(e)}
+const cv=$("cv");cv.addEventListener("pointerdown",()=>{if(matchMedia("(max-height:520px) and (orientation:landscape)").matches)document.body.classList.add("mini")});let has3d=true;try{A.init(cv,$("ov"))}catch(e){has3d=false;console.error(e)}
 const keys={};
 addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select"))return;const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"].includes(k)){keys[k]=1;S.tx=null;e.preventDefault()}});
 addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
@@ -153,15 +154,16 @@ function step(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
  for(const uid in S.pos){const p=S.pos[uid];if(p.tx==null)continue;const d=Math.hypot(p.tx-p.x,p.ty-p.y);if(d>120){p.x=p.tx;p.y=p.ty}else{const k=Math.min(1,dt*8);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k}
   p.mv=d>.8}
  const list=online().map(o=>({...o,me:0}));const m=me();if(playing)list.push({uid:S.uid,x:S.x,y:S.y,mv:S.moving,name:m.name,look:m.look,me:1,yaw:S.yaw,sit:S.sit>=0,held:S.inArena&&cfG?cfAmmo:0,...actState(S.act,S.actStart,S.item)});
+ if(soloOn()){const d=dummyPos();list.push({uid:DUMMY,x:d.x,y:d.y,mv:true,name:"Practice Santa 🎯",look:{av:"M04"},team:TEAMS[1].c})}
  list.push({uid:"npc-waiter",x:36*T,y:3.75*T,mv:false,name:"Noel · Waiter",lift:.6,look:{role:"waiter",skin:1,hair:0,hairc:1},yaw:waiterYaw(),...actState(waiter.act,waiter.start)});
  for(const o of list){const tm=cfTeamOf(o.uid);if(tm!=null)o.team=TEAMS[tm].c;const sp=cfSplat[o.uid];if(sp&&sp>Date.now()){o.emo="🎂";o.actT=1}}
  const counts={};for(const p of list){const c=tableAt(p.x,p.y);counts[c]=(counts[c]||0)+1}
  const unopened={};for(const gg of Object.values(S.gifts))if(!gg.opened)unopened[gg.to]=(unopened[gg.to]||0)+1;
  if(has3d)A.frame(t,dt,{list,follow:playing?(S.watch&&cakeOn()?A.ARENA&&{x:A.ARENA.x0+A.ARENA.w/2,y:A.ARENA.y0+A.ARENA.h/2}:{x:S.x,y:S.y}):null,counts,myCh:S.ch,bubbles,unopened});
- $("cnt").textContent=`${list.length-1} here now`;
+ {const ct=`${list.length-1} here now`;if(step.ct!==ct){step.ct=ct;$("cnt").textContent=ct}}
  requestAnimationFrame(step)}
 function burst(x,y){if(has3d&&!matchMedia("(prefers-reduced-motion:reduce)").matches)A.burst(x,y)}
-function where(uid){if(uid===S.uid)return{x:S.x,y:S.y};const p=S.pos[uid];return p&&!p.off?{x:p.x,y:p.y}:null}
+function where(uid){if(uid===DUMMY)return dummyPos();if(uid===S.uid)return{x:S.x,y:S.y};const p=S.pos[uid];return p&&!p.off?{x:p.x,y:p.y}:null}
 requestAnimationFrame(step);
 
 // ---------- chat ----------
@@ -260,7 +262,7 @@ const PTS=[10,10,.5];
 const CFQ=location.hash==="#fast";
 const TOUCH=matchMedia("(pointer:coarse)").matches;
 const GAMES=[{id:"cake",n:"Cake Fight",e:"🎂",tc:["👆 Tap the floor to walk","🍰 Grab 2 cakes at your table","🎯 Throw from the THROW ZONE"],kc:["⌨️ WASD / arrows to walk","🍰 Grab 2 cakes at your table","🎯 Throw from the THROW ZONE (F)"],d:CFQ?20000:90000,how:"Each team gets its own zone in the Cake Arena. Walk to the cake table at the side of your zone to pick up 2 cakes, step into your 🎯 THROW ZONE, and throw them at rivals (tap them, 🎯, or F on a keyboard). Then run back for more. Keep moving to dodge! 1 point per splat."},
- {id:"gift",n:"Gift Rush",e:"🎁",tc:["👆 Tap the floor to walk","🎁 Walk over glowing presents"],kc:["⌨️ WASD / arrows to walk","🎁 Walk over glowing presents"],d:CFQ?20000:75000,how:"Presents pop up all over the hall. Walk over them to grab them. 1 point per present!"},
+ {id:"gift",n:"Gift Rush",e:"🎁",tc:["👆 Tap the floor to walk","🎁 Walk over glowing presents"],kc:["⌨️ WASD / arrows to walk","🎁 Walk over glowing presents"],d:CFQ?20000:45000,how:"Presents pop up all over the hall. Walk over them to grab them. 1 point per present!"},
  {id:"bell",n:"Jingle Bell Tap",e:"🔔",tc:["👆 Tap the golden bell fast!"],kc:["🖱️ Click the bell","⌨️ or hammer Space"],d:CFQ?10000:30000,how:"Tap the big bell as fast as you can! Every ring scores for your team. FINAL ROUND: points are doubled, so any team can still come back!"}];
 const CF_JOIN=CFQ?15000:30000,PG_INTRO=CFQ?5000:8000,CF_FIGHT=GAMES.reduce((a,g)=>a+g.d+PG_INTRO,0),CF_SHOW=60000,CF_RANGE=190,GIFT_MAX=120;const giftN=()=>Math.max(24,Math.min(GIFT_MAX,cfJoiners().length*3));
 let cfG=null;const cfJ={},cfS={},cfSplat={},cfSeen={},pgC={};let cfPick=0,cfAmmo=3,cfLast=0,cfReload=0,cfShown=new Set(),cfAnn="",my=[0,0,0],cfTeamCache={g:"",n:0,map:null},myPubAt=0,myDirty=false,bellLast=0;
@@ -292,11 +294,13 @@ function pubMine(force){if(!cfG||!inGame())return;const n=Date.now();if(!force&&
 setInterval(()=>{if(myDirty)pubMine(true)},600);
 function cfStart(){if(!me())return;const ph=cfPhase();if(ph==="join"||ph==="fight"){cfOpen();return}const now=Date.now();const g={id:rid(),by:S.uid,t0:now+CF_JOIN,t1:now+CF_JOIN+CF_FIGHT,ts:now};cfG=g;for(const x in pgC)delete pgC[x];pub("pg/game",g,true);cfJoin();sysMsg("lobby",`${me().name} started the 🎉 Party Games (teams of 4, 3 mini-games, about 5 minutes)! Tap “Join” in the next 30 seconds`)}
 function cfJoin(){if(!me()||cfPhase()!=="join")return;const j={g:cfG.id,ts:Date.now()};cfJ[S.uid]=j;pub("pg/j/"+S.uid,j,true);my=[0,0,0];cfAmmo=3;toast("You're in! Teams are picked when the games start 🎉",3000);renderCf()}
-function cfEnemies(){const T=cfTeams(),mine=T.map[S.uid];return online().filter(o=>T.map[o.uid]!=null&&T.map[o.uid]!==mine&&o.y>WH)}
-function cfThrowAt(uid){if(!inGame())return false;const sg=pgSeg();if(sg.intro||GAMES[sg.i].id!=="cake")return false;const T=cfTeams();if(T.map[uid]==null){toast("They're not playing",1600);return true}if(T.map[uid]===T.map[S.uid]){toast("That's your teammate! 🤝",1600);return true}
+const DUMMY="npc-dummy";function soloOn(){return cfG&&cakeOn()&&!pgSeg().intro&&cfJoiners().length===1&&inGame()}
+function dummyPos(){const AR=A.ARENA,n=cfTeams().n||2,sw=AR.w/n,t=performance.now()/1000,i=(cfTeams().map[S.uid]||0)===0?1:0;const tb=A.arenaTable?A.arenaTable(i):null;let cx=AR.x0+(i+.5)*sw;if(tb)cx+=(tb.side<0?1:-1)*sw*.12;return{x:cx+Math.sin(t*.8)*sw*.2,y:AR.y0+AR.h*.62+Math.cos(t*.55)*AR.h*.18,mv:true}}
+function cfEnemies(){if(soloOn()){const d=dummyPos();return[{uid:DUMMY,...d}]}const T=cfTeams(),mine=T.map[S.uid];return online().filter(o=>T.map[o.uid]!=null&&T.map[o.uid]!==mine&&o.y>WH)}
+function cfThrowAt(uid){if(!inGame())return false;const sg=pgSeg();if(sg.intro||GAMES[sg.i].id!=="cake")return false;const T=cfTeams();const isD=uid===DUMMY;if(!isD&&T.map[uid]==null){toast("They're not playing",1600);return true}if(T.map[uid]===T.map[S.uid]){toast("That's your teammate! 🤝",1600);return true}
  const now=Date.now();if(now-cfLast<550)return true;if(cfAmmo<=0){toast("No cake! Run to the cake table at your side to grab more 🍰",2000);return true}
  if(!inThrowZone()){toast("Step into your ✨ THROW ZONE to throw!",1600);return true}
- const o=online().find(x=>x.uid===uid);if(!o||o.y<WH)return true;const d=Math.hypot(o.x-S.x,o.y-S.y);
+ const o=isD?dummyPos():online().find(x=>x.uid===uid);if(!o||o.y<WH)return true;const d=Math.hypot(o.x-S.x,o.y-S.y);
  cfLast=now;cfAmmo--;const hit=Math.random()<Math.max(.2,.95-d/1100-(o.mv?.3:0));if(S.sit<0)S.yaw=Math.atan2(o.x-S.x,o.y-S.y);
  if(hit){my[0]++;pubMine(true)}const id=rid();cfSeen[id]=1;pub("pg/t/"+id,{g:cfG.id,from:S.uid,to:uid,hit,ts:now},false);cfShow(S.uid,uid,hit);renderCf();return true}
 function inThrowZone(){const b=arenaB();if(!b.tb||!A.throwZone)return true;const z=A.throwZone(cfTeams().map[S.uid]||0);return S.x>=z.x0&&S.x<=z.x1}
@@ -360,7 +364,7 @@ function renderCf(){const ph=cfPhase(),bar=$("cfBar");const sg=ph==="fight"?pgSe
 $("cfBar").onclick=e=>{const b=e.target.closest("[data-cf]");if(!b)return;if(b.dataset.cf==="join")cfJoin();if(b.dataset.cf==="res")cfOpen();if(b.dataset.cf==="watch")S.watch=!S.watch};
 setInterval(giftTick,150);
 {let stepN=0;setInterval(()=>{if(S.moving&&S.sit<0&&me()&&document.visibilityState==="visible")sfx("step"+(stepN++%2))},290)}
-setInterval(()=>{const ph=cfPhase();
+setInterval(()=>{try{const ph=cfPhase();
  if(inGame()){const sg=pgSeg();if(sg.i===0&&!S.inArena)enterArena();if(sg.i>0&&S.inArena)leaveArena();
   if(!sg.intro&&sg.i===0&&S.inArena&&cfAmmo===0&&!cfPick){const b=arenaB(),tb=b.tb;const near=tb?Math.abs(S.x-tb.x)<tb.w/2+22&&S.y>tb.z0-24&&S.y<tb.z1+24:S.y<A.ARENA.y0+72;if(near){cfPick=1;S.tx=null;S.wp=null;S.act="pick";S.actAt=Date.now();S.actStart=performance.now();if(tb)S.yaw=tb.side<0?-Math.PI/2:Math.PI/2;sendPos(true);setTimeout(()=>{cfPick=0;if(!S.inArena)return;cfAmmo=2;cfReload=Date.now();sfx("cake");setTimeout(()=>sfx("cake"),120);toast("🍰🍰 Got 2 cakes! Go throw!",1000)},600)}}
   if(!cfShown.has(cfG.id+"f")){cfShown.add(cfG.id+"f");const T=cfTeams(),t=TEAMS[T.map[S.uid]];$("cfM").classList.remove("on")}
@@ -368,10 +372,11 @@ setInterval(()=>{const ph=cfPhase();
   if(sg.i>0&&!cfShown.has(cfG.id+"w"+(sg.i-1))){cfShown.add(cfG.id+"w"+(sg.i-1));splash("TIME'S UP!",`${GAMES[sg.i-1].e} ${GAMES[sg.i-1].n}`);const{sc}=cfScores();const row=sc[sg.i-1],b=Math.max(...row),w=row.map((v,i)=>v===b?i:-1).filter(i=>i>=0);toast(`${GAMES[sg.i-1].e} ${GAMES[sg.i-1].n}: ${w.length>1?"tie!":TEAMS[w[0]].e+" "+TEAMS[w[0]].n+" scored the most!"}`,4000)}}
  if(S.inArena&&!inGame())leaveArena();if(!cakeOn())S.watch=false;
  if(has3d&&ph==="fight")try{const T_=cfTeams();A.setArena(T_.n,TEAMS.map(t=>t.c));for(let i=0;i<T_.n;i++)A.setTableCakes(i,i===T_.map[S.uid]&&S.inArena?6-cfAmmo:6)}catch(e){}
- if(ph==="fight"&&cfJoiners().length<2&&!cfShown.has(cfG.id+"x")&&Date.now()>cfG.t0+3000&&synced&&performance.now()>15000){cfShown.add(cfG.id+"x");if(cfJ[S.uid]?.g===cfG.id)toast("Not enough players joined the Party Games. Try again with a friend!",4000);cfG.t1=Date.now()-CF_SHOW-1;cfG.ts=Date.now();pub("pg/game",cfG,true)}
+ if(soloOn()&&!cfShown.has(cfG.id+"s")){cfShown.add(cfG.id+"s");toast("Solo practice! Throw cakes at Practice Santa 🎯",3500)}
+ if(ph==="fight"&&cfJoiners().length<1&&!cfShown.has(cfG.id+"x")&&Date.now()>cfG.t0+3000&&synced&&performance.now()>15000){cfShown.add(cfG.id+"x");if(cfJ[S.uid]?.g===cfG.id)toast("Not enough players joined the Party Games. Try again with a friend!",4000);cfG.t1=Date.now()-CF_SHOW-1;cfG.ts=Date.now();pub("pg/game",cfG,true)}
  if(ph==="done"&&cfAnn!==cfG.id){cfAnn=cfG.id;pubMine(true);if(cfTeamOf(S.uid)!=null){setTimeout(()=>{cfOpen();sfx("drum");setTimeout(()=>{confetti();sfx("win")},2300);burst(S.x,S.y-20)},1500)}
   if(cfG.by===S.uid&&Object.keys(cfTeams().map).length>=2)setTimeout(()=>{const{order,win,T}=finalOrder();const mem=i=>Object.keys(T.map).filter(u=>T.map[u]===i).map(u=>pname(u)).join(", ");sysMsg("lobby",(`🏆 Party Games: ${win.length>1?"it's a tie!":TEAMS[win[0].i].n+" win! Congrats "+mem(win[0].i)} `+order.slice(0,4).map(x=>`${TEAMS[x.i].e}${x.v}`).join(" ")).slice(0,200))},3000)}
- if($("cfM").classList.contains("on")&&(ph==="join"||ph==="fight"))renderCfModal();renderCf()},300);
+ if($("cfM").classList.contains("on")&&(ph==="join"||ph==="fight"))renderCfModal();renderCf()}catch(e){console.error('PGTICK',e.message,e.stack)}},300);
 
 
 // ---------- guest book, golden egg, group photo ----------
@@ -402,11 +407,11 @@ $("gbM").addEventListener("click",e=>{if(e.target.closest("#gbSmash")){$("gbM").
 $("gbBtn").onclick=openGB;
 // golden egg
 let eggHits=0,eggBusy=false;
-function openEgg(){const m=$("eggM");m.classList.add("on");const egg=S.eggs[S.uid];eggHits=egg?3:0;m.classList.toggle("open",!!egg);m.querySelectorAll(".crk").forEach((c,i)=>c.style.opacity=egg?1:0);$("eggMsg").textContent=egg?BLESS[egg.b]:"";$("eggHint").textContent=egg?"Your Christmas blessing":"Tap the egg 3 times to crack it open!"}
+function openEgg(){const m=$("eggM");m.classList.add("on");const egg=S.eggs[S.uid];eggHits=egg?3:0;m.classList.toggle("open",!!egg);m.querySelectorAll(".crk").forEach((c,i)=>c.style.opacity=egg?1:0);$("eggMsg").textContent=egg?BLESS[egg.b]:"";$("eggHint").textContent=egg?"":"Tap the egg 3 times to crack it open!"}
 $("eggArt").addEventListener("pointerdown",e=>{e.preventDefault();if(eggBusy||S.eggs[S.uid]&&eggHits>=3)return;if(!synced){$("eggHint").textContent="Connecting… tap again in a moment";return}eggHits++;const a=$("eggArt");a.classList.remove("hit");void a.offsetWidth;a.classList.add("hit");sfx("crack");
  document.querySelectorAll("#eggM .crk").forEach((c,i)=>{if(i<eggHits)c.style.opacity=1});
  if(eggHits>=3){eggBusy=true;let b=S.eggs[S.uid]?S.eggs[S.uid].b:Math.floor(Math.random()*BLESS.length);if(!S.eggs[S.uid]){const used=new Set(Object.values(S.eggs).map(x=>x.b));if(used.size<BLESS.length)for(let k=0;k<40&&used.has(b);k++)b=Math.floor(Math.random()*BLESS.length);S.eggs[S.uid]={b,ts:Date.now()};pub("egg/"+S.uid,S.eggs[S.uid],true)}
-  setTimeout(()=>{sfx("shatter");$("eggM").classList.add("open");$("eggMsg").textContent=BLESS[b];$("eggHint").textContent="Your Christmas blessing";confetti();eggBusy=false;if(me())sysMsg("lobby",`🥚 ${me().name} smashed a golden egg!`)},380)}
+  setTimeout(()=>{sfx("shatter");$("eggM").classList.add("open");$("eggMsg").textContent=BLESS[b];$("eggHint").textContent="";confetti();eggBusy=false;if(me())sysMsg("lobby",`🥚 ${me().name} smashed a golden egg!`)},380)}
  else $("eggHint").textContent=eggHits===1?"Crack! Keep going! 🔨":"Almost there… one more!"});
 $("eggX").onclick=()=>$("eggM").classList.remove("on");$("eggBook").onclick=()=>{$("eggM").classList.remove("on");openGB()};
 // group photo
