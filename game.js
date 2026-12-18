@@ -279,7 +279,7 @@ let cfG=null;const cfJ={},cfS={},cfSplat={},cfSeen={},pgC={};let cfPick=0,cfAmmo
 function hstr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // coins for each finished mini-game, based on your own result
-// virtual joystick (touch devices, during Cake Fight and Gift Rush)
+// virtual joystick (touch devices, Gift Rush only)
 let joyV=null;{const J=$("joy"),K=$("joyK");let pid=null;const R=46;
  const mv=e=>{const r=J.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=e.clientX-cx,y=e.clientY-cy;const d=Math.hypot(x,y);if(d>R){x=x/d*R;y=y/d*R}K.style.transform=`translate(${x}px,${y}px)`;joyV={x:x/R,y:y/R}};
  J.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();pid=e.pointerId;J.setPointerCapture(pid);J.classList.add("on");mv(e)});
@@ -405,7 +405,7 @@ setInterval(()=>{try{const ph=cfPhase();
  if(has3d&&ph==="fight")try{const T_=cfTeams();A.setArena(T_.n,TEAMS.map(t=>t.c));for(let i=0;i<T_.n;i++)A.setTableCakes(i,i===T_.map[S.uid]&&S.inArena?6-cfAmmo:6)}catch(e){}
  roundPay();
  {const sb=$("acts").querySelector('[data-a="sit"]');if(sb){const em=sb.querySelector("em"),st=S.sit>=0;if(em&&em.textContent!==(st?"Stand":"Sit"))em.textContent=st?"Stand":"Sit";sb.title=st?"Stand up":"Sit";sb.setAttribute("aria-pressed",st)}}
- {const sg2=ph==="fight"?pgSeg():null,on=TOUCH&&inGame()&&sg2&&!sg2.intro&&GAMES[sg2.i].id!=="bell"&&S.sit<0;document.body.classList.toggle("joy",!!on);if(!on)joyV=null}
+ {const sg2=ph==="fight"?pgSeg():null,on=TOUCH&&inGame()&&sg2&&!sg2.intro&&GAMES[sg2.i].id==="gift"&&S.sit<0;document.body.classList.toggle("joy",!!on);if(!on)joyV=null}
  if(ph==="fight"&&!cfShown.has(cfG.id+"t")){const tm=cfTeams().map[S.uid];if(tm!=null){cfShown.add(cfG.id+"t");toast(`You're on team ${TEAMS[tm].e} ${TEAMS[tm].n}!`,4000)}}
  if(soloOn()&&!cfShown.has(cfG.id+"s")){cfShown.add(cfG.id+"s");toast("Solo practice! Throw cakes at Practice Santa 🎯",3500)}
  if(ph==="fight"&&cfJoiners().length<1&&!cfShown.has(cfG.id+"x")&&Date.now()>cfG.t0+3000&&synced&&performance.now()>15000){cfShown.add(cfG.id+"x");if(cfJ[S.uid]?.g===cfG.id)toast("Not enough players joined the Party Games. Try again with a friend!",4000);cfG.t1=Date.now()-CF_SHOW-1;cfG.ts=Date.now();pub("pg/game",cfG,true)}
