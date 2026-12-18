@@ -476,6 +476,9 @@ body.joy #joy{display:grid}#joyK{width:58px;height:58px;border-radius:50%;backgr
 .eggwrap .row2>*{flex:0 0 auto;max-width:none;width:auto;padding:10px 18px;font-size:15px}
 #creator>#pv{justify-self:start;max-width:100%}
 @media (min-width:601px){#creator{grid-template-columns:auto minmax(0,1fr)!important}#creator #roleGrid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}}
+@media(max-width:600px) and (orientation:portrait){#rotHint{top:auto!important;bottom:calc(var(--sh,0px) + 150px + env(safe-area-inset-bottom,0px));font-size:12px}#hud #net{display:none}#hud .chip{font-size:12px;padding:5px 9px}#creator #pv{width:min(56vw,220px)!important;height:min(30vh,250px)!important;margin:0 auto}}
+@media(max-height:520px) and (orientation:landscape){#avRow{grid-template-rows:56px;grid-auto-columns:56px}#giftSend{position:static;box-shadow:none;margin-top:8px}}
+@media(max-width:820px){#giftSend{position:static;box-shadow:none;margin-top:8px}}@media(max-width:600px) and (orientation:portrait){#createForm h2{font-size:24px;margin:0 0 4px}}
 </style>
 </head>
 <body class="login">
@@ -600,6 +603,6 @@ body.joy #joy{display:grid}#joyK{width:58px;height:58px;border-radius:50%;backgr
 <script src="music.js?v=9"></script>
 <script src="avatars/kits/meta.js?v=1"></script>
 <script src="world2d.js?v=18"></script>
-<script src="game.js?v=50"></script>
+<script src="game.js?v=51"></script>
 </body>
 </html>
