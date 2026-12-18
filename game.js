@@ -201,7 +201,7 @@ $("wrapRow").innerHTML=WRAP.map((w,i)=>`<button type="button" class="sw" data-i=
 $("giftGrid").onclick=e=>{const b=e.target.closest(".pick");if(!b)return;selGift=+b.dataset.i;for(const x of $("giftGrid").children)x.setAttribute("aria-pressed",x===b);sendLabel()};
 function sendLabel(){const c=GIFTS[selGift][2];$("giftSend").textContent=`🎁 Send the ${GIFTS[selGift][1]} · 🪙 ${c.toLocaleString("en")}`;$("giftSend").classList.toggle("poor",c>wal())}sendLabel();
 $("wrapRow").onclick=e=>{const b=e.target.closest(".sw");if(!b)return;selWrap=+b.dataset.i;for(const x of $("wrapRow").children)x.setAttribute("aria-pressed",x===b)};
-$("giftSend").onclick=()=>{const to=$("giftTo").value;if(!to||!me()){toast("Pick a colleague first");return}const cost=GIFTS[selGift][2];if(cost>wal()){toast(`Not enough coins 🪙 You have ${wal().toLocaleString("en")}, this costs ${cost.toLocaleString("en")}. Open treasure chests in Gift Rush to earn more!`,4500);return}walAdd(-cost);
+$("giftSend").onclick=()=>{const to=$("giftTo").value;if(!to||!me()){toast("Pick a colleague first");return}const cost=GIFTS[selGift][2];if(cost>wal()){toast(`Not enough coins 🪙 You have ${wal().toLocaleString("en")}, this costs ${cost.toLocaleString("en")}. Open treasure chests in the hall or in Gift Rush to earn more!`,4500);return}walAdd(-cost);
  const gg={id:rid(),from:S.uid,to,item:selGift,wrap:selWrap,note:$("giftMsg").value.trim().slice(0,80),ts:Date.now(),opened:false,openedAt:0};
  S.gifts[gg.id]=gg;pub("gift/"+gg.id,gg,true);doAct("gift",to);$("giftMsg").value="";toast(`🎁 Sent to ${pname(to)}! Waiting for them to open it.`);burst(S.x,S.y-20);
  sysMsg("lobby",`${me().name} sent ${pname(to)} a ${GIFTS[gg.item][1]} 🎁`);announceGift(gg);renderGifts()};
@@ -361,7 +361,7 @@ function startPoses(root){if(!has3d||!A.posePreview)return;root.querySelectorAll
 function avIdOf(uid){const p=S.players[uid];return p&&p.look&&p.look.av||"M01"}
 const hcs={},hcc={},cardW={},HC_CARDS=1,HC_CARD_P=CFQ?.5:.05,HC_EVERY=CFQ?[3000,4000]:[40000,80000],HC_LIFE=180000,HC_MAX=3;
 const PRIZE={n:"$50 Eftpos Gift Card",img:"assets/gifts/G19.webp?v=1"};
-function topPlayers(per){const hu=cfG&&cfG.by;return Object.keys(per).filter(u=>u!==hu&&!cardW[u]).map(u=>({u,v:Math.round(per[u].reduce((a,x,gi)=>a+x*PTS[gi],0))})).sort((a,b)=>b.v-a.v||(a.u<b.u?-1:1)).slice(0,3)}
+function topPlayers(per){const hu=cfG&&cfG.by;return Object.keys(per).filter(u=>u!==hu&&!cardW[u]).map(u=>({u,v:Math.round(per[u].reduce((a,x,gi)=>a+x*PTS[gi],0))})).filter(o=>o.v>0).sort((a,b)=>b.v-a.v||(a.u<b.u?-1:1)).slice(0,3)}
 // prize / lucky draw overlay
 function prizeShow(title,people,sub,ms){const el=$("prize");$("przT").textContent=title;$("przS").textContent=sub||"";$("przP").innerHTML=people.map(u=>{const src=avatarImg(u);return`<div class="pz-p">${src?`<img src="${src}" alt="">`:""}<b>${esc(pname(u))}</b></div>`}).join("");$("przR").hidden=true;el.hidden=false;try{confetti();sfx("win")}catch(e){}clearTimeout(prizeShow.t);prizeShow.t=setTimeout(()=>el.hidden=true,ms||9000)}
 let drawSeen=new Set();const drawWon=new Set();
