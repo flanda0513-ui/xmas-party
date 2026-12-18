@@ -260,7 +260,9 @@ const KIT_AX={M01:{side:[.48,.55,.48,.55],front:[.5,.5,.5,.5],cake:[.36,.4,.55,.
  F01:{side:[.53,.58,.53,.57],front:[.53,.51,.47,.51],cake:[.46,.49,.51,.34],cakeZ:[.86,1,.99,.97],react3:.55}};
 const SIT_Z=[1,.95,.89,.826],SIT_AX=[.62,.66,.70,.74];
 function kitImg(id,sheet){return img("avatars/kits/"+id+"_"+sheet+".webp?v=1")}
-function hasKit(id){return!!KIT_ATLAS[id]}
+const KM=window.KIT_META||{};function hasKit(id){return!!(KIT_ATLAS[id]||KM[id])}
+function kitRect(id,sh,j){return KIT_ATLAS[id]?KIT_ATLAS[id][sh][j]:KM[id].atlas[sh][j]}
+function walkMul(id){return KM[id]?KM[id].spd||1:/^F/.test(id)?.8:1}
 
 // ---------- characters ----------
 const chars=new Map();
@@ -270,7 +272,7 @@ function kitPose(p,u,id,dt){const K2=KIT_AX[id]||{side:[.5,.5,.5,.5],front:[.5,.
  if(u.throwT!=null){const tt=now-u.throwT;if(tt<1.1){const j=tt<.12?1:tt<.47?2:3;return{sheet:"cake",j,z:K2.cakeZ[j],ax:K2.cake[j],d:u.throwD||1,cake:1}}u.throwT=null}
  if(u.hitT!=null){const tt=now-u.hitT;if(tt<2.05){const j=tt<.5?0:tt<1.18?1:2;return{sheet:"react",j,z:1,ax:.5,d:1}}u.hitT=null}
  if(p.sit){const row=sitRow(p.x,p.y);return row<0?{sheet:"idle",j:0,z:1,ax:.5,d:1,drop:S*.9}:{sheet:"back",j:0,z:1,ax:.5,d:1,drop:S*.32}}u.sitT=null;
- if(p.mv){u.walkT=(u.walkT||0)+dt;const side=Math.abs(u.mvx)>Math.abs(u.mvy)*1.3,dir=side?"side":u.mvy>0?"front":"back";const j=Math.floor(u.walkT*(side?7.5:6.5))%4;
+ if(p.mv){u.walkT=(u.walkT||0)+dt;const side=Math.abs(u.mvx)>Math.abs(u.mvy)*1.3,dir=side?"side":u.mvy>0?"front":"back";const j=Math.floor(u.walkT*(side?7.5:6.5)*(.15+.85*walkMul(id)))%4;
   return{sheet:dir,j,z:1,ax:side?K2.side[j]:dir==="front"?K2.front[j]:.5,d:side?(u.mvx<0?-1:1):1,walk:1}}u.walkT=0;
  if(act==="pick")return{sheet:"cake",j:at<.32?0:1,z:at<.32?K2.cakeZ[0]:1,ax:at<.32?K2.cake[0]:K2.cake[1],d:-(p._side||1),cake:1};
  if((p.held|0)>0)return{sheet:"cake",j:1,z:1,ax:K2.cake[1],d:1,cake:1};
@@ -295,7 +297,7 @@ function drawChar(g,P,p,u,dt,t){const id=avOf(p.look,p.uid),im=avImg(id),r=AVR[i
  if(p.team){g.strokeStyle=p.team;g.lineWidth=4;g.globalAlpha=.85;g.beginPath();g.ellipse(sx,sy,S*.62*(1+.06*Math.sin(t/200)),S*.62*K*.8,0,0,7);g.stroke();g.globalAlpha=1}
  if(mv&&Math.sin(u.phase)*Math.sin(u.phase-dt*11)<0&&Math.random()<.7)parts.push({x:p.x,y:p.y,h:2,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*6,vh:20,c:"rgba(230,215,190,.8)",s:3+Math.random()*3,life:.45,dust:1});
  const h=AVH,w=h*r;let kp=null;
- if(hasKit(id)){kp=kitPose(p,u,id,dt);const ki=kitImg(id,kp.sheet);if(!ok(ki))kp=null;else{const b=KIT_ATLAS[id][kp.sheet][kp.j],H=AVH*kp.z,W=H*b[2]/b[3];
+ if(hasKit(id)){kp=kitPose(p,u,id,dt);const ki=kitImg(id,kp.sheet);if(!ok(ki))kp=null;else{const m=KM[id];if(m&&!KIT_ATLAS[id]){kp.z=m.z[kp.sheet][kp.j];kp.ax=m.ax[kp.sheet][kp.j]}const b=kitRect(id,kp.sheet,kp.j),H=AVH*kp.z,W=H*b[2]/b[3];
   const yy=kp.walk||kp.sheet!=="idle"?0:y;g.save();g.translate(sx,sy+yy-(p.sit?S*(sitRow(p.x,p.y)<0?.9:.32):0)+(kp.drop||0));if(kp.sheet==="idle")g.scale(1,syk);g.scale(kp.d,1);{const sc=scaled(ki,b[0],b[1],b[2],b[3],W,H);if(sc)g.drawImage(sc,-kp.ax*W,-H,W,H);else g.drawImage(ki,b[0],b[1],b[2],b[3],-kp.ax*W,-H,W,H)}g.restore()}}
  if(!kp){g.save();g.translate(sx,sy+y);g.rotate(rot);g.scale(Math.max(.15,Math.abs(u.fx))*Math.sign(u.fx||1)*sxk,syk);
  if(ok(im)){const sc=scaled(im,0,0,im.naturalWidth,im.naturalHeight,w,h);g.drawImage(sc||im,-w/2,-h,w,h)}else{g.fillStyle="#e7d6c0";rr(g,-w*.3,-h,w*.6,h,w*.3);g.fill()}
