@@ -7,7 +7,7 @@ const num=(v,d=0)=>typeof v==="number"&&isFinite(v)?v:d;
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const GIFTS=[["G13","Crimson supercar",28888,"drive"],["G14","Ocean palace yacht",38888,"sail"],["G15","Private jet",58888,"fly"],["G16","Ice castle",88888,"rise"],["G17","Ruby crown",99999,"crown"],["G18","Christmas snow globe",2026,"snow"],
  ["G07","Diamond ring",13140,"simple"],["G08","Emerald necklace",6666,"simple"],["G09","Gold watch",8888,"simple"],["G02","Orange luxury tote",18888,"simple"],["G03","Black & gold chain bag",9999,"simple"],["G01","Monogram handbag",8888,"simple"],
- ["G04","Classic perfume",999,"simple"],["G06","Pink bow perfume",888,"simple"],["G05","Red lipstick",520,"simple"],["G10","Christmas red roses",520,"simple"],["G11","Christmas teddy bear",288,"simple"],["G12","Christmas surprise box",666,"simple"]];
+ ["G04","Classic perfume",999,"simple"],["G06","Pink bow perfume",888,"simple"],["G05","Red lipstick",520,"simple"],["G10","Christmas red roses",520,"simple"],["G11","Christmas teddy bear",288,"simple"],["G12","Christmas surprise box",666,"simple"],["G19","$50 Eftpos Gift Card",9999999,"simple"]];
 const giftSrc=i=>"assets/gifts/"+GIFTS[i][0]+".webp?v=1",giftIc=(i,c="")=>`<img class="gimg ${c}" src="${giftSrc(i)}" alt="">`;
 const WRAP=[["#c8323a","red"],["#2f7d46","green"],["#f2c94c","gold"],["#3b7dc4","blue"]];
 const CH={lobby:"Lobby"};TABLES.forEach(t=>CH[t.id]=t.name);
@@ -46,6 +46,7 @@ function startNet(){
  setTimeout(()=>{if(!synced){synced=true;loginReady()}},9000);
  netStatus()}
 function onNet(t,d){const k=t.split("/")[0];if(k==="pg"){cfNet(t,d);return}if(k==="scr"){scrNet(t,d);return}if(k==="sign"||k==="egg"){gbNet(t,d);return}if(k==="cf")return;
+ if(k==="draw"){if(d&&typeof d.w==="string"&&Array.isArray(d.pool))drawPlay({id:str(d.id,40),w:str(d.w,40),pool:d.pool.slice(0,60).map(x=>str(x,40)),ts:num(d.ts)});return}
  if(k==="wal"){const uid=str(t.split("/")[1],40);if(uid&&d&&typeof d.c==="number"){const o=S.wals[uid];if(!o||num(d.ts)>=o.ts){S.wals[uid]={c:Math.max(0,Math.round(d.c)),ts:num(d.ts)};walUI()}}return}
  if(k==="acct"){const eh=str(t.split("/")[1],40);if(eh&&d&&typeof d.h==="string"){const o=S.accts[eh];if(!o||num(d.ts)<num(o.ts)||!o.h)S.accts[eh]={h:d.h.slice(0,100),ts:num(d.ts)}}return}
  if(k==="player"){const p=cleanP(d);if(!p)return;const o=S.players[p.uid];if(o&&o.ts>=p.ts)return;S.players[p.uid]=p;dirty.people=dirty.gifts=dirty.chat=1;return}
@@ -355,15 +356,27 @@ function renderCfModal(){const ph=cfPhase();let h="";$("cfM").querySelector(".ca
 const POSES=[[["party",0,260],["party",1,260],["party",0,260],["party",1,260],["party",2,500],["party",3,1400]],[["react",2,1600],["party",2,900]],[["react",3,1200],["party",1,700]]];
 function startPoses(root){if(!has3d||!A.posePreview)return;root.querySelectorAll("canvas[data-av]:not([data-on])").forEach(c=>{c.dataset.on=1;A.posePreview(c,c.dataset.av,POSES[+c.dataset.k||0])})}
 function avIdOf(uid){const p=S.players[uid];return p&&p.look&&p.look.av||"M01"}
+const PRIZE={n:"$50 Eftpos Gift Card",img:"assets/gifts/G19.webp?v=1"};
+function topPlayers(per){const hu=cfG&&cfG.by;return Object.keys(per).filter(u=>u!==hu).map(u=>({u,v:Math.round(per[u].reduce((a,x,gi)=>a+x*PTS[gi],0))})).sort((a,b)=>b.v-a.v||(a.u<b.u?-1:1)).slice(0,3)}
+// prize / lucky draw overlay
+function prizeShow(title,people,sub,ms){const el=$("prize");$("przT").textContent=title;$("przS").textContent=sub||"";$("przP").innerHTML=people.map(u=>{const src=avatarImg(u);return`<div class="pz-p">${src?`<img src="${src}" alt="">`:""}<b>${esc(pname(u))}</b></div>`}).join("");$("przR").hidden=true;el.hidden=false;try{confetti();sfx("win")}catch(e){}clearTimeout(prizeShow.t);prizeShow.t=setTimeout(()=>el.hidden=true,ms||9000)}
+let drawSeen=new Set();const drawWon=new Set();
+function drawPool(){const done=new Set(drawWon);try{if(cfG&&cfPhase()!=="none"||cfG){const{per}=finalOrder();topPlayers(per).forEach(o=>done.add(o.u))}}catch(e){}const ids=[...(me()?[S.uid]:[]),...online().map(o=>o.uid)];return[...new Set(ids)].filter(u=>!done.has(u)&&S.players[u])}
+function luckyDraw(){if(!isHost())return;const pool=drawPool();if(!pool.length){toast("Nobody left to draw 🎰",2500);return}const w=pool[Math.floor(Math.random()*pool.length)];const d={id:rid(),w,pool:pool.slice(0,40),ts:Date.now(),by:S.uid};pub("draw/"+d.id,d,true);drawPlay(d)}
+function drawPlay(d){if(drawSeen.has(d.id))return;drawSeen.add(d.id);drawWon.add(d.w);if(Date.now()-d.ts>30000)return;const el=$("prize"),R_=$("przR");$("przT").textContent="🎰 Lucky Draw";$("przS").textContent="";$("przP").innerHTML="";R_.hidden=false;el.hidden=false;clearTimeout(prizeShow.t);
+ const pool=d.pool.filter(u=>S.players[u]);if(!pool.includes(d.w))pool.push(d.w);let i=0,delay=60,t0=performance.now();try{sfx("drum")}catch(e){}
+ const tick=()=>{const u=pool[i++%pool.length];const src=avatarImg(u);R_.innerHTML=`${src?`<img src="${src}" alt="">`:""}<b>${esc(pname(u))}</b>`;if(performance.now()-t0<4200){delay*=1.09;setTimeout(tick,delay)}else{const src2=avatarImg(d.w);R_.innerHTML=`${src2?`<img src="${src2}" alt="">`:""}<b>${esc(pname(d.w))}</b>`;R_.classList.add("win");setTimeout(()=>{R_.classList.remove("win");prizeShow(d.w===S.uid?"🎉 You won the Lucky Draw!":"🎉 Lucky Draw winner!",[d.w],"wins a "+PRIZE.n,9000)},900)}};tick()}
+$("prize").onclick=()=>{$("prize").hidden=true};
+$("drawBtn").onclick=luckyDraw;
 function finalOrder(){const{sc,tot,size,per,T}=cfScores();const order=tot.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v);const win=order.filter(o=>o.v===order[0].v);return{order,win,sc,size,per,T}}
 function cfResultsHTML(){const{order,win,sc,size,per,T}=finalOrder();const ids=i=>Object.keys(T.map).filter(u=>T.map[u]===i);const mem=i=>ids(i).map(u=>esc(pname(u))).join(", ");if(!Object.keys(T.map).length)return"<p>Not enough players joined.</p>";
  const me_=per[S.uid];const avs=i=>ids(i).slice(0,4).map(u=>{const src=avatarImg(u);return src?`<img src="${src}" alt="" title="${esc(pname(u))}">`:""}).join("");
  const rank=o=>1+order.filter(x=>x.v>o.v).length;const top=order.slice(0,3),pos=[1,0,2].filter(k=>top[k]);
  const col=k=>{const o=top[k],t=TEAMS[o.i];return`<div class="pcol r${k+1}"><div class="pav">${avs(o.i)}</div><div class="pname">${t.e} ${esc(t.n)}</div><div class="ppts">${o.v} pts</div><div class="pblock" style="background-color:${t.c}">${rank(o)}</div></div>`};
  return`<div class="pod-h">Party Games · Final</div><div class="trophy">🏆</div><div class="pod-win">${win.length>1?"It's a tie!":esc(TEAMS[win[0].i].n)+" win!"}</div>`+(win.length===1?`<p style="margin:0 0 4px;font-size:14px">🎁 ${mem(win[0].i)}</p>`:"")
- +(()=>{const ind=Object.keys(per).map(u=>({u,v:Math.round(per[u].reduce((a,x,gi)=>a+x*PTS[gi],0))})).sort((a,b)=>b.v-a.v).slice(0,3);if(!ind.length)return"";const T3=[["🥇","Champion"],["🥈","Runner-up"],["🥉","Third place"]];
+ +(()=>{const ind=topPlayers(per);if(!ind.length)return"";const T3=[["🥇","Champion"],["🥈","Runner-up"],["🥉","Third place"]];
    const pc=k=>{const o=ind[k];if(!o)return"";const rk=ind.filter(x=>x.v>o.v).length;return`<div class="pcol ip r${k+1}"><canvas class="ipose" data-av="${esc(avIdOf(o.u))}" data-k="${rk}"></canvas><div class="pname">${T3[rk][0]} ${esc(pname(o.u))}</div><div class="ppts">${T3[rk][1]} · ${o.v} pts</div><div class="pblock" style="background-color:${TEAMS[T.map[o.u]]?.c||"#c0394f"}">${rk+1}</div></div>`};
-   return`<div class="ip-h">🏅 Top players</div><div class="podium ipod">${[1,0,2].map(pc).join("")}</div>`})()
+   return`<div class="ip-h">🏅 Top players</div><div class="prize-l"><img src="${PRIZE.img}" alt="">Top 3 each win a <b>${PRIZE.n}</b>${cfG&&per[cfG.by]?" · host not ranked":""}</div><div class="podium ipod">${[1,0,2].map(pc).join("")}</div>`})()
  +`<div class="ip-h">👥 Teams</div>`+order.slice(0,3).map(o=>`<div class="prow"><span class="rk">${rank(o)}</span><span>${TEAMS[o.i].e} ${esc(TEAMS[o.i].n)}</span><span class="pav">${avs(o.i)}</span><span class="pts">${o.v}</span></div>`).join("")
  +`<div class="pgames">${top.map(o=>`<span>${TEAMS[o.i].e} ${GAMES.map((g,gi)=>`${g.e}${sc[gi][o.i]}`).join(" ")}</span>`).join("<span>·</span>")}</div>`
  +order.slice(3).map((o,k)=>`<div class="prow"><span class="rk">${rank(o)}</span><span>${TEAMS[o.i].e} ${esc(TEAMS[o.i].n)}</span><span class="pav">${avs(o.i)}</span><span class="pts">${o.v}</span></div>`).join("")
@@ -409,7 +422,7 @@ setInterval(()=>{try{const ph=cfPhase();
  if(ph==="fight"&&!cfShown.has(cfG.id+"t")){const tm=cfTeams().map[S.uid];if(tm!=null){cfShown.add(cfG.id+"t");toast(`You're on team ${TEAMS[tm].e} ${TEAMS[tm].n}!`,4000)}}
  if(soloOn()&&!cfShown.has(cfG.id+"s")){cfShown.add(cfG.id+"s");toast("Solo practice! Throw cakes at Practice Santa 🎯",3500)}
  if(ph==="fight"&&cfJoiners().length<1&&!cfShown.has(cfG.id+"x")&&Date.now()>cfG.t0+3000&&synced&&performance.now()>15000){cfShown.add(cfG.id+"x");if(cfJ[S.uid]?.g===cfG.id)toast("Not enough players joined the Party Games. Try again with a friend!",4000);cfG.t1=Date.now()-CF_SHOW-1;cfG.ts=Date.now();pub("pg/game",cfG,true)}
- if(ph==="done"&&cfAnn!==cfG.id){cfAnn=cfG.id;pubMine(true);if(cfTeamOf(S.uid)!=null){setTimeout(()=>{cfOpen();sfx("drum");setTimeout(()=>{confetti();sfx("win")},2300);burst(S.x,S.y-20)},1500)}
+ if(ph==="done"&&cfAnn!==cfG.id){cfAnn=cfG.id;pubMine(true);setTimeout(()=>{try{const t3=topPlayers(finalOrder().per).filter(o=>o.v>0).map(o=>o.u);if(t3.length&&cfPhase()==="done")prizeShow("🏆 Top 3 prize winners",t3,"each wins a "+PRIZE.n,10000)}catch(e){}},9000);if(cfTeamOf(S.uid)!=null){setTimeout(()=>{cfOpen();sfx("drum");setTimeout(()=>{confetti();sfx("win")},2300);burst(S.x,S.y-20)},1500)}
   if(cfG.by===S.uid&&Object.keys(cfTeams().map).length>=2)setTimeout(()=>{const{order,win,T}=finalOrder();const mem=i=>Object.keys(T.map).filter(u=>T.map[u]===i).map(u=>pname(u)).join(", ");sysMsg("lobby",(`🏆 Party Games: ${win.length>1?"it's a tie!":TEAMS[win[0].i].n+" win! Congrats "+mem(win[0].i)} `+order.slice(0,4).map(x=>`${TEAMS[x.i].e}${x.v}`).join(" ")).slice(0,200))},3000)}
  if($("cfM").classList.contains("on")&&(ph==="join"||ph==="fight"))renderCfModal();renderCf()}catch(e){console.error('PGTICK',e.message,e.stack)}},300);
 
@@ -548,5 +561,5 @@ function galaDone(){clearTimeout(galaT);const el=$("gala");el.hidden=true;$("gal
 $("gala").onclick=galaDone;
 
 (async()=>{try{const u=new URL(location.href),c=u.searchParams.get("host");if(!c)return;const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(c));const hx=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("");if(hx===HOST_H){localStorage.setItem("xmhost2","1");toast("🎅 Host mode on: you can start the Party Games",4000)}u.searchParams.delete("host");history.replaceState(null,"",u)}catch(e){}})();
-setInterval(()=>walUI(),1500);
+setInterval(()=>{walUI();$("drawBtn").hidden=!isHost()},1500);
 })();
