@@ -326,15 +326,21 @@ function renderCfModal(){const ph=cfPhase();let h="";$("cfM").querySelector(".ca
  if(ph==="none")h=`<p style="color:#1f1712;margin-bottom:8px">Everyone who joins is split into teams for 3 quick mini-games (about 5 minutes). Teams of about 4. Your team's points from all 3 games are added up, and the highest total wins! (Smaller teams are scaled up so it stays fair.)</p>${gameList()}<button class="pri" id="cfGo" style="width:100%;margin-top:12px">Start the Party Games</button>`;
  else if(ph==="join"){const js=cfJoiners(),inn=cfJ[S.uid]&&cfJ[S.uid].g===cfG.id;h=`<p>Starting in <b>${Math.ceil((cfG.t0-Date.now())/1000)}s</b> · ${js.length} joined</p><p style="color:#1f1712;font-size:14px">${js.map(u=>esc(pname(u))).join(", ")}</p>${gameList()}`+(inn?`<p style="margin-top:8px">You're in! 🎉</p>`:`<button class="pri" id="cfJn" style="width:100%;margin-top:10px">Join</button>`)}
  else if(ph==="fight"){const{stars,T}=cfScores();h=`<p>Games in progress. ${T.map[S.uid]==null?"You can join the next match.":""}</p>`+stars.map((v,i)=>`<div class="cfrow" style="background:${TEAMS[i].c}">${TEAMS[i].e} ${TEAMS[i].n}<b>${v} pts</b></div>`).join("")}
- else h=cfResultsHTML()+`<button class="pri" id="cfGo" style="width:100%;margin-top:10px">Play again</button>`;
- const cut=h.lastIndexOf("<button");setParts($("cfB"),cut>=0?h.slice(0,cut):h,cut>=0?h.slice(cut):"")}
+ else h=cfResultsHTML();
+ const cut=ph==="done"?-1:h.lastIndexOf("<button");setParts($("cfB"),cut>=0?h.slice(0,cut):h,cut>=0?h.slice(cut):"");startPoses($("cfB"))}
+const POSES=[[["party",0,260],["party",1,260],["party",0,260],["party",1,260],["party",2,500],["party",3,1400]],[["react",2,1600],["party",2,900]],[["react",3,1200],["party",1,700]]];
+function startPoses(root){if(!has3d||!A.posePreview)return;root.querySelectorAll("canvas[data-av]:not([data-on])").forEach(c=>{c.dataset.on=1;A.posePreview(c,c.dataset.av,POSES[+c.dataset.k||0])})}
+function avIdOf(uid){const p=S.players[uid];return p&&p.look&&p.look.av||"M01"}
 function finalOrder(){const{sc,tot,size,per,T}=cfScores();const order=tot.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v);const win=order.filter(o=>o.v===order[0].v);return{order,win,sc,size,per,T}}
 function cfResultsHTML(){const{order,win,sc,size,per,T}=finalOrder();const ids=i=>Object.keys(T.map).filter(u=>T.map[u]===i);const mem=i=>ids(i).map(u=>esc(pname(u))).join(", ");if(!Object.keys(T.map).length)return"<p>Not enough players joined.</p>";
  const me_=per[S.uid];const avs=i=>ids(i).slice(0,4).map(u=>{const src=avatarImg(u);return src?`<img src="${src}" alt="" title="${esc(pname(u))}">`:""}).join("");
  const rank=o=>1+order.filter(x=>x.v>o.v).length;const top=order.slice(0,3),pos=[1,0,2].filter(k=>top[k]);
  const col=k=>{const o=top[k],t=TEAMS[o.i];return`<div class="pcol r${k+1}"><div class="pav">${avs(o.i)}</div><div class="pname">${t.e} ${esc(t.n)}</div><div class="ppts">${o.v} pts</div><div class="pblock" style="background-color:${t.c}">${rank(o)}</div></div>`};
  return`<div class="pod-h">Party Games · Final</div><div class="trophy">🏆</div><div class="pod-win">${win.length>1?"It's a tie!":esc(TEAMS[win[0].i].n)+" win!"}</div>`+(win.length===1?`<p style="margin:0 0 4px;font-size:14px">🎁 ${mem(win[0].i)}</p>`:"")
- +`<div class="podium">${pos.map(col).join("")}</div>`
+ +(()=>{const ind=Object.keys(per).map(u=>({u,v:Math.round(per[u].reduce((a,x,gi)=>a+x*PTS[gi],0))})).sort((a,b)=>b.v-a.v).slice(0,3);if(!ind.length)return"";const T3=[["🥇","Champion"],["🥈","Runner-up"],["🥉","Third place"]];
+   const pc=k=>{const o=ind[k];if(!o)return"";const rk=ind.filter(x=>x.v>o.v).length;return`<div class="pcol ip r${k+1}"><canvas class="ipose" data-av="${esc(avIdOf(o.u))}" data-k="${rk}"></canvas><div class="pname">${T3[rk][0]} ${esc(pname(o.u))}</div><div class="ppts">${T3[rk][1]} · ${o.v} pts</div><div class="pblock" style="background-color:${TEAMS[T.map[o.u]]?.c||"#c0394f"}">${rk+1}</div></div>`};
+   return`<div class="ip-h">🏅 Top players</div><div class="podium ipod">${[1,0,2].map(pc).join("")}</div>`})()
+ +`<div class="ip-h">👥 Teams</div>`+order.slice(0,3).map(o=>`<div class="prow"><span class="rk">${rank(o)}</span><span>${TEAMS[o.i].e} ${esc(TEAMS[o.i].n)}</span><span class="pav">${avs(o.i)}</span><span class="pts">${o.v}</span></div>`).join("")
  +`<div class="pgames">${top.map(o=>`<span>${TEAMS[o.i].e} ${GAMES.map((g,gi)=>`${g.e}${sc[gi][o.i]}`).join(" ")}</span>`).join("<span>·</span>")}</div>`
  +order.slice(3).map((o,k)=>`<div class="prow"><span class="rk">${rank(o)}</span><span>${TEAMS[o.i].e} ${esc(TEAMS[o.i].n)}</span><span class="pav">${avs(o.i)}</span><span class="pts">${o.v}</span></div>`).join("")
  +awards(per)+(me_?`<div class="pyou">You: 🎂 ${me_[0]} splats · 🎁 ${me_[1]} presents · 🔔 ${me_[2]} rings</div>`:"")}

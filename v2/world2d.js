@@ -439,5 +439,13 @@ function preview(canvas){let look=null;const g=canvas.getContext("2d");let last=
   g.save();g.translate(canvas.width/2,canvas.height*.96);g.scale(1,1+Math.sin(t*2.2)*.008);g.rotate(Math.sin(t*1.3)*.015);g.drawImage(im,-w/2,-h,w,h);g.restore()}
  requestAnimationFrame(loop);return{set(l){look=l}}}
 
-window.W3={DESK:{x:2.7*PX,y:13.9*PX},EGG:{x:2.5*PX,y:17.9*PX},AVATARS,floatText,setTableCakes,arenaTick(){},setScreen,setMusic(on){musicOn=on},setFood,FOOD_MAX,CHAIRS,ROLES,SKIN,HAIRC,HAIRS,TABLES,SOLID,WW,WH,PX,init,frame,pick,burst,thumb,preview,throwCake,splatAt,setPickups,setArena,arenaTable,throwZone,ARENA,is2D:true};
+// animated pose card (podium): seq = [[sheet,frame,ms],...]
+function posePreview(canvas,id,seq){let t0=performance.now();const g=canvas.getContext("2d");
+ function loop(now){if(!canvas.isConnected)return;requestAnimationFrame(loop);const r=canvas.getBoundingClientRect();if(!r.width)return;const d=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*d),H=Math.round(r.height*d);if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+  g.clearRect(0,0,W,H);const tot=seq.reduce((a,q)=>a+q[2],0);let tt=(now-t0)%tot,q=seq[0];for(const x of seq){if(tt<x[2]){q=x;break}tt-=x[2]}
+  const bob=Math.sin(now/260)*H*.008;
+  if(hasKit(id)){const ki=kitImg(id,q[0]);if(ok(ki)){const b=kitRect(id,q[0],q[1]),m=KM[id],z=m&&!KIT_ATLAS[id]?m.z[q[0]][q[1]]:1,ax=m&&!KIT_ATLAS[id]?m.ax[q[0]][q[1]]:.5;const h=H*.95*z,w=h*b[2]/b[3];g.drawImage(ki,b[0],b[1],b[2],b[3],W/2-ax*w,H-h+bob,w,h);return}}
+  const im=avImg(id);if(ok(im)){const h=H*.95,w=h*im.naturalWidth/im.naturalHeight;g.drawImage(im,W/2-w/2,H-h+bob,w,h)}}
+ requestAnimationFrame(loop)}
+window.W3={posePreview,DESK:{x:2.7*PX,y:13.9*PX},EGG:{x:2.5*PX,y:17.9*PX},AVATARS,floatText,setTableCakes,arenaTick(){},setScreen,setMusic(on){musicOn=on},setFood,FOOD_MAX,CHAIRS,ROLES,SKIN,HAIRC,HAIRS,TABLES,SOLID,WW,WH,PX,init,frame,pick,burst,thumb,preview,throwCake,splatAt,setPickups,setArena,arenaTable,throwZone,ARENA,is2D:true};
 })();
