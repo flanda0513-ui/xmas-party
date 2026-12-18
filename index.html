@@ -417,6 +417,10 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
 .card.pgdark #pv{background:radial-gradient(circle at 50% 35%,#fff3d6,#efd9a8)!important}
 .pod-h,.ppts,.prow .rk,.prow .pts{color:#8e1a2c!important}.pgames,.prow{color:#1f1712!important}
 .pod-win{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:#8e1a2c!important;-webkit-text-fill-color:#8e1a2c!important;filter:none!important}
+#creator #pv{width:230px;height:380px}
+.avpick.classic,#classicOpts{display:none!important}
+@media (max-width:600px){#creator #pv{width:min(76vw,320px);height:min(58vh,480px)}}
+@media (max-height:520px) and (orientation:landscape){#creator #pv{width:180px;height:280px}}
 </style>
 </head>
 <body class="login">
@@ -533,10 +537,9 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
  <p style="color:var(--soft);font-size:13px;margin-top:8px">Video only, no sound. Everyone in the party sees it on the big screen next to the tree.</p>
 </div></div>
 <div id="toasts"></div>
-<script src="three.min.js"></script>
 <script src="mqtt.min.js"></script>
 <script src="music.js?v=9"></script>
-<script src="world3d.js?v=27"></script>
-<script src="game.js?v=26"></script>
+<script src="world2d.js?v=7"></script>
+<script src="game.js?v=27"></script>
 </body>
 </html>
