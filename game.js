@@ -240,9 +240,9 @@ function setTab(p){S.tab=p;for(const b of $("tabs").children)b.setAttribute("ari
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="fold"){document.body.classList.toggle("mini");return}document.body.classList.remove("mini");setTab(b.dataset.p)};
 function toast(t,ms=3500,fn){const box=$("toasts");for(const x of box.children)if(x.textContent===t)x.remove();while(box.children.length>=2)box.firstChild.remove();const d=document.createElement("div");d.className="toast panel";d.textContent=t;d.onclick=()=>{d.remove();fn&&fn()};$("toasts").append(d);setTimeout(()=>d.remove(),ms)}
 
-$("acts").innerHTML=Object.entries(ACTS).filter(([k])=>!["gift","serve","pick"].includes(k)).map(([k,v])=>`<button type="button" data-a="${k}" title="${v.l}"><span>${k==="eat"?"🍰":v.e}</span><em>${v.l}</em></button>`).join("")+`<button type="button" data-a="order" title="Order"><span>🛎️</span><em>Order</em></button><button type="button" data-a="throw" title="Throw cake" hidden><span>🎯</span><em>Throw</em></button>`;
+$("acts").innerHTML=Object.entries(ACTS).filter(([k])=>!["gift","serve","pick","eat","dance"].includes(k)).map(([k,v])=>`<button type="button" data-a="${k}" title="${v.l}"><span>${k==="eat"?"🍰":v.e}</span><em>${v.l}</em></button>`).join("")+`<button type="button" data-a="order" title="Order"><span>🛎️</span><em>Order</em></button><button type="button" data-a="throw" title="Throw cake" hidden><span>🎯</span><em>Throw</em></button>`;
 $("acts").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;if(b.dataset.a==="throw")cfThrowNearest();else if(b.dataset.a==="eat")openEat();else if(b.dataset.a==="order")openOrder();else doAct(b.dataset.a)};
-addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select")||$("screen").style.display!=="none")return;const m={"1":"sit","2":"cheers","3":"handshake","4":"wave","5":"happy","6":"dance"}[e.key];if(m)doAct(m)});
+addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select")||$("screen").style.display!=="none")return;const m={"1":"sit","2":"cheers","3":"handshake","4":"wave","5":"happy"}[e.key];if(m)doAct(m)});
 // ---------- food & bar ----------
 const waiter={act:null,start:0};
 function waiterYaw(){const d=Math.hypot(S.x-36*T,S.y-3.75*T);return d<110?Math.atan2(S.x-36*T,S.y-3.75*T):0}
