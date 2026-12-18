@@ -421,6 +421,27 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
 .avpick.classic,#classicOpts{display:none!important}
 @media (max-width:600px){#creator #pv{width:min(76vw,320px);height:min(58vh,480px)}}
 @media (max-height:520px) and (orientation:landscape){#creator #pv{width:180px;height:280px}}
+@media (pointer:coarse){*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+
+/* v2: compact landscape phone UI */
+@media(max-height:520px) and (orientation:landscape){
+ body{--sw:min(270px,34vw)}body.mini{--sw:0px}
+ #side{width:min(270px,34vw)}
+ #tabs button[data-ic]{font-size:0;padding:0 10px;min-height:32px}#tabs button[data-ic]::before{content:attr(data-ic);font-size:18px}#tabs .dot{font-size:14px}
+ body.mini #tabs button{padding:0 8px}
+ #fold{flex:0 0 32px!important}
+ #net,#cnt{display:none!important}
+ #hud .chip{font-size:11.5px;padding:2px 8px;min-height:0}
+ body.mini #hud{max-width:calc(100% - 210px)}
+ #cfBar{top:38px;font-size:12px;padding:3px 9px;border-radius:12px;gap:3px 8px}
+ #cfBar button{padding:3px 10px;font-size:12px;min-height:0}
+ #acts button{min-height:36px;padding:0 6px}#acts span{font-size:18px}
+ #toasts{width:min(320px,calc(100vw - var(--sw) - 40px))}
+ .toast{font-size:13px;padding:6px 12px}
+}
+#eggM.open #eggHint{display:none}
+#createXt{position:sticky;top:4px;z-index:5;display:block;margin:0 0 -40px auto;width:40px;height:40px;border-radius:50%;border:1.5px solid #d9a93a;background:#fff;color:#1f1712;font-size:18px;line-height:1;padding:0;min-height:0;box-shadow:0 3px 10px rgba(0,0,0,.2)}#createXt[hidden]{display:none}
+.eggwrap .row2>*{flex:0 0 auto;max-width:none;width:auto;padding:10px 18px;font-size:15px}
 </style>
 </head>
 <body class="login">
@@ -434,9 +455,9 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
  </div>
  <aside id="side">
   <div id="tabs" role="tablist">
-   <button role="tab" id="tb-chat" aria-selected="true" data-p="chat">Chat<span class="dot" id="dChat" hidden>•</span></button>
-   <button role="tab" id="tb-gift" aria-selected="false" data-p="gift">Gifts<span class="dot" id="dGift" hidden></span></button>
-   <button role="tab" id="tb-ppl" aria-selected="false" data-p="ppl">People</button>
+   <button role="tab" id="tb-chat" aria-selected="true" data-p="chat" data-ic="💬">Chat<span class="dot" id="dChat" hidden>•</span></button>
+   <button role="tab" id="tb-gift" aria-selected="false" data-p="gift" data-ic="🎁">Gifts<span class="dot" id="dGift" hidden></span></button>
+   <button role="tab" id="tb-ppl" aria-selected="false" data-p="ppl" data-ic="👥">People</button>
    <button type="button" id="fold" aria-label="Hide or show the panel" title="Hide / show panel">▾</button>
   </div>
   <section class="pane panel on" id="p-chat">
@@ -471,6 +492,7 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
   <button class="pri" type="submit" id="loginBtn" style="width:100%">Log in / Sign up</button>
  </form>
  <form class="card panel pgdark" id="createForm" hidden>
+  <button type="button" id="createXt" hidden aria-label="Close">✕</button>
   <h2>Create your character</h2>
   <label style="margin-top:4px">Character <span class="note">· swipe to see all 30</span></label><div id="avRow"></div>
   <div id="creator">
@@ -485,6 +507,7 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
   <label>Hair colour</label><div class="row" id="haircRow"></div></div>
   <div class="err" id="createErr"></div>
   <button class="pri" type="submit" style="width:100%;margin-top:4px">Enter the party</button>
+  <button class="ghost" type="button" id="createX" hidden style="width:100%;margin-top:8px;color:#1f1712;background:#fff;border:1.5px solid #d9a93a">Close without changes</button>
  </form>
 </div>
 
@@ -539,7 +562,7 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
 <div id="toasts"></div>
 <script src="mqtt.min.js"></script>
 <script src="music.js?v=9"></script>
-<script src="world2d.js?v=9"></script>
-<script src="game.js?v=29"></script>
+<script src="world2d.js?v=10"></script>
+<script src="game.js?v=30"></script>
 </body>
 </html>

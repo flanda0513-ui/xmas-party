@@ -37,7 +37,10 @@ const ok=i=>i&&i.complete&&i.naturalWidth>0;
 function hash(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
 function avOf(look,uid){if(look&&look.av&&AVR[look.av])return look.av;if(look&&look.role==="waiter")return"M03";return AVATARS[hash((look&&JSON.stringify(look))||uid||"x")%AVATARS.length]}
 const avImg=id=>img("avatars/"+id+".webp?v=2");
-function glow(g,x,y,r,col,a){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col.replace("A",a));gr.addColorStop(1,col.replace("A",0));g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
+const glowC={};function glow(g,x,y,r,col,a){if(!(a>0)||!(r>0))return;let c=glowC[col];if(!c){c=document.createElement("canvas");c.width=c.height=64;const q=c.getContext("2d"),gr=q.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,col.replace("A",1));gr.addColorStop(1,col.replace("A",0));q.fillStyle=gr;q.fillRect(0,0,64,64);glowC[col]=c}const o=g.globalAlpha;g.globalAlpha=o*Math.min(1,a);g.drawImage(c,x-r,y-r,r*2,r*2);g.globalAlpha=o}
+// perf: phones render at lower resolution and use pre-scaled sprites
+const LOW=matchMedia("(pointer:coarse)").matches;let dprCap=LOW?1.5:2,ema=0,slowN=0;
+const scC=new Map();function scaled(im,sx,sy,sw,sh,dw,dh){const s=view.z*DPR;const ph=Math.max(12,Math.round(dh*s/12)*12);if(ph>=sh*.85)return null;const key=im.src+"|"+sx+","+sy+"|"+ph;let c=scC.get(key);if(!c){if(scC.size>500)scC.clear();const pw=Math.max(1,Math.round(ph*sw/sh));c=mk(pw,ph);const q=c.getContext("2d");q.imageSmoothingQuality="high";q.drawImage(im,sx,sy,sw,sh,0,0,pw,ph);scC.set(key,c)}return c}
 
 // ---------- cake drawing ----------
 const CAKEF=[["#ffd6de","#ffffff","#e8505a"],["#7a4a2a","#fff4e0","#e8505a"],["#fff4e0","#ffd6de","#3fa860"],["#ffe9a8","#ffffff","#e8505a"]];
@@ -99,7 +102,18 @@ function chairCanvas(){const w=S*.95,h=S*1.75,c=mk(w,h),g=c.getContext("2d"),gol
  for(let k=1;k<4;k++){const x=w*.18+(w*.64)*k/4;g.beginPath();g.moveTo(x,h*.1);g.lineTo(x,h*.3);g.stroke()}
  const cu=g.createLinearGradient(0,h*.5,0,h*.62);cu.addColorStop(0,"#c0394f");cu.addColorStop(1,"#7d1424");g.fillStyle=cu;rr(g,w*.08,h*.52,w*.84,h*.1,6);g.fill();
  return c}
-let CHAIR=null;
+// near-side chair seen from behind: padded backrest faces the viewer, seat tucked behind it
+function chairBackCanvas(){const w=S*.95,h=S*1.75,c=mk(w,h),g=c.getContext("2d"),gold="#d9a83c";
+ g.fillStyle="rgba(0,0,0,.22)";g.beginPath();g.ellipse(w/2,h-5,w*.45,6,0,0,7);g.fill();
+ g.strokeStyle="#b88a2c";g.lineWidth=3;g.lineCap="round";for(const x of[w*.26,w*.74]){g.beginPath();g.moveTo(x,h*.5);g.lineTo(x,h*.88);g.stroke()}
+ const cu=g.createLinearGradient(0,h*.4,0,h*.5);cu.addColorStop(0,"#c0394f");cu.addColorStop(1,"#7d1424");g.fillStyle=cu;rr(g,w*.1,h*.4,w*.8,h*.1,6);g.fill();
+ g.strokeStyle=gold;g.lineWidth=4;for(const x of[w*.14,w*.86]){g.beginPath();g.moveTo(x,h*.05);g.lineTo(x,h-6);g.stroke()}
+ const bk=g.createLinearGradient(0,h*.08,0,h*.5);bk.addColorStop(0,"#b02a40");bk.addColorStop(1,"#6e1020");g.fillStyle=bk;rr(g,w*.17,h*.08,w*.66,h*.42,8);g.fill();
+ g.strokeStyle=gold;g.lineWidth=2.5;rr(g,w*.17,h*.08,w*.66,h*.42,8);g.stroke();
+ g.fillStyle="rgba(255,220,150,.55)";for(const[x,y]of[[.35,.2],[.65,.2],[.5,.3],[.35,.4],[.65,.4]]){g.beginPath();g.arc(w*x,h*y,2,0,7);g.fill()}
+ g.lineWidth=2.5;g.beginPath();g.moveTo(w*.14,h*.82);g.lineTo(w*.86,h*.82);g.stroke();
+ return c}
+let CHAIR=null,CHAIRB=null;
 
 function treeCanvas(){const w=7*S,h=7.4*S,c=mk(w,h),g=c.getContext("2d"),cx=w/2,lights=[];
  g.fillStyle="rgba(0,0,0,.3)";g.beginPath();g.ellipse(cx,h-12,w*.38,S*.4,0,0,7);g.fill();
@@ -250,10 +264,11 @@ function hasKit(id){return!!KIT_ATLAS[id]}
 // ---------- characters ----------
 const chars=new Map();
 function charState(uid){let u=chars.get(uid);if(!u){u={phase:Math.random()*6,fx:1,face:1,px:null,py:null,lean:0,dust:0};chars.set(uid,u)}return u}
+function sitRow(x,y){let bd=1e9,r=1;for(const tb of TABLES){const d=Math.abs(tb.cx-x)+Math.abs(tb.cy-y);if(d<bd){bd=d;r=y<tb.cy?-1:1}}return r}
 function kitPose(p,u,id,dt){const K2=KIT_AX[id]||{side:[.5,.5,.5,.5],front:[.5,.5,.5,.5],cake:[.4,.45,.5,.35],cakeZ:[.85,1,1,1],react3:.55},now=performance.now()/1000,act=p.act,at=p.actT||0;
  if(u.throwT!=null){const tt=now-u.throwT;if(tt<1.1){const j=tt<.12?1:tt<.47?2:3;return{sheet:"cake",j,z:K2.cakeZ[j],ax:K2.cake[j],d:u.throwD||1,cake:1}}u.throwT=null}
  if(u.hitT!=null){const tt=now-u.hitT;if(tt<2.05){const j=tt<.5?0:tt<1.18?1:2;return{sheet:"react",j,z:1,ax:.5,d:1}}u.hitT=null}
- if(p.sit){if(u.sitT==null){u.sitT=now;let bd=1e9;for(const tb of TABLES){const d=Math.abs(tb.cx-p.x)+Math.abs(tb.cy-p.y);if(d<bd){bd=d;u.sitD=p.x<tb.cx?1:-1}}}const j=Math.min(3,Math.floor((now-u.sitT)/.215));return{sheet:"sit",j,z:SIT_Z[j],ax:SIT_AX[j],d:u.sitD||1}}u.sitT=null;
+ if(p.sit){const row=sitRow(p.x,p.y);return row<0?{sheet:"idle",j:0,z:1,ax:.5,d:1,drop:S*.9}:{sheet:"back",j:0,z:1,ax:.5,d:1,drop:S*.32}}u.sitT=null;
  if(p.mv){u.walkT=(u.walkT||0)+dt;const side=Math.abs(u.mvx)>Math.abs(u.mvy)*1.3,dir=side?"side":u.mvy>0?"front":"back";const j=Math.floor(u.walkT*(side?7.5:6.5))%4;
   return{sheet:dir,j,z:1,ax:side?K2.side[j]:dir==="front"?K2.front[j]:.5,d:side?(u.mvx<0?-1:1):1,walk:1}}u.walkT=0;
  if(act==="pick")return{sheet:"cake",j:at<.32?0:1,z:at<.32?K2.cakeZ[0]:1,ax:at<.32?K2.cake[0]:K2.cake[1],d:-(p._side||1),cake:1};
@@ -273,16 +288,16 @@ function drawChar(g,P,p,u,dt,t){const id=avOf(p.look,p.uid),im=avImg(id),r=AVR[i
  if(act==="dance"){rot=Math.sin(at*8)*.14;y-=Math.abs(Math.sin(at*8))*S*.16}
  if(act==="wave"||act==="cheers"||act==="handshake"){rot=Math.sin(at*9)*.05;y-=Math.abs(Math.sin(at*9))*S*.05}
  if(act==="pick"){const q=Math.min(1,at/.6),b=Math.sin(q*Math.PI);syk*=1-.16*b;rot+=(p._side||1)*-.22*b}
- if(p.sit){sy+=S*.15;syk*=.94}
+ if(p.sit){sy+=S*(sitRow(p.x,p.y)<0?.9:.32);syk*=.97}
  // shadow
  const ws=AVH*r*.75*(1+y/(S*2));g.fillStyle="rgba(20,8,6,.32)";g.beginPath();g.ellipse(sx,sy,Math.max(12,ws*.55),S*.16,0,0,7);g.fill();
  if(p.team){g.strokeStyle=p.team;g.lineWidth=4;g.globalAlpha=.85;g.beginPath();g.ellipse(sx,sy,S*.62*(1+.06*Math.sin(t/200)),S*.62*K*.8,0,0,7);g.stroke();g.globalAlpha=1}
  if(mv&&Math.sin(u.phase)*Math.sin(u.phase-dt*11)<0&&Math.random()<.7)parts.push({x:p.x,y:p.y,h:2,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*6,vh:20,c:"rgba(230,215,190,.8)",s:3+Math.random()*3,life:.45,dust:1});
  const h=AVH,w=h*r;let kp=null;
  if(hasKit(id)){kp=kitPose(p,u,id,dt);const ki=kitImg(id,kp.sheet);if(!ok(ki))kp=null;else{const b=KIT_ATLAS[id][kp.sheet][kp.j],H=AVH*kp.z,W=H*b[2]/b[3];
-  const yy=kp.walk||kp.sheet!=="idle"?0:y;g.save();g.translate(sx,sy+yy);if(kp.sheet==="idle")g.scale(1,syk);g.scale(kp.d,1);g.drawImage(ki,b[0],b[1],b[2],b[3],-kp.ax*W,-H,W,H);g.restore()}}
+  const yy=kp.walk||kp.sheet!=="idle"?0:y;g.save();g.translate(sx,sy+yy-(p.sit?S*(sitRow(p.x,p.y)<0?.9:.32):0)+(kp.drop||0));if(kp.sheet==="idle")g.scale(1,syk);g.scale(kp.d,1);{const sc=scaled(ki,b[0],b[1],b[2],b[3],W,H);if(sc)g.drawImage(sc,-kp.ax*W,-H,W,H);else g.drawImage(ki,b[0],b[1],b[2],b[3],-kp.ax*W,-H,W,H)}g.restore()}}
  if(!kp){g.save();g.translate(sx,sy+y);g.rotate(rot);g.scale(Math.max(.15,Math.abs(u.fx))*Math.sign(u.fx||1)*sxk,syk);
- if(ok(im))g.drawImage(im,-w/2,-h,w,h);else{g.fillStyle="#e7d6c0";rr(g,-w*.3,-h,w*.6,h,w*.3);g.fill()}
+ if(ok(im)){const sc=scaled(im,0,0,im.naturalWidth,im.naturalHeight,w,h);g.drawImage(sc||im,-w/2,-h,w,h)}else{g.fillStyle="#e7d6c0";rr(g,-w*.3,-h,w*.6,h,w*.3);g.fill()}
  g.restore()}
  // held cakes
  const hn=kp&&kp.cake?0:p.held|0;for(let k=0;k<Math.min(2,hn);k++){const cx=sx+(k?-1:1)*w*.42,cy=sy+y-h*.38+Math.sin(t/220+k)*3;g.drawImage(CAKES[(k+hash(p.uid))%4],cx-S*.45,cy-S*.7,S*.9,S*.9)}
@@ -290,25 +305,26 @@ function drawChar(g,P,p,u,dt,t){const id=avOf(p.look,p.uid),im=avImg(id),r=AVR[i
 
 // ---------- canvas / camera ----------
 let cv,cx2,ov,og,DPR=1,view={z:1,ox:0,oy:0,mode:"hall"},hitboxes=[];
-function init(canvas,overlay){cv=canvas;cx2=cv.getContext("2d");ov=overlay;og=ov.getContext("2d");CHAIR=chairCanvas();TREE=treeCanvas();GRAMO=gramoCanvas();BAR=barCanvas();FIRE=fireCanvas();DESKC=deskCanvas();EGGC=eggCanvas();
+function init(canvas,overlay){cv=canvas;cx2=cv.getContext("2d");ov=overlay;og=ov.getContext("2d");CHAIR=chairCanvas();CHAIRB=chairBackCanvas();TREE=treeCanvas();GRAMO=gramoCanvas();BAR=barCanvas();FIRE=fireCanvas();DESKC=deskCanvas();EGGC=eggCanvas();
  TABLES.forEach(t=>t._spr=tableCanvas(t));
  const wi=img("assets/hallwall.jpg?v=1");buildHall();wi.onload=()=>buildHall();img("assets/arch.webp?v=1");const si=img("assets/stage.jpg?v=1");si.onload=()=>{if(arenaCols)buildArena(ARENA.n,arenaCols)};
  AVATARS.forEach(a=>avImg(a));setArena(2,["#d8283a","#2f9a55"]);
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{DESKC=deskCanvas();EGGC=eggCanvas();if(arenaCols)buildArena(ARENA.n,arenaCols)})}
-function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);const W=Math.round(r.width*DPR),H=Math.round(r.height*DPR);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}if(ov.width!==1||ov.height!==1){ov.width=1;ov.height=1}return[r.width,r.height]}
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(dprCap,devicePixelRatio||1);const W=Math.round(r.width*DPR),H=Math.round(r.height*DPR);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}if(ov.width!==1||ov.height!==1){ov.width=1;ov.height=1}return[r.width,r.height]}
 let camX=null,camY=null;
-function frame(t,dt,st){if(!cv)return;const[cw,ch]=resize();const g=cx2;dt=Math.min(.05,dt||.016);
+function frame(t,dt,st){if(!cv)return;const t0p=performance.now();frame2(t,dt,st);const ms=performance.now()-t0p;ema=ema*.95+ms*.05;if(ema>14&&dprCap>1){if(++slowN>90){dprCap=Math.max(1,dprCap-.25);slowN=0;ema=8}}else slowN=0}
+function frame2(t,dt,st){const[cw,ch]=resize();const g=cx2;dt=Math.min(.05,dt||.016);
  const f=st.follow;const inA=!!(f&&f.y>ARENA.y0-24&&arenaBg);const P=inA?arenaP:hallP;const bg=inA?arenaBg:hallBg;
  let z,tx,ty;
  if(inA){const fit=Math.min(cw/bg.width,ch/(bg.height-S*.4))*1.02;if(fit>=.7||!f){z=fit;tx=bg.width/2;ty=bg.height/2}else{z=Math.min(cw/((ARENA.w/PX+3)*S),ch/(10*S));const[a,b]=arenaP(f.x,f.y);tx=bg.width/2;ty=b-S*1.8}}
- else{z=Math.max(ch/HALL_H,Math.min(cw/(24*S),ch/(9*S)));if(f){const[a,b]=hallP(f.x,f.y);tx=a;ty=b-S*2.2}else{const k=t/9000;tx=HALL_W/2+Math.sin(k)*S*6;ty=HALL_H*.45}}
+ else{z=Math.max(ch/HALL_H,Math.min(cw/(19*S),ch/(7.5*S)));if(f){const[a,b]=hallP(f.x,f.y);tx=a;ty=b-S*2.2}else{const k=t/9000;tx=HALL_W/2+Math.sin(k)*S*6;ty=HALL_H*.45}}
  const vw=cw/z,vh=ch/z;
  const clamp=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,v));
  tx=clamp(tx,vw/2,bg.width-vw/2);ty=clamp(ty,vh/2-(inA?0:S*.5),bg.height-vh/2);
  if(view.mode!==(inA?"a":"h")||camX==null){camX=tx;camY=ty;view.mode=inA?"a":"h"}else{const k=Math.min(1,dt*5);camX+=(tx-camX)*k;camY+=(ty-camY)*k}
  const ox=cw/2-camX*z,oy=ch/2-camY*z;view={z,ox,oy,mode:view.mode,inA,P};
  g.setTransform(1,0,0,1,0,0);g.fillStyle=inA?"#6e0f1c":"#1a0f12";g.fillRect(0,0,cv.width,cv.height);
- g.setTransform(DPR*z,0,0,DPR*z,DPR*ox,DPR*oy);g.imageSmoothingQuality="high";
+ g.setTransform(DPR*z,0,0,DPR*z,DPR*ox,DPR*oy);g.imageSmoothingQuality=LOW?"medium":"high";
  g.drawImage(bg,0,0);
  // floor decals
  for(let i=decals.length-1;i>=0;i--){const d=decals[i],k=(performance.now()-d.born)/1000;if(k>6){decals.splice(i,1);continue}const[x,y]=P(d.x,d.y);g.globalAlpha=Math.max(0,Math.min(1,(6-k)/1.5));const s=(d.small?.6:1)*S*1.6*Math.min(1,k*6);g.save();g.translate(x,y);g.rotate(d.r);g.scale(1,K);g.drawImage(SPLAT,-s/2,-s/2,s,s);g.restore();g.globalAlpha=1}
@@ -329,7 +345,7 @@ function frame(t,dt,st){if(!cv)return;const[cw,ch]=resize();const g=cx2;dt=Math.
   items.push({k:13.9*PX,d:()=>{const[x,y]=hallP(2.7*PX,13.9*PX);fade(behind(1.6*PX,3.8*PX,11.5*PX,13.9*PX),()=>g.drawImage(DESKC,x-DESKC.width/2,y-DESKC.height));hitboxes.push({kind:"signin",x:x-DESKC.width/2,y:y-DESKC.height,w:DESKC.width,h:DESKC.height})}});
   items.push({k:17.9*PX,d:()=>{const[x,y]=hallP(2.5*PX,17.9*PX);glow(g,x,y-EGGC.height*.55,S*1.5,"rgba(255,210,90,A)",.35+.15*Math.sin(t/300));fade(behind(1.6*PX,3.4*PX,15.5*PX,17.9*PX),()=>g.drawImage(EGGC,x-EGGC.width/2,y-EGGC.height));hitboxes.push({kind:"egg",x:x-EGGC.width/2,y:y-EGGC.height,w:EGGC.width,h:EGGC.height})}});
   items.push({k:16*PX,d:()=>{const ai=img("assets/arch.webp?v=1");if(!ok(ai))return;const[x,y]=hallP(.95*PX,16*PX);const h=4.4*S,w=h*ai.naturalWidth/ai.naturalHeight;fade(behind(-1*PX,3*PX,12.5*PX,16*PX),()=>g.drawImage(ai,x-w/2,y-h,w,h))}});
-  for(const c of CHAIRS)items.push({k:c.y,d:()=>{const[x,y]=hallP(c.x,c.y);fade(behind(c.x-14,c.x+14,c.y-2.6*PX,c.y),()=>g.drawImage(CHAIR,x-CHAIR.width/2,y-CHAIR.height+S*.1))}});
+  for(const c of CHAIRS)items.push({k:c.y,d:()=>{const[x,y]=hallP(c.x,c.y);{const CI=c.side>0?CHAIRB:CHAIR;fade(behind(c.x-14,c.x+14,c.y-2.6*PX,c.y),()=>g.drawImage(CI,x-CI.width/2,y-CI.height+S*.1))}}});
   for(const tb of TABLES)items.push({k:tb.y+tb.h,d:()=>fade(behind(tb.x-12,tb.x+tb.w+12,tb.y-2.6*PX,tb.y+tb.h),()=>drawTable(g,tb,t))});
  }else{
   for(let i=0;i<ARENA.n;i++)items.push({k:-1,d:()=>drawArenaTable(g,i,t)});
@@ -337,7 +353,7 @@ function frame(t,dt,st){if(!cv)return;const[cw,ch]=resize();const g=cx2;dt=Math.
  for(const[id,p]of pickups)items.push({k:p.y,d:()=>{const[x,y]=P(p.x,p.y);drawGift(g,x,y,p.c,t)}});
  const seen=new Set(),drawn=new Map();
  for(const p of st.list){seen.add(p.uid);const u=charState(p.uid);if(p.act==="pick"&&inA){let bd=1e9;for(let k=0;k<ARENA.n;k++){const tb=arenaTable(k),d=Math.abs(tb.x-p.x);if(d<bd){bd=d;p._side=tb.x<p.x?1:-1}}}
-  items.push({k:p.y+(p.sit?.1:0),d:()=>{drawn.set(p.uid,drawChar(g,P,p,u,dt,t))}})}
+  items.push({k:p.y+(p.sit?(sitRow(p.x,p.y)<0?.1:-.1):0),d:()=>{drawn.set(p.uid,drawChar(g,P,p,u,dt,t))}})}
  for(const id of[...chars.keys()])if(!seen.has(id))chars.delete(id);
  items.sort((a,b)=>a.k-b.k);for(const it of items)it.d();
  // flying cakes
