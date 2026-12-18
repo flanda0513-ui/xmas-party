@@ -118,7 +118,7 @@ addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select"))retu
 addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
 addEventListener("blur",()=>{for(const k in keys)keys[k]=0});
 cv.addEventListener("pointerdown",e=>{if(!has3d||!me()||$("screen").style.display!=="none")return;const h=A.pick(e.clientX,e.clientY);if(!h)return;
- if(h.kind==="music"){openMusic();return}if(h.kind==="screen"){openScreen();return}if(h.kind==="signin"){openGB();return}if(h.kind==="egg"){openEgg();return}if(h.kind==="char"&&h.uid==="npc-waiter"){if(nearBar())openOrder();else{S.tx=36*T;S.ty=7.3*T;toast("Walking to the bar… 🛎️")}return}if(h.kind==="char"&&h.uid!==S.uid){if(cfThrowAt(h.uid))return;openCard(h.uid);return}if(h.kind==="floor"){S.tx=h.x;S.ty=h.y;tapFx=1}});
+ if(h.kind==="music"){openMusic();return}if(h.kind==="screen"){openScreen();return}if(h.kind==="signin"){openGB();return}if(h.kind==="egg"){openEgg();return}if(h.kind==="char"&&h.uid==="npc-waiter"){if(nearBar())openOrder();else{S.tx=36*T;S.ty=7.3*T;toast("Walking to the bar… 🛎️")}return}if(h.kind==="char"&&h.uid!==S.uid){if(cfThrowAt(h.uid))return;openCard(h.uid);return}if(h.kind==="floor"){if(S.sit>=0&&!S.inArena){toast("You're seated 🪑 Tap Sit again (or use the arrow keys) to stand up",2000);return}S.tx=h.x;S.ty=h.y;tapFx=1}});
 let tapFx=0;
 const ACTS={sit:{e:"🪑",l:"Sit"},cheers:{e:"🥂",l:"Cheers",d:2.8},handshake:{e:"🤝",l:"Shake",d:2.8},wave:{e:"👋",l:"Wave",d:2.4},happy:{e:"😄",l:"Happy",d:3},dance:{e:"🎵",l:"Dance",d:4.5},gift:{e:"🎁",l:"Gift",d:2.8},eat:{e:"😋",l:"Eat",d:4.2},serve:{e:"🛎️",l:"Serve",d:2.6},pick:{e:"🍰",l:"Pick",d:.7}};
 const ITEMS={cake:{n:"Christmas cake",e:"🍰"},cupcake:{n:"Cupcake",e:"🧁"},cookie:{n:"Cookie",e:"🍪"},roast:{n:"Roast turkey",e:"🍗"},juice:{n:"Orange juice",e:"🧃"},wine:{n:"Red wine",e:"🍷"},
@@ -404,6 +404,7 @@ setInterval(()=>{try{const ph=cfPhase();
  if(S.inArena&&!inGame())leaveArena();if(!cakeOn())S.watch=false;
  if(has3d&&ph==="fight")try{const T_=cfTeams();A.setArena(T_.n,TEAMS.map(t=>t.c));for(let i=0;i<T_.n;i++)A.setTableCakes(i,i===T_.map[S.uid]&&S.inArena?6-cfAmmo:6)}catch(e){}
  roundPay();
+ {const sb=$("acts").querySelector('[data-a="sit"]');if(sb){const em=sb.querySelector("em"),st=S.sit>=0;if(em&&em.textContent!==(st?"Stand":"Sit"))em.textContent=st?"Stand":"Sit";sb.title=st?"Stand up":"Sit";sb.setAttribute("aria-pressed",st)}}
  {const sg2=ph==="fight"?pgSeg():null,on=TOUCH&&inGame()&&sg2&&!sg2.intro&&GAMES[sg2.i].id!=="bell"&&S.sit<0;document.body.classList.toggle("joy",!!on);if(!on)joyV=null}
  if(ph==="fight"&&!cfShown.has(cfG.id+"t")){const tm=cfTeams().map[S.uid];if(tm!=null){cfShown.add(cfG.id+"t");toast(`You're on team ${TEAMS[tm].e} ${TEAMS[tm].n}!`,4000)}}
  if(soloOn()&&!cfShown.has(cfG.id+"s")){cfShown.add(cfG.id+"s");toast("Solo practice! Throw cakes at Practice Santa 🎯",3500)}
