@@ -5,7 +5,10 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const str=(s,n)=>typeof s==="string"?s.slice(0,n):"";
 const num=(v,d=0)=>typeof v==="number"&&isFinite(v)?v:d;
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const GIFTS=[["🧣","Cozy scarf"],["🧸","Teddy bear"],["🍫","Chocolates"],["☕","A year of coffee"],["🎧","Headphones"],["📚","A good book"],["🕯️","Scented candle"],["🍷","Red wine"],["🌵","Little succulent"],["🧦","Xmas socks"],["🎮","Game console"],["🏖️","A day off"]];
+const GIFTS=[["G13","Crimson supercar",28888,"drive"],["G14","Ocean palace yacht",38888,"sail"],["G15","Private jet",58888,"fly"],["G16","Ice castle",88888,"rise"],["G17","Ruby crown",99999,"crown"],["G18","Christmas snow globe",2026,"snow"],
+ ["G07","Diamond ring",13140,"simple"],["G08","Emerald necklace",6666,"simple"],["G09","Gold watch",8888,"simple"],["G02","Orange luxury tote",18888,"simple"],["G03","Black & gold chain bag",9999,"simple"],["G01","Monogram handbag",8888,"simple"],
+ ["G04","Classic perfume",999,"simple"],["G06","Pink bow perfume",888,"simple"],["G05","Red lipstick",520,"simple"],["G10","Christmas red roses",520,"simple"],["G11","Christmas teddy bear",288,"simple"],["G12","Christmas surprise box",666,"simple"]];
+const giftSrc=i=>"assets/gifts/"+GIFTS[i][0]+".webp?v=1",giftIc=(i,c="")=>`<img class="gimg ${c}" src="${giftSrc(i)}" alt="">`;
 const WRAP=[["#c8323a","red"],["#2f7d46","green"],["#f2c94c","gold"],["#3b7dc4","blue"]];
 const CH={lobby:"Lobby"};TABLES.forEach(t=>CH[t.id]=t.name);
 const ROLE_IDS=A.ROLES.map(r=>r.id);
@@ -51,7 +54,7 @@ function onNet(t,d){const k=t.split("/")[0];if(k==="pg"){cfNet(t,d);return}if(k=
   if(m.ch===S.ch){dirty.chat=1;if(S.tab!=="chat"&&m.from!==S.uid&&!m.sys)$("dChat").hidden=false}return}
  if(k==="gift"){const g=cleanG(d);if(!g)return;const o=S.gifts[g.id];if(o){if(g.opened&&!o.opened){o.opened=true;o.openedAt=g.openedAt;dirty.gifts=1;const w=where(g.to);if(w)burst(w.x,w.y-20)}return}
   S.gifts[g.id]=g;dirty.gifts=1;if(g.to===S.uid&&!g.opened&&Date.now()-g.ts<60000)toast(`🎁 ${pname(g.from)} sent you a gift! Tap to open`,7000,()=>setTab("gift"));
-  if(Date.now()-g.ts<15000){const w=where(g.from);if(w)burst(w.x,w.y-20)}return}}
+  if(Date.now()-g.ts<15000){const w=where(g.from);if(w)burst(w.x,w.y-20);announceGift(g)}return}}
 const dirty={chat:1,gifts:1,people:1};
 setInterval(()=>{if(dirty.chat){dirty.chat=0;renderChat()}if(dirty.gifts){dirty.gifts=0;renderGifts()}if(dirty.people||S.tab==="ppl"){dirty.people=0;if(S.tab==="ppl")renderPeople()}renderWho()},400);
 
@@ -183,18 +186,18 @@ function renderWho(){const here=[...(me()?[me().name+" (me)"]:[]),...online().fi
 
 // ---------- gifts ----------
 let selGift=0,selWrap=0;
-$("giftGrid").innerHTML=GIFTS.map((x,i)=>`<button type="button" class="pick" data-i="${i}" aria-pressed="${i===0}"><span>${x[0]}</span>${x[1]}</button>`).join("");
+$("giftGrid").innerHTML=GIFTS.map((x,i)=>`<button type="button" class="pick gpick" data-i="${i}" aria-pressed="${i===0}">${giftIc(i)}<b>${x[1]}</b><small>✦ ${x[2].toLocaleString("en")}</small></button>`).join("");
 $("wrapRow").innerHTML=WRAP.map((w,i)=>`<button type="button" class="sw" data-i="${i}" style="background:${w[0]}" aria-label="${w[1]} wrapping" aria-pressed="${i===0}"></button>`).join("");
 $("giftGrid").onclick=e=>{const b=e.target.closest(".pick");if(!b)return;selGift=+b.dataset.i;for(const x of $("giftGrid").children)x.setAttribute("aria-pressed",x===b)};
 $("wrapRow").onclick=e=>{const b=e.target.closest(".sw");if(!b)return;selWrap=+b.dataset.i;for(const x of $("wrapRow").children)x.setAttribute("aria-pressed",x===b)};
 $("giftSend").onclick=()=>{const to=$("giftTo").value;if(!to||!me()){toast("Pick a colleague first");return}
  const gg={id:rid(),from:S.uid,to,item:selGift,wrap:selWrap,note:$("giftMsg").value.trim().slice(0,80),ts:Date.now(),opened:false,openedAt:0};
  S.gifts[gg.id]=gg;pub("gift/"+gg.id,gg,true);doAct("gift",to);$("giftMsg").value="";toast(`🎁 Sent to ${pname(to)}! Waiting for them to open it.`);burst(S.x,S.y-20);
- sysMsg("lobby",`${me().name} sent ${pname(to)} a gift 🎁`);renderGifts()};
+ sysMsg("lobby",`${me().name} sent ${pname(to)} a ${GIFTS[gg.item][1]} 🎁`);announceGift(gg);renderGifts()};
 function openGift(id){const gg=S.gifts[id];if(!gg)return;
- $("rvIc").textContent=GIFTS[gg.item][0];$("rvTitle").textContent=GIFTS[gg.item][1];$("rvFrom").textContent=`A gift from ${pname(gg.from)}`;$("rvMsg").textContent=gg.note?`“${gg.note}”`:"";
+ $("rvIc").innerHTML=giftIc(gg.item,"big");$("rvTitle").textContent=GIFTS[gg.item][1];$("rvFrom").textContent=`A gift from ${pname(gg.from)}`;$("rvMsg").textContent=gg.note?`“${gg.note}”`:"";
  $("rvThanks").dataset.to=gg.from;$("reveal").classList.add("on");$("rvClose").focus();
- if(!gg.opened){gg.opened=true;gg.openedAt=Date.now();pub("gift/"+gg.id,gg,true);sysMsg(S.ch,`${me()?.name||""} opened ${GIFTS[gg.item][1]} ${GIFTS[gg.item][0]} from ${pname(gg.from)}`);burst(S.x,S.y-20)}
+ if(!gg.opened){gg.opened=true;gg.openedAt=Date.now();pub("gift/"+gg.id,gg,true);sysMsg(S.ch,`${me()?.name||""} opened the ${GIFTS[gg.item][1]} from ${pname(gg.from)}`);burst(S.x,S.y-20)}
  renderGifts()}
 $("rvClose").onclick=()=>$("reveal").classList.remove("on");
 $("rvThanks").onclick=()=>{$("reveal").classList.remove("on");giftTo($("rvThanks").dataset.to)};
@@ -202,12 +205,12 @@ function giftTo(uid){setTab("gift");$("giftTo").value=uid;$("giftGrid").scrollIn
 function renderGifts(){const ps=Object.values(S.players).filter(p=>p.uid!==S.uid).sort((a,b)=>a.name.localeCompare(b.name,"zh"));const cur=$("giftTo").value;
  $("giftTo").innerHTML=`<option value="">— Pick a colleague —</option>`+ps.map(p=>`<option value="${esc(p.uid)}">${esc(p.name)} (${esc(roleName(p.look.role))})</option>`).join("");if(cur)$("giftTo").value=cur;
  const mine=Object.values(S.gifts).filter(x=>x.to===S.uid).sort((a,b)=>(a.opened-b.opened)||(b.ts-a.ts));
- $("inbox").innerHTML=mine.length?mine.map(x=>x.opened?`<div class="box"><div class="ic">${GIFTS[x.item][0]}</div><div class="tx">${esc(GIFTS[x.item][1])}<small>From ${esc(pname(x.from))}${x.note?" · “"+esc(x.note)+"”":""}</small></div><button data-o="${esc(x.id)}">View</button></div>`
+ $("inbox").innerHTML=mine.length?mine.map(x=>x.opened?`<div class="box"><div class="ic">${giftIc(x.item)}</div><div class="tx">${esc(GIFTS[x.item][1])}<small>From ${esc(pname(x.from))}${x.note?" · “"+esc(x.note)+"”":""}</small></div><button data-o="${esc(x.id)}">View</button></div>`
   :`<div class="box" style="border-color:${WRAP[x.wrap][0]}"><div class="ic">🎁</div><div class="tx">A gift in ${WRAP[x.wrap][1]} paper<small>From ${esc(pname(x.from))}</small></div><button class="gold" data-o="${esc(x.id)}">Open</button></div>`).join("")
   :`<div class="sys" style="text-align:left">No gifts yet. Send one to someone first, good things come back ✨</div>`;
  const un=mine.filter(x=>!x.opened).length;$("dGift").hidden=!un;$("dGift").textContent=un;
  const all=Object.values(S.gifts).sort((a,b)=>b.ts-a.ts);const sent=all.filter(x=>x.from===S.uid).length;
- $("feed").innerHTML=`<div class="feed">Sent <b>${sent}</b> · Received <b>${mine.length}</b> · Party total <b>${all.length}</b></div>`+all.slice(0,60).map(x=>`<div class="feed">${esc(pname(x.from))} → ${esc(pname(x.to))} ${x.opened?esc(GIFTS[x.item][0]+" "+GIFTS[x.item][1]):"🎁 not opened yet"}</div>`).join("")}
+ $("feed").innerHTML=`<div class="feed">Sent <b>${sent}</b> · Received <b>${mine.length}</b> · Party total <b>${all.length}</b></div>`+all.slice(0,60).map(x=>`<div class="feed">${esc(pname(x.from))} → ${esc(pname(x.to))} ${esc(GIFTS[x.item][1])}${x.opened?" ✅":""}</div>`).join("")}
 $("inbox").onclick=e=>{const b=e.target.closest("[data-o]");if(b)openGift(b.dataset.o)};
 
 // ---------- people ----------
@@ -505,4 +508,18 @@ $("mClose").onclick=()=>$("music").classList.remove("on");$("nowp").onclick=open
 applyMusic();
 startNet();
 // returning visitor on this device: still ask for password (shared computers), but prefill nothing sensitive
+
+// ---------- full-screen gift announcements (skipped while Party Games are running) ----------
+const galaQ=[];let galaOn=false,galaT=0;const galaSeen=new Set();
+const GMOVES={drive:['translateX(-105vw)','translateX(5vw)','translateX(0)','translateX(0)','translateX(105vw)'],sail:['translateX(-90vw)','rotate(-3deg)','translateY(-3%) rotate(2deg)','rotate(-2deg)','translateX(100vw)'],fly:['translate(-95vw,40vh)','translate(-8vw,5vh)','scale(1.07)','translate(6vw,-3vh)','translate(100vw,-52vh)'],rise:['translateY(85vh) scale(.35)','scale(.9)','scale(1)','scale(1.06)','scale(.85)'],crown:['translateY(-90vh)','scale(1.1)','scale(.95)','scale(1.06)','scale(1)'],snow:['scale(.1) rotate(-30deg)','rotate(12deg)','rotate(-9deg)','rotate(5deg)','rotate(0)'],simple:['scale(.2)','scale(1.12)','scale(1)','scale(1.04)','scale(.9)']};
+function announceGift(g){if(!g||galaSeen.has(g.id))return;galaSeen.add(g.id);if(!me()||$("screen").style.display!=="none")return;
+ if(cfPhase()==="fight"){return}galaQ.push(g);galaNext()}
+function galaNext(){if(galaOn||!galaQ.length)return;if(cfPhase()==="fight"){galaQ.length=0;return}const g=galaQ.shift(),G=GIFTS[g.item],big=G[3]!=="simple",ms=big?4200:2800;galaOn=true;
+ const el=$("gala");$("galaT").textContent="✦ "+G[1]+" ✦";$("galaL").textContent=`${pname(g.from)} → ${pname(g.to)}`;$("galaC").textContent="✦ "+G[2].toLocaleString("en");const h=$("galaH");h.src=giftSrc(g.item);el.hidden=false;el.classList.toggle("big",big);
+ try{h.animate(GMOVES[G[3]].map((transform,i)=>({transform,opacity:i===0||i===4?0:1,offset:[0,.22,.5,.8,1][i]})),{duration:ms,easing:"ease-in-out",fill:"both"})}catch(e){}
+ const n=big?60:26;for(let k=0;k<n;k++){const st=document.createElement("i");st.textContent=G[3]==="snow"||G[3]==="rise"?"❄":"✦";st.style.left=Math.random()*100+"%";st.style.fontSize=10+Math.random()*20+"px";el.appendChild(st);try{st.animate([{transform:"translateY(0)"},{transform:"translateY(115vh) rotate(260deg)"}],{duration:1800+Math.random()*2000,delay:Math.random()*1400})}catch(e){}}
+ sfx("win");galaT=setTimeout(galaDone,ms)}
+function galaDone(){clearTimeout(galaT);const el=$("gala");el.hidden=true;$("galaH").getAnimations&&$("galaH").getAnimations().forEach(a=>a.cancel());el.querySelectorAll("i").forEach(i=>i.remove());galaOn=false;setTimeout(galaNext,300)}
+$("gala").onclick=galaDone;
+
 })();

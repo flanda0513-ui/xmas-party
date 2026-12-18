@@ -440,6 +440,15 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
  .toast{font-size:13px;padding:6px 12px}
 }
 #eggM.open #eggHint{display:none}
+#gala{position:fixed;inset:0;z-index:80;background:radial-gradient(ellipse at center,rgba(90,14,34,.88),rgba(20,4,12,.94));display:grid;place-items:center;overflow:hidden;cursor:pointer;color:#fff3dc;text-align:center}#gala[hidden]{display:none}
+#gala .g-in{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px}
+#galaT{font-family:"Fredoka",sans-serif;font-size:clamp(22px,4.4vw,40px);font-weight:700;color:#ffe08a;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 24px rgba(255,210,90,.5)}
+#galaH{width:min(46vh,62vw);height:min(46vh,62vw);object-fit:contain;filter:drop-shadow(0 12px 30px rgba(0,0,0,.5))}#gala:not(.big) #galaH{width:min(34vh,48vw);height:min(34vh,48vw)}
+#galaL{font-family:"Fredoka",sans-serif;font-size:clamp(18px,3vw,28px);font-weight:600}#galaC{color:#ffd35a;font-weight:700}#gala small{opacity:.6;font-size:12px}
+#gala i{position:absolute;top:-30px;color:#ffe9a8;font-style:normal;pointer-events:none}
+.gpick{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}.gpick b{font-size:12.5px;line-height:1.15;font-weight:700}.gpick small{color:#b8740f;font-size:11px}
+.gimg{width:48px;height:48px;object-fit:contain;display:block}.box .ic .gimg{width:40px;height:40px}.gimg.big{width:140px;height:140px;margin:auto}
+@media(max-height:520px) and (orientation:landscape){#galaH{width:46vh;height:46vh}#gala:not(.big) #galaH{width:36vh;height:36vh}}
 .ip-h{font-family:"Fredoka",sans-serif;font-weight:700;color:#8e1a2c;font-size:16px;margin:10px 0 2px;text-align:center}
 .ipod .pcol{max-width:170px}.ipose{width:100%;height:170px;display:block}.ipod .pcol.r1 .ipose{height:210px}.ipod .pblock{height:auto!important;min-height:30px;padding:4px 0}.ipod .pcol.r1 .pblock{min-height:46px}.ipod .pcol.r2 .pblock{min-height:34px}.ipod .pname{font-weight:700;color:#141010;text-align:center;font-size:14px}.ipod .ppts{font-size:12.5px}
 @media(max-height:520px) and (orientation:landscape){.ipose{height:120px}.ipod .pcol.r1 .ipose{height:150px}}
@@ -544,6 +553,7 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
  <button type="button" id="photoBtn" class="photoBtn">📸 Group Photo with everyone</button>
  <h3>Guests who signed · <span id="gbN">0</span></h3><div id="gbList"></div>
  <button type="button" id="gbX" class="ghost">Close</button></div></div>
+<div id="gala" hidden role="status" aria-live="polite"><div class="g-in"><div id="galaT"></div><img id="galaH" alt=""><div id="galaL"></div><div id="galaC"></div><small>Tap to skip</small></div></div>
 <div class="modal" id="eggM" role="dialog" aria-modal="true" aria-label="Golden egg"><div class="eggwrap">
  <div id="eggHint">Tap the egg 3 times to crack it open!</div>
  <button type="button" id="eggArt" aria-label="Smash the golden egg"><svg viewBox="0 0 200 250" width="200" height="250" aria-hidden="true"><defs><radialGradient id="eg" gradientUnits="userSpaceOnUse" cx="76" cy="75" r="175"><stop offset="0" stop-color="#fff8d0"/><stop offset=".35" stop-color="#ffd45e"/><stop offset=".75" stop-color="#e09a1c"/><stop offset="1" stop-color="#9a5f0c"/></radialGradient></defs>
@@ -567,6 +577,6 @@ input,textarea,select,.msg .bd{-webkit-user-select:text;user-select:text;-webkit
 <script src="music.js?v=9"></script>
 <script src="avatars/kits/meta.js?v=1"></script>
 <script src="world2d.js?v=14"></script>
-<script src="game.js?v=34"></script>
+<script src="game.js?v=35"></script>
 </body>
 </html>
