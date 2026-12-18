@@ -144,7 +144,7 @@ function step(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;
   if(!dx&&!dy&&S.tx!=null){const ddx=S.tx-S.x,ddy=S.ty-S.y,d=Math.hypot(ddx,ddy);if(d<2){if(S.wp){S.tx=S.wp.x;S.ty=S.wp.y;S.wp=null}else S.tx=null}else{dx=ddx/d;dy=ddy/d}}
   const auto=S.tx!=null&&!(keys.arrowright||keys.d||keys.arrowleft||keys.a||keys.arrowdown||keys.s||keys.arrowup||keys.w);
   S.moving=!!(dx||dy);if(!auto)S.wp=null;
-  if(S.moving){if(S.sit>=0)standUp();if(S.act){S.act=null}S.yaw=Math.atan2(dx,dy);const l=Math.hypot(dx,dy),sp=location.hash==="#fast"?280:70;const nx=S.x+dx/l*sp*dt,ny=S.y+dy/l*sp*dt;
+  if(S.moving){if(S.sit>=0)standUp();if(S.act){S.act=null}S.yaw=Math.atan2(dx,dy);const l=Math.hypot(dx,dy),sp=(location.hash==="#fast"?280:70)*(!S.inArena&&/^F/.test((me().look||{}).av||"")?.8:1);const nx=S.x+dx/l*sp*dt,ny=S.y+dy/l*sp*dt;
    let moved=false;if(!blocked(nx,ny)){S.x=nx;S.y=ny;moved=true}else if(!blocked(nx,S.y)){S.x=nx;moved=true}else if(!blocked(S.x,ny)){S.y=ny;moved=true}
    if(!moved){if(auto&&!S.wp){const ax=[3,14.5,26.5,37.5].map(v=>v*T).sort((a,b)=>Math.abs(a-S.x)-Math.abs(b-S.x))[0];S.wp={x:S.tx,y:S.ty};
      if(Math.abs(ax-S.x)>4){S.tx=ax;S.ty=S.y}else{S.tx=S.x;S.ty=S.wp.y}}else if(auto&&S.wp){const w=S.wp;S.wp=null;S.tx=S.x;S.ty=w.y;S.wp=w}else{S.tx=null;S.wp=null}S.moving=false}}
